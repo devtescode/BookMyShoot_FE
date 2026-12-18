@@ -1,5 +1,6 @@
 ﻿import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
 
@@ -72,11 +73,11 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg', i
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-6"
+          className="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-6"
           initial={reduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
@@ -115,7 +116,8 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg', i
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }
 
@@ -125,6 +127,7 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
   title: string;
   message: string;
+  cancelLabel?: string;
   confirmLabel?: string;
   destructive?: boolean;
   loading?: boolean;
@@ -136,6 +139,7 @@ export function ConfirmDialog({
   onConfirm,
   title,
   message,
+  cancelLabel = 'Cancel',
   confirmLabel = 'Confirm',
   destructive = false,
   loading = false,
@@ -145,7 +149,7 @@ export function ConfirmDialog({
       <p className="text-sm leading-relaxed text-charcoal-700">{message}</p>
       <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Button variant="ghost" onClick={onClose} disabled={loading} className="w-full sm:w-auto">
-          Cancel
+          {cancelLabel}
         </Button>
         <Button
           variant={destructive ? 'danger' : 'primary'}
@@ -159,3 +163,4 @@ export function ConfirmDialog({
     </Modal>
   );
 }
+

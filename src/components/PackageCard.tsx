@@ -6,12 +6,13 @@ import { ArrowRight } from 'lucide-react';
 interface PackageCardProps {
   pkg: Package;
   index?: number;
+  to?: '/packages/$slug' | '/dashboard/services/$slug';
 }
 
-export function PackageCard({ pkg, index = 0 }: PackageCardProps) {
+export function PackageCard({ pkg, index = 0, to = '/packages/$slug' }: PackageCardProps) {
   return (
     <Link
-      to="/packages/$slug"
+      to={to}
       params={{ slug: pkg.slug }}
       className="group block"
     >

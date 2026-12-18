@@ -1,7 +1,7 @@
 ﻿import { useMemo, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Search, CalendarSearch, MapPin, Clock } from 'lucide-react';
+import { Search, CalendarSearch, MapPin, Clock, CheckCircle2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCustomerBookings, useMySpecialRequests } from '@/lib/dashboardQueries';
 import { useAuthStore } from '@/stores/authStore';
@@ -184,6 +184,17 @@ export function BookingsPage() {
                     <p className="mt-1 text-xs text-muted">{r.preferred_date ? formatDate(r.preferred_date) : 'No date requested'}</p>
                   </div>
                 </div>
+                {r.status === 'accepted' && (
+                  <div className="mt-4 flex items-start gap-3 rounded-xl border border-success/20 bg-success-light/50 p-3">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success-dark" />
+                    <div>
+                      <p className="text-[13px] font-semibold text-success-dark">Your request was accepted</p>
+                      <p className="mt-0.5 text-xs leading-5 text-charcoal-700">
+                        The studio has approved your custom shoot. {r.admin_note ? 'See the studio reply above for next steps.' : 'They will be in touch to arrange the booking.'}
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>

@@ -1,7 +1,8 @@
 ﻿import { useState } from 'react';
+import { ButtonLink } from '@/components/ui/Button';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
-import { Search, ArrowRight, Check, Camera, Heart, Wallet, Images, Sparkles } from 'lucide-react';
+import { Search, ArrowRight, ArrowUpRight, Check, Camera, Heart, Wallet, Images, Sparkles, Star } from 'lucide-react';
 import { useCategories, useGallery, usePackages, useTestimonials } from '@/lib/publicQueries';
 import { PackageCard } from '@/components/PackageCard';
 import { PackageGridSkeleton, GallerySkeleton } from '@/components/ui/Feedback';
@@ -478,4 +479,7 @@ export function HomePage() {
     </div>
   );
 }
+
+
+
 

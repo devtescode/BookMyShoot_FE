@@ -132,7 +132,7 @@ export function BookingPage() {
           <EmptyState
             title="Package not found"
             description="This package may have been removed."
-            action={<ButtonLink to="/packages">Browse packages</ButtonLink>}
+            action={<ButtonLink to={customer ? '/dashboard/services' : '/packages'}>Browse packages</ButtonLink>}
           />
         </div>
       </div>
@@ -151,7 +151,7 @@ export function BookingPage() {
     <div className="min-h-screen bg-ivory-100 pb-24 pt-28">
       <div className="container-app max-w-3xl">
         <Link
-          to="/packages/$slug"
+          to="/dashboard/services/$slug"
           params={{ slug: pkg.slug }}
           className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-charcoal"
         >

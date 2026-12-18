@@ -5,6 +5,7 @@ import type {
   Payment,
   Review,
   Notification,
+  AdminAnnouncement,
   Favourite,
   Customer,
   SpecialRequest,
@@ -67,6 +68,14 @@ export function useAllPaymentsForAdmin() {
   });
 }
 
+export function useAdminAnnouncements() {
+  return useQuery({
+    queryKey: ['admin-notifications'],
+    queryFn: () => adminApiClient.get<AdminAnnouncement[]>('/admin/notifications'),
+    refetchInterval: 30000,
+  });
+}
+
 export function useAllCustomersForAdmin() {
   return useQuery({
     queryKey: ['admin-customers'],
@@ -101,6 +110,8 @@ export function useMySpecialRequests(customerId?: string) {
     queryKey: ['my-special-requests', customerId],
     enabled: Boolean(customerId),
     queryFn: () => apiClient.get<SpecialRequest[]>('/special-requests/mine'),
+    refetchInterval: 15000,
+    refetchIntervalInBackground: false,
   });
 }
 

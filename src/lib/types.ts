@@ -81,6 +81,7 @@ export interface Customer {
   last_name: string;
   phone: string | null;
   avatar_url: string | null;
+  avatar_public_id?: string | null;
   account_status: 'active' | 'suspended';
   created_at: string;
 }
@@ -134,6 +135,19 @@ export interface Review {
   created_at: string;
   customers?: Customer | null;
   packages?: Package | null;
+}
+
+export type NotificationType = 'info' | 'success' | 'warning' | 'error';
+
+export interface AdminAnnouncement {
+  id: string;
+  title: string;
+  body: string;
+  type: NotificationType;
+  audience: 'all' | 'selected';
+  recipient_count: number;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface Notification {

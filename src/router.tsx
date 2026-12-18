@@ -16,6 +16,7 @@ import { GalleryPage } from '@/pages/GalleryPage';
 import { PackagesPage } from '@/pages/PackagesPage';
 import { PackageDetailPage } from '@/pages/PackageDetailPage';
 import { SpecialRequestPage } from '@/pages/SpecialRequestPage';
+import { MySpecialRequestsPage } from '@/pages/dashboard/MySpecialRequestsPage';
 import { AboutPage } from '@/pages/AboutPage';
 import { ContactPage } from '@/pages/ContactPage';
 import { FaqPage } from '@/pages/FaqPage';
@@ -78,6 +79,7 @@ const packageDetailRoute = createRoute({
   component: PackageDetailPage,
 });
 const specialRequestRoute = createRoute({ getParentRoute: () => dashboardRoute, path: '/special-request', component: SpecialRequestPage });
+const mySpecialRequestsRoute = createRoute({ getParentRoute: () => dashboardRoute, path: '/special-requests', component: MySpecialRequestsPage });
 const aboutRoute = createRoute({ getParentRoute: () => publicRoute, path: '/about', component: AboutPage });
 const contactRoute = createRoute({ getParentRoute: () => publicRoute, path: '/contact', component: ContactPage });
 const faqRoute = createRoute({ getParentRoute: () => publicRoute, path: '/faq', component: FaqPage });
@@ -169,6 +171,7 @@ const routeTree = rootRoute.addChildren([
     dashboardServices,
     dashboardServiceDetail,
     specialRequestRoute,
+    mySpecialRequestsRoute,
   ]),
   adminRoute.addChildren([
     adminIndex,

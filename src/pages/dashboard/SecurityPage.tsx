@@ -4,7 +4,7 @@ import { ShieldCheck, KeyRound, History } from 'lucide-react';
 import { updatePassword } from '@/lib/authService';
 import { PasswordInput, PasswordStrength } from '@/pages/auth/SignInPage';
 import { Button } from '@/components/ui/Button';
-import { Alert } from '@/components/ui/Feedback';
+import { Notice } from '@/components/ui/Feedback';
 
 export function SecurityPage() {
   const [newPassword, setNewPassword] = useState('');
@@ -77,8 +77,8 @@ export function SecurityPage() {
         </div>
 
         <div className="mt-5 space-y-3">
-          {message && <Alert tone="success" message={message} />}
-          {error && <Alert tone="error" message={error} />}
+          {message && <Notice tone="success" message={message} />}
+          {error && <Notice tone="error" message={error} />}
         </div>
 
         <div className="mt-6 flex justify-end border-t border-line pt-5">

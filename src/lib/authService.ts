@@ -1,4 +1,4 @@
-import { apiClient, setToken } from '@/lib/api';
+﻿import { api, apiClient, setToken } from '@/lib/api';
 import type { Customer } from '@/lib/types';
 
 type AuthResponse = {
@@ -62,4 +62,18 @@ export async function updateProfile(
 ) {
   const data = await apiClient.patch<Customer>('/auth/profile', patch);
   return data;
+}
+
+export async function updateProfileMultipart(formData: FormData) {
+  return api<Customer>('/auth/profile', { method: 'PATCH', body: formData });
+}
+
+export async function uploadProfileAvatar(file: File) {
+  const formData = new FormData();
+  formData.append('image', file);
+  return api<Customer>('/auth/profile/avatar', { method: 'POST', body: formData });
+}
+
+export async function removeProfileAvatar() {
+  return api<Customer>('/auth/profile/avatar', { method: 'DELETE' });
 }

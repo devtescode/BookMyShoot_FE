@@ -5,7 +5,7 @@ import { Camera, CheckCircle2, ImagePlus, MapPin, Calendar, Clock, Star, Send, A
 import { useAuthStore } from '@/stores/authStore';
 import { api } from '@/lib/api';
 import { Button, ButtonLink, Input, Textarea } from '@/components/ui/Button';
-import { Alert } from '@/components/ui/Feedback';
+import { Notice } from '@/components/ui/Feedback';
 
 const shootTypes = [
   'Portrait session',
@@ -85,7 +85,7 @@ export function SpecialRequestPage() {
               The studio will review your details and reference image, then reply with a custom price. You’ll see the quote and message in your dashboard.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <ButtonLink to="/dashboard/bookings">View my requests</ButtonLink>
+              <ButtonLink to="/dashboard/special-requests">View my requests</ButtonLink>
               <ButtonLink to="/dashboard/services" variant="secondary">Back to services</ButtonLink>
             </div>
           </div>
@@ -128,7 +128,7 @@ export function SpecialRequestPage() {
           </div>
 
           <div className="space-y-6 px-6 py-6 sm:px-8 sm:py-8">
-            {error && <Alert tone="error" message={error} />}
+            {error && <Notice tone="error" title="We couldn’t send your request" message={error} />}
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="sm:col-span-2">

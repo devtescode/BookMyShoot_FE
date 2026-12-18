@@ -1,38 +1,41 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   Calendar,
+  Camera,
   Check,
   Mail,
   Phone,
   RotateCcw,
   Shield,
+  Trash2,
+  Upload,
   UserRound,
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
-import { updateProfile } from '@/lib/authService';
+import { updateProfileMultipart } from '@/lib/authService';
 import { Input, Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/Modal';
-import { Alert, ProfilePageSkeleton } from '@/components/ui/Feedback';
+import { Notice, ProfilePageSkeleton } from '@/components/ui/Feedback';
 import type { Customer } from '@/lib/types';
 
 type FormValues = {
   firstName: string;
   lastName: string;
   phone: string;
-  avatarUrl: string;
 };
 
-type FormErrors = Partial<Record<keyof FormValues, string>>;
+type FormErrors = Partial<Record<keyof FormValues | 'avatar', string>>;
+
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
 function normalize(values: FormValues): FormValues {
   return {
     firstName: values.firstName.trim(),
     lastName: values.lastName.trim(),
     phone: values.phone.trim(),
-    avatarUrl: values.avatarUrl.trim(),
   };
 }
 
@@ -41,14 +44,14 @@ function fromCustomer(customer: Customer | null): FormValues {
     firstName: customer?.first_name ?? '',
     lastName: customer?.last_name ?? '',
     phone: customer?.phone ?? '',
-    avatarUrl: customer?.avatar_url ?? '',
   };
 }
 
-function isValidHttpsUrl(value: string): boolean {
+function isDisplayableImageUrl(value: string): boolean {
+  if (value.startsWith('blob:')) return true;
   try {
     const url = new URL(value);
-    return url.protocol === 'https:';
+    return url.protocol === 'https:' || url.protocol === 'http:';
   } catch {
     return false;
   }
@@ -59,7 +62,6 @@ function validate(values: FormValues): FormErrors {
   const firstName = values.firstName.trim();
   const lastName = values.lastName.trim();
   const phone = values.phone.trim();
-  const avatarUrl = values.avatarUrl.trim();
   if (!firstName) errors.firstName = 'First name is required.';
   else if (firstName.length < 2) errors.firstName = 'Please enter your full first name.';
   else if (firstName.length > 50) errors.firstName = 'First name is too long.';
@@ -71,9 +73,6 @@ function validate(values: FormValues): FormErrors {
     if (!/^[+\d\s().-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
       errors.phone = 'Enter a valid phone number, including country code if needed.';
     }
-  }
-  if (avatarUrl && !isValidHttpsUrl(avatarUrl)) {
-    errors.avatarUrl = 'Please use a secure image link starting with https://';
   }
   return errors;
 }
@@ -97,7 +96,7 @@ function mapServerError(message: string): { fieldErrors: FormErrors; general?: s
   if (lower.includes('first name') || lower.includes('first_name')) fieldErrors.firstName = msg;
   if (lower.includes('last name') || lower.includes('last_name')) fieldErrors.lastName = msg;
   if (lower.includes('phone')) fieldErrors.phone = msg;
-  if (lower.includes('avatar') || lower.includes('image url') || lower.includes('avatar_url')) fieldErrors.avatarUrl = msg;
+  if (lower.includes('avatar') || lower.includes('image')) fieldErrors.avatar = msg;
   const hasFieldError = Object.keys(fieldErrors).length > 0;
   return { fieldErrors, general: hasFieldError ? 'Please review the highlighted fields and try again.' : msg };
 }
@@ -115,7 +114,7 @@ function ProfileAvatar({
 }) {
   const [broken, setBroken] = useState(false);
   const safeSrc = src.trim();
-  const showImage = Boolean(safeSrc) && isValidHttpsUrl(safeSrc) && !broken;
+  const showImage = Boolean(safeSrc) && isDisplayableImageUrl(safeSrc) && !broken;
   useEffect(() => { setBroken(false); }, [safeSrc]);
 
   if (showImage) {
@@ -144,9 +143,13 @@ export function ProfilePage() {
   const setCustomer = useAuthStore((s) => s.setCustomer);
   const queryClient = useQueryClient();
   const reduceMotion = useReducedMotion();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const initialValues = useMemo(() => fromCustomer(customer), [customer]);
   const [form, setForm] = useState<FormValues>(initialValues);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [removeAvatar, setRemoveAvatar] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
@@ -158,11 +161,26 @@ export function ProfilePage() {
     setFieldErrors({});
     setError('');
     setSaved(false);
+    setAvatarFile(null);
+    setRemoveAvatar(false);
+    setAvatarPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+    if (fileInputRef.current) fileInputRef.current.value = '';
   }, [initialValues]);
+
+  useEffect(() => {
+    return () => {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    };
+  }, [avatarPreview]);
 
   const normalized = useMemo(() => normalize(form), [form]);
   const normalizedInitial = useMemo(() => normalize(initialValues), [initialValues]);
-  const isDirty = useMemo(() => JSON.stringify(normalized) !== JSON.stringify(normalizedInitial), [normalized, normalizedInitial]);
+  const textDirty = useMemo(() => JSON.stringify(normalized) !== JSON.stringify(normalizedInitial), [normalized, normalizedInitial]);
+  const avatarDirty = Boolean(avatarFile) || removeAvatar;
+  const isDirty = textDirty || avatarDirty;
 
   const blocker = useBlocker({
     shouldBlockFn: () => isDirty && !saving,
@@ -182,11 +200,63 @@ export function ProfilePage() {
     setError('');
   };
 
+  const pickAvatar = (file: File | null) => {
+    setSaved(false);
+    setError('');
+    setFieldErrors((prev) => {
+      if (!prev.avatar) return prev;
+      const next = { ...prev };
+      delete next.avatar;
+      return next;
+    });
+
+    if (avatarPreview) {
+      URL.revokeObjectURL(avatarPreview);
+      setAvatarPreview(null);
+    }
+
+    if (!file) {
+      setAvatarFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      setAvatarFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      setFieldErrors((prev) => ({ ...prev, avatar: 'Please choose an image file (JPG, PNG, or WEBP).' }));
+      return;
+    }
+
+    if (file.size > MAX_AVATAR_BYTES) {
+      setAvatarFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      setFieldErrors((prev) => ({ ...prev, avatar: 'Image is too large. Please choose one under 5MB.' }));
+      return;
+    }
+
+    setAvatarFile(file);
+    setRemoveAvatar(false);
+    setAvatarPreview(URL.createObjectURL(file));
+  };
+
+  const handleRemoveAvatar = () => {
+    pickAvatar(null);
+    setRemoveAvatar(Boolean(customer?.avatar_url));
+    setSaved(false);
+    setError('');
+  };
+
   const handleReset = () => {
     setForm(initialValues);
     setFieldErrors({});
     setError('');
     setSaved(false);
+    setRemoveAvatar(false);
+    setAvatarFile(null);
+    if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    setAvatarPreview(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
     setConfirmReset(false);
   };
 
@@ -200,23 +270,37 @@ export function ProfilePage() {
       setError('Please correct the highlighted fields before saving.');
       return;
     }
+
     setSaving(true);
     try {
-      const updated = await updateProfile(customer.id, {
-        first_name: normalized.firstName,
-        last_name: normalized.lastName,
-        phone: normalized.phone || null,
-        avatar_url: normalized.avatarUrl || null,
-      });
+      const fd = new FormData();
+      fd.append('first_name', normalized.firstName);
+      fd.append('last_name', normalized.lastName);
+      fd.append('phone', normalized.phone);
+      if (avatarFile) {
+        fd.append('avatar', avatarFile);
+      } else if (removeAvatar) {
+        fd.append('remove_avatar', 'true');
+      }
+
+      const updated = await updateProfileMultipart(fd);
       setCustomer(updated);
       queryClient.invalidateQueries({ queryKey: ['admin-customers'] });
+
+      // Clear local avatar selection after a successful save.
+      setAvatarFile(null);
+      setRemoveAvatar(false);
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+      setAvatarPreview(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+
       setSaved(true);
       setFieldErrors({});
     } catch (err) {
       const message = err instanceof Error ? err.message : 'We could not save your profile. Please try again.';
       const mapped = mapServerError(message);
-      setFieldErrors(mapped.fieldErrors);
-      setError(mapped.general ?? 'We could not save your profile. Please try again.');
+      setFieldErrors((prev) => ({ ...prev, ...mapped.fieldErrors }));
+      setError(mapped.general ?? mapped.fieldErrors.avatar ?? 'We could not save your profile. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -228,6 +312,9 @@ export function ProfilePage() {
   const initials = getInitials(form.firstName || customer.first_name, form.lastName || customer.last_name);
   const memberSince = formatMemberSince(customer.created_at);
   const isActive = customer.account_status === 'active';
+  const currentAvatarUrl = avatarPreview ?? (removeAvatar ? '' : (customer.avatar_url ?? ''));
+  const hasStoredAvatar = Boolean(customer.avatar_url) && !removeAvatar;
+  const canRemoveAvatar = Boolean(avatarFile || customer.avatar_url);
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -271,7 +358,7 @@ export function ProfilePage() {
           <div className="rounded-2xl border border-line bg-white p-6 shadow-card sm:p-7">
             <div className="flex flex-col items-center text-center">
               <div className="relative">
-                <ProfileAvatar src={form.avatarUrl} name={fullName} initials={initials} className="h-28 w-28 sm:h-32 sm:w-32" />
+                <ProfileAvatar src={currentAvatarUrl} name={fullName} initials={initials} className="h-28 w-28 sm:h-32 sm:w-32" />
                 <span className={`absolute bottom-1 right-1 h-4 w-4 rounded-full border-2 border-white ${isActive ? 'bg-success' : 'bg-error'}`} aria-hidden="true" />
               </div>
               <p className="mt-5 font-display text-2xl font-semibold text-charcoal">{fullName || 'Your name'}</p>
@@ -311,7 +398,7 @@ export function ProfilePage() {
                 </span>
                 <div className="min-w-0">
                   <p className="text-xs text-muted">Member since</p>
-                  <p className="truncate font-medium text-charcoal">{memberSince ?? '—'}</p>
+                  <p className="truncate font-medium text-charcoal">{memberSince ?? '-'}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3 text-sm">
@@ -361,22 +448,78 @@ export function ProfilePage() {
             <div className="border-b border-line pb-5">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne-700">Profile photo</p>
               <h2 id="photo-heading" className="mt-2 font-display text-2xl font-semibold text-charcoal">Your photo</h2>
-              <p className="mt-1 text-sm text-muted">Add a photo so your account feels personal. Use a secure HTTPS image link.</p>
+              <p className="mt-1 text-sm text-muted">Upload a clear photo so the studio can recognise your account. JPG, PNG or WEBP, up to 5MB.</p>
             </div>
 
             <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start">
-              <div className="shrink-0">
-                <ProfileAvatar src={form.avatarUrl} name={fullName} initials={initials} className="h-20 w-20 sm:h-24 sm:w-24" />
+              <div className="relative shrink-0">
+                <ProfileAvatar src={currentAvatarUrl} name={fullName} initials={initials} className="h-24 w-24 sm:h-28 sm:w-28" />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="absolute -bottom-1 -right-1 inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-charcoal text-champagne-300 shadow-sm transition-colors hover:bg-charcoal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
+                  aria-label="Choose profile photo"
+                >
+                  <Camera className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
+
               <div className="min-w-0 flex-1">
-                <Input id="profile-avatar-url" name="avatar_url" label="Profile image URL" type="url" value={form.avatarUrl} onChange={(e) => setField('avatarUrl', e.target.value)} placeholder="https://example.com/your-photo.jpg" autoComplete="url" inputMode="url" error={fieldErrors.avatarUrl} hint="Paste an HTTPS image URL. Leave blank to show your initials." />
+                <input
+                  ref={fileInputRef}
+                  id="profile-avatar-file"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/*"
+                  className="sr-only"
+                  onChange={(e) => pickAvatar(e.target.files?.[0] ?? null)}
+                />
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button variant="secondary" onClick={() => fileInputRef.current?.click()} ariaLabel="Upload a profile photo">
+                    <Upload className="h-4 w-4" aria-hidden="true" />
+                    {hasStoredAvatar || avatarFile ? 'Change photo' : 'Upload photo'}
+                  </Button>
+
+                  {canRemoveAvatar && (
+                    <Button variant="ghost" onClick={handleRemoveAvatar} ariaLabel="Remove profile photo">
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      Remove
+                    </Button>
+                  )}
+                </div>
+
+                <div className="mt-4 rounded-xl border border-line bg-ivory-50/60 px-4 py-3">
+                  {avatarFile ? (
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-charcoal">{avatarFile.name}</p>
+                        <p className="mt-0.5 text-xs text-muted">{(avatarFile.size / 1024 / 1024).toFixed(2)} MB · New photo will replace your current one when you save.</p>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-champagne-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-champagne-700">Ready to save</span>
+                    </div>
+                  ) : removeAvatar ? (
+                    <p className="text-sm text-muted">Your current photo will be removed when you save changes.</p>
+                  ) : customer.avatar_url ? (
+                    <p className="text-sm text-muted">A profile photo is set. Upload a new one to replace it, or remove it.</p>
+                  ) : (
+                    <p className="text-sm text-muted">No photo yet. Your initials will be shown until you upload one.</p>
+                  )}
+                </div>
+
+                {fieldErrors.avatar && (
+                  <p className="mt-2 text-xs text-error" role="alert">{fieldErrors.avatar}</p>
+                )}
+
+                <p className="mt-3 text-xs leading-5 text-muted">
+                  When you replace a photo, the previous uploaded photo is removed from storage after your profile saves successfully.
+                </p>
               </div>
             </div>
           </section>
 
           <div className="space-y-3">
-            {error && <Alert tone="error" message={error} />}
-            {saved && !error && <Alert tone="success" message="Your profile has been saved successfully." />}
+            {error && <Notice tone="error" message={error} />}
+            {saved && !error && <Notice tone="success" message="Your profile has been saved successfully." />}
           </div>
 
           <div className="flex flex-col-reverse items-stretch gap-3 rounded-2xl border border-line bg-white px-6 py-4 shadow-card sm:flex-row sm:items-center sm:justify-between sm:px-8">

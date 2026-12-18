@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Search, UserRound } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAllCustomersForAdmin, useAllBookingsForAdmin, useAllPaymentsForAdmin } from '@/lib/dashboardQueries';
 import { adminApiClient as apiClient } from '@/lib/api';
@@ -8,6 +8,31 @@ import type { Customer } from '@/lib/types';
 import { TableSkeleton, EmptyState } from '@/components/ui/Feedback';
 import { Button } from '@/components/ui/Button';
 import { Modal, ConfirmDialog } from '@/components/ui/Modal';
+
+function initialsFor(customer: Pick<Customer, 'first_name' | 'last_name'>) {
+  return `${customer.first_name?.[0] ?? ''}${customer.last_name?.[0] ?? ''}`.toUpperCase() || '?';
+}
+
+function CustomerAvatar({ customer, className = 'h-10 w-10 text-xs' }: { customer: Pick<Customer, 'first_name' | 'last_name' | 'avatar_url'>; className?: string }) {
+  const [broken, setBroken] = useState(false);
+  const src = customer.avatar_url?.trim();
+  if (src && !broken) {
+    return (
+      <img
+        key={src}
+        src={src}
+        alt={`${customer.first_name} ${customer.last_name}`}
+        onError={() => setBroken(true)}
+        className={`${className} rounded-full border border-line object-cover bg-ivory-100`}
+      />
+    );
+  }
+  return (
+    <div className={`${className} flex items-center justify-center rounded-full border border-champagne-200 bg-ivory-100 font-semibold text-charcoal-700`}>
+      {initialsFor(customer) || <UserRound className="h-4 w-4" />}
+    </div>
+  );
+}
 
 export function AdminCustomersPage() {
   const { data: customers, isLoading } = useAllCustomersForAdmin();
@@ -115,7 +140,12 @@ export function AdminCustomersPage() {
                 const count = (bookings ?? []).filter((b) => b.customer_id === c.id).length;
                 return (
                   <tr key={c.id} className="hover:bg-ivory-100/60">
-                    <td className="px-6 py-4 font-medium text-charcoal">{c.first_name} {c.last_name}</td>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <CustomerAvatar customer={c} />
+                        <span className="font-medium text-charcoal">{c.first_name} {c.last_name}</span>
+                      </div>
+                    </td>
                     <td className="px-6 py-4 text-charcoal-700">{c.email}</td>
                     <td className="px-6 py-4 text-charcoal-700">{formatDateTime(c.created_at)}</td>
                     <td className="px-6 py-4 text-charcoal-700">{count}</td>
@@ -138,6 +168,13 @@ export function AdminCustomersPage() {
       <Modal open={Boolean(detail)} onClose={() => setDetail(null)} title={detail ? `${detail.first_name} ${detail.last_name}` : ''} maxWidth="max-w-2xl">
         {detail && (
           <div className="space-y-6">
+            <div className="flex items-center gap-4 rounded-2xl bg-ivory-100 p-5">
+              <CustomerAvatar key={detail.id} customer={detail} className="h-16 w-16 text-base" />
+              <div className="min-w-0">
+                <p className="font-display text-xl font-semibold text-charcoal">{detail.first_name} {detail.last_name}</p>
+                <p className="truncate text-sm text-muted">{detail.email}</p>
+              </div>
+            </div>
             <div className="grid gap-x-8 gap-y-2 rounded-2xl bg-ivory-100 p-5 text-sm sm:grid-cols-2">
               {[
                 ['Email', detail.email],

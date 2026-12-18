@@ -19,6 +19,8 @@ import {
   Camera,
   Images,
   BookCopy,
+  Sparkles,
+  CalendarHeartIcon,
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { signOut } from '@/lib/authService';
@@ -28,6 +30,7 @@ const navItems = [
   { label: 'Overview', to: '/dashboard', icon: LayoutDashboard, exact: true },
   { label: 'Book a Session', to: '/dashboard/services', icon: BookCopy },
   { label: 'My Bookings', to: '/dashboard/bookings', icon: CalendarDays },
+  { label: 'My Special Requests', to: '/dashboard/special-requests', icon: CalendarHeartIcon },
   { label: 'Gallery', to: '/dashboard/gallery', icon: Images },
   { label: 'Payments', to: '/dashboard/payments', icon: CreditCard },
   { label: 'Receipts', to: '/dashboard/receipts', icon: Receipt },

@@ -1,4 +1,4 @@
-import { Camera } from 'lucide-react';
+import { AlertCircle, Camera, CheckCircle2, Info } from 'lucide-react';
 
 export function Skeleton({ className = '' }: { className?: string }) {
   return <div className={`animate-pulse rounded-xl bg-ivory-300/70 ${className}`} />;
@@ -88,19 +88,46 @@ export function EmptyState({
   );
 }
 
-export function Alert({ tone, message }: { tone: 'success' | 'error' | 'info'; message: string }) {
+export function Notice({
+  tone = 'info',
+  title,
+  message,
+  onDismiss,
+}: {
+  tone?: 'success' | 'error' | 'info';
+  title?: string;
+  message: string;
+  onDismiss?: () => void;
+}) {
+  const styles = {
+    success: 'border-success/20 bg-success-light/70 text-success-dark',
+    error: 'border-error/20 bg-error-light/70 text-error-dark',
+    info: 'border-champagne-200 bg-champagne-50/70 text-charcoal-800',
+  }[tone];
+  const Icon = tone === 'success' ? CheckCircle2 : tone === 'error' ? AlertCircle : Info;
   return (
     <div
-      role="alert"
-      className={`rounded-2xl px-5 py-4 text-sm leading-relaxed ${
-        tone === 'success'
-          ? 'bg-success/10 text-success'
-          : tone === 'error'
-            ? 'bg-error/10 text-error'
-            : 'bg-ivory-200 text-charcoal'
-      }`}
+      role={tone === 'error' ? 'alert' : 'status'}
+      aria-live={tone === 'error' ? 'assertive' : 'polite'}
+      className={`flex items-start gap-3 rounded-2xl border px-5 py-4 ${styles}`}
     >
-      {message}
+      <span className="mt-0.5 shrink-0">
+        <Icon className="h-4 w-4" />
+      </span>
+      <div className="min-w-0 flex-1">
+        {title && <p className="text-sm font-semibold">{title}</p>}
+        <p className={`text-sm leading-relaxed ${title ? 'mt-0.5' : ''}`}>{message}</p>
+      </div>
+      {onDismiss && (
+        <button
+          type="button"
+          onClick={onDismiss}
+          className="-mr-1 -mt-1 shrink-0 rounded-full p-1.5 text-current opacity-60 transition-opacity hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current"
+          aria-label="Dismiss message"
+        >
+          ×
+        </button>
+      )}
     </div>
   );
 }

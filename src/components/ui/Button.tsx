@@ -2,7 +2,7 @@
 import { Loader2 } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline-light';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success' | 'outline-light';
 type Size = 'sm' | 'md' | 'lg';
 
 const variantClasses: Record<Variant, string> = {
@@ -14,6 +14,8 @@ const variantClasses: Record<Variant, string> = {
     'bg-transparent text-charcoal hover:bg-ivory-200 focus-visible:outline-champagne-400 disabled:text-muted disabled:hover:bg-transparent',
   danger:
     'bg-error text-white hover:bg-error-dark focus-visible:outline-error disabled:bg-error/40',
+  success:
+    'bg-success text-white hover:bg-success-dark focus-visible:outline-success disabled:bg-success/40',
   'outline-light':
     'border border-ivory-100/60 bg-transparent text-ivory-100 hover:bg-ivory-100/10 focus-visible:outline-ivory-100',
 };
