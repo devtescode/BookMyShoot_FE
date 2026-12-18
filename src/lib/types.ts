@@ -1,0 +1,200 @@
+export type BookingStatus =
+  | 'pending'
+  | 'awaiting_payment'
+  | 'confirmed'
+  | 'completed'
+  | 'cancelled'
+  | 'rejected'
+  | 'refunded';
+
+export type PaymentStatus = 'unpaid' | 'paid' | 'refunded' | 'failed';
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  cover_image_url: string | null;
+  cover_image_public_id?: string | null;
+  sort_order: number;
+}
+
+export interface Package {
+  id: string;
+  name: string;
+  slug: string;
+  tagline: string | null;
+  description: string;
+  price_pence: number;
+  duration_minutes: number;
+  num_edited_photos: number;
+  inclusions: string[];
+  cover_image_url: string | null;
+  cover_image_public_id?: string | null;
+  category_id: string | null;
+  featured: boolean;
+  available: boolean;
+  sort_order: number;
+  categories?: Category | null;
+}
+
+export interface GalleryImage {
+  id: string;
+  title: string;
+  caption: string | null;
+  image_url: string;
+  category_id: string | null;
+  category_label?: string | null;
+  featured: boolean;
+  sort_order: number;
+  created_at: string;
+  categories?: Category | null;
+}
+
+export interface Testimonial {
+  id: string;
+  author_name: string;
+  author_location: string | null;
+  rating: number;
+  quote: string;
+  sort_order: number;
+}
+
+export interface BusinessSettings {
+  id: number;
+  business_name: string;
+  business_email: string;
+  contact_phone: string;
+  business_location: string;
+  instagram_url: string | null;
+  facebook_url: string | null;
+  twitter_url: string | null;
+  booking_policy: string | null;
+  cancellation_policy: string | null;
+  payment_configured: boolean;
+}
+
+export interface Customer {
+  id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  phone: string | null;
+  avatar_url: string | null;
+  account_status: 'active' | 'suspended';
+  created_at: string;
+}
+
+export interface Booking {
+  id: string;
+  customer_id: string;
+  package_id: string;
+  booking_reference: string;
+  booking_date: string;
+  start_time: string;
+  end_time: string;
+  location: string;
+  customer_notes: string | null;
+  internal_notes: string | null;
+  amount_pence: number;
+  currency: string;
+  booking_status: BookingStatus;
+  payment_status: PaymentStatus;
+  created_at: string;
+  updated_at: string;
+  packages?: Package | null;
+  customers?: Customer | null;
+}
+
+export interface Payment {
+  id: string;
+  booking_id: string;
+  customer_id: string;
+  amount_pence: number;
+  currency: string;
+  method: string;
+  payment_status: 'pending' | 'successful' | 'failed' | 'refunded';
+  provider: string;
+  provider_reference: string | null;
+  refunded_at: string | null;
+  created_at: string;
+  bookings?: Booking | null;
+}
+
+export interface Review {
+  id: string;
+  customer_id: string;
+  package_id: string | null;
+  booking_id: string | null;
+  rating: number;
+  title: string | null;
+  body: string;
+  admin_reply: string | null;
+  approved: boolean;
+  created_at: string;
+  customers?: Customer | null;
+  packages?: Package | null;
+}
+
+export interface Notification {
+  id: string;
+  customer_id: string;
+  title: string;
+  body: string;
+  type: 'info' | 'success' | 'warning' | 'error';
+  read: boolean;
+  created_at: string;
+}
+
+export interface Favourite {
+  id: string;
+  customer_id: string;
+  package_id: string;
+  created_at: string;
+  packages?: Package | null;
+}
+
+export type SortOption = 'recommended' | 'newest' | 'price_asc' | 'price_desc';
+
+export interface ExploreFilters {
+  search: string;
+  categoryId: string | null;
+  minPrice: number | null;
+  maxPrice: number | null;
+  availableOnly: boolean;
+  sort: SortOption;
+  page: number;
+  pageSize: number;
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  role?: 'admin' | 'super_admin';
+  avatar_url?: string | null;
+  created_at?: string;
+}
+
+export type SpecialRequestStatus = 'pending' | 'quoted' | 'accepted' | 'declined' | 'closed';
+
+export interface SpecialRequest {
+  id: string;
+  customer_id: string;
+  shoot_type: string;
+  preferred_date: string | null;
+  preferred_time: string | null;
+  location: string;
+  description: string;
+  reference_image_url: string | null;
+  reference_image_public_id?: string | null;
+  budget_note: string | null;
+  status: SpecialRequestStatus;
+  quoted_price_pence: number | null;
+  currency: string;
+  admin_note: string | null;
+  created_at: string;
+  updated_at: string;
+  customers?: Customer | null;
+}

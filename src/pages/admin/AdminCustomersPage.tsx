@@ -1,0 +1,210 @@
+import { useMemo, useState } from 'react';
+import { Search } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useAllCustomersForAdmin, useAllBookingsForAdmin, useAllPaymentsForAdmin } from '@/lib/dashboardQueries';
+import { adminApiClient as apiClient } from '@/lib/api';
+import { formatPrice, formatDateTime } from '@/lib/format';
+import type { Customer } from '@/lib/types';
+import { TableSkeleton, EmptyState } from '@/components/ui/Feedback';
+import { Button } from '@/components/ui/Button';
+import { Modal, ConfirmDialog } from '@/components/ui/Modal';
+
+export function AdminCustomersPage() {
+  const { data: customers, isLoading } = useAllCustomersForAdmin();
+  const { data: bookings } = useAllBookingsForAdmin();
+  const { data: payments } = useAllPaymentsForAdmin();
+  const queryClient = useQueryClient();
+
+  const [search, setSearch] = useState('');
+  const [regFrom, setRegFrom] = useState('');
+  const [detail, setDetail] = useState<Customer | null>(null);
+  const [suspendTarget, setSuspendTarget] = useState<Customer | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const filtered = useMemo(() => {
+    let list = [...(customers ?? [])];
+    const q = search.trim().toLowerCase();
+    if (q) {
+      list = list.filter(
+        (c) =>
+          `${c.first_name} ${c.last_name}`.toLowerCase().includes(q) ||
+          c.email.toLowerCase().includes(q)
+      );
+    }
+    if (regFrom) list = list.filter((c) => c.created_at.slice(0, 10) >= regFrom);
+    return list;
+  }, [customers, search, regFrom]);
+
+  const customerBookings = useMemo(
+    () => (detail ? (bookings ?? []).filter((b) => b.customer_id === detail.id) : []),
+    [bookings, detail]
+  );
+  const customerPayments = useMemo(
+    () => (detail ? (payments ?? []).filter((p) => p.customer_id === detail.id) : []),
+    [payments, detail]
+  );
+  const customerSpend = customerPayments
+    .filter((p) => p.payment_status === 'successful')
+    .reduce((s, p) => s + p.amount_pence, 0);
+
+  const toggleSuspension = async () => {
+    if (!suspendTarget) return;
+    setSaving(true);
+    setError('');
+    const next = suspendTarget.account_status === 'active' ? 'suspended' : 'active';
+    try {
+      await apiClient.patch(`/admin/customers/${suspendTarget.id}`, { account_status: next });
+      setSuspendTarget(null);
+      setDetail(null);
+      queryClient.invalidateQueries({ queryKey: ['admin-customers'] });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update the account. Try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6">
+      <div>
+        <h1 className="font-display text-3xl font-semibold text-charcoal">Customers</h1>
+        <p className="mt-1 text-sm text-muted">Everyone registered with the studio.</p>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="relative min-w-56 flex-1">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name or email…"
+            className="w-full rounded-xl border border-line bg-white py-3 pl-11 pr-4 text-sm placeholder:text-muted/60 focus:border-champagne-400 focus:outline-none"
+          />
+        </div>
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium text-charcoal-700">Registered from</span>
+          <input
+            type="date"
+            value={regFrom}
+            onChange={(e) => setRegFrom(e.target.value)}
+            className="rounded-xl border border-line bg-white px-4 py-3 text-sm focus:border-champagne-400 focus:outline-none"
+          />
+        </label>
+      </div>
+
+      {isLoading ? (
+        <TableSkeleton rows={5} />
+      ) : filtered.length === 0 ? (
+        <EmptyState title="No customers found" description="Adjust the search or registration filter." />
+      ) : (
+        <div className="overflow-x-auto rounded-2xl border border-line bg-white shadow-card">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-line text-xs uppercase tracking-wide2 text-muted">
+                <th className="px-6 py-4 font-medium">Customer</th>
+                <th className="px-6 py-4 font-medium">Email</th>
+                <th className="px-6 py-4 font-medium">Registered</th>
+                <th className="px-6 py-4 font-medium">Bookings</th>
+                <th className="px-6 py-4 font-medium">Status</th>
+                <th className="px-6 py-4 font-medium text-right">Manage</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {filtered.map((c) => {
+                const count = (bookings ?? []).filter((b) => b.customer_id === c.id).length;
+                return (
+                  <tr key={c.id} className="hover:bg-ivory-100/60">
+                    <td className="px-6 py-4 font-medium text-charcoal">{c.first_name} {c.last_name}</td>
+                    <td className="px-6 py-4 text-charcoal-700">{c.email}</td>
+                    <td className="px-6 py-4 text-charcoal-700">{formatDateTime(c.created_at)}</td>
+                    <td className="px-6 py-4 text-charcoal-700">{count}</td>
+                    <td className="px-6 py-4">
+                      <span className={`rounded-full border px-3 py-1 text-xs font-medium ${c.account_status === 'active' ? 'border-success/20 bg-success-light text-success-dark' : 'border-error/20 bg-error-light text-error-dark'}`}>
+                        {c.account_status}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <button onClick={() => setDetail(c)} className="text-sm font-medium text-champagne-700 hover:underline">View</button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <Modal open={Boolean(detail)} onClose={() => setDetail(null)} title={detail ? `${detail.first_name} ${detail.last_name}` : ''} maxWidth="max-w-2xl">
+        {detail && (
+          <div className="space-y-6">
+            <div className="grid gap-x-8 gap-y-2 rounded-2xl bg-ivory-100 p-5 text-sm sm:grid-cols-2">
+              {[
+                ['Email', detail.email],
+                ['Phone', detail.phone ?? '—'],
+                ['Registered', formatDateTime(detail.created_at)],
+                ['Status', detail.account_status],
+                ['Total bookings', String(customerBookings.length)],
+                ['Total spend', formatPrice(customerSpend)],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <p className="text-xs uppercase tracking-wide2 text-muted">{label}</p>
+                  <p className="mt-0.5 font-medium capitalize text-charcoal">{value}</p>
+                </div>
+              ))}
+            </div>
+            <div>
+              <p className="eyebrow mb-3">Booking history</p>
+              {customerBookings.length === 0 ? <p className="text-sm text-muted">No bookings yet.</p> : (
+                <ul className="divide-y divide-line rounded-2xl border border-line">
+                  {customerBookings.map((b) => (
+                    <li key={b.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+                      <div>
+                        <p className="font-medium text-charcoal">{b.packages?.name ?? 'Photoshoot'}</p>
+                        <p className="text-xs text-muted">{formatDateTime(b.created_at)} · {b.booking_reference}</p>
+                      </div>
+                      <span className="text-xs capitalize text-charcoal-700">{b.booking_status.replace('_', ' ')}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div>
+              <p className="eyebrow mb-3">Payment history</p>
+              {customerPayments.length === 0 ? <p className="text-sm text-muted">No payments yet.</p> : (
+                <ul className="divide-y divide-line rounded-2xl border border-line">
+                  {customerPayments.map((p) => (
+                    <li key={p.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+                      <span className="text-charcoal-700">{formatDateTime(p.created_at)}</span>
+                      <span className="flex items-center gap-3">
+                        <span className="font-medium text-charcoal">{formatPrice(p.amount_pence, p.currency)}</span>
+                        <span className="text-xs capitalize text-charcoal-700">{p.payment_status}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            {error && <p className="rounded-xl bg-error-light px-4 py-3 text-sm text-error-dark">{error}</p>}
+            <div className="flex justify-end border-t border-line pt-4">
+              <Button variant={detail.account_status === 'active' ? 'danger' : 'secondary'} onClick={() => setSuspendTarget(detail)}>
+                {detail.account_status === 'active' ? 'Suspend account' : 'Reactivate account'}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(suspendTarget)}
+        onClose={() => setSuspendTarget(null)}
+        onConfirm={toggleSuspension}
+        title={suspendTarget?.account_status === 'active' ? 'Suspend account?' : 'Reactivate account?'}
+        message={suspendTarget?.account_status === 'active' ? 'A suspended customer cannot sign in or create new bookings. Their existing data is preserved.' : 'The customer will regain full access to their account.'}
+        confirmLabel={suspendTarget?.account_status === 'active' ? 'Suspend' : 'Reactivate'}
+        destructive={suspendTarget?.account_status === 'active'}
+        loading={saving}
+      />
+    </div>
+  );
+}
