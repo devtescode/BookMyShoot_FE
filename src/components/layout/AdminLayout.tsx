@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { useAdminAuthStore } from '@/stores/adminAuthStore';
 import { adminSignOut } from '@/lib/adminAuthService';
-import { useAdminMessageUnreadSummary } from '@/lib/dashboardQueries';
+import { useAdminMessageUnreadSummary, useAdminNotifications } from '@/lib/dashboardQueries';
 
 const navItems = [
   { label: 'Overview', to: '/admin/dashboard', icon: LayoutDashboard },
@@ -45,6 +45,8 @@ export function AdminLayout() {
   const matchRoute = useMatchRoute();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { data: unreadMessages } = useAdminMessageUnreadSummary();
+  const { data: adminInbox } = useAdminNotifications();
+  const unreadInbox = (adminInbox ?? []).filter((n) => !n.is_read).length;
 
   const handleSignOut = async () => {
     await adminSignOut();

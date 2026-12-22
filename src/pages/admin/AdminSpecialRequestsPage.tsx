@@ -67,15 +67,8 @@ export function AdminSpecialRequestsPage() {
 
   const selectedId = selected?.id;
   const messagesQuery = useAdminSpecialRequestMessages(selectedId, Boolean(selectedId));
+  const { data: unreadSummary } = useAdminMessageUnreadSummary();
 
-  // Deep-link: /admin/dashboard/special-requests?request=<id>
-  useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get('request');
-    if (!id || !all.length) return;
-    const found = all.find((r) => r.id === id);
-    if (found) openDetail(found);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [all.length]);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -100,6 +93,15 @@ export function AdminSpecialRequestsPage() {
       return name.includes(q) || email.includes(q) || phone.includes(q) || shoot.includes(q);
     });
   }, [all, filter, search]);
+
+  // Deep-link: /admin/dashboard/special-requests?request=<id>
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('request');
+    if (!id || !all.length) return;
+    const found = all.find((r) => r.id === id);
+    if (found) open(found);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [all.length]);
 
   const open = (r: SpecialRequest) => {
     setSelected(r);
@@ -305,9 +307,9 @@ export function AdminSpecialRequestsPage() {
                 tabIndex={0}
                 onClick={() => open(r)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(r); } }}
-                className={`flex cursor-pointer gap-4 rounded-2xl border p-4 text-left shadow-card transition-all sm:p-5 ${selected?.id === r.id ? 'border-champagne-400 bg-champagne-50/30 ring-1 ring-champagne-300' : 'border-line bg-white hover:border-champagne-300'}`}
+                className={`flex cursor-pointer flex-col gap-4 rounded-2xl border p-4 text-left shadow-card transition-all sm:flex-row sm:p-5 ${selected?.id === r.id ? 'border-champagne-400 bg-champagne-50/30 ring-1 ring-champagne-300' : 'border-line bg-white hover:border-champagne-300'}`}
               >
-                <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-ivory-100 ring-1 ring-line">
+                <div className="h-44 w-full shrink-0 overflow-hidden rounded-xl bg-ivory-100 ring-1 ring-line sm:h-24 sm:w-24">
                   {r.reference_image_url ? (
                     <img src={r.reference_image_url} alt={r.shoot_type} className="h-full w-full object-cover" />
                   ) : (
@@ -315,7 +317,7 @@ export function AdminSpecialRequestsPage() {
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
                     <div className="flex min-w-0 items-start gap-3">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-charcoal text-xs font-semibold text-champagne-300">{initials(r)}</span>
                       <div className="min-w-0">
@@ -334,7 +336,7 @@ export function AdminSpecialRequestsPage() {
                       {r.accepted_at && <span className="inline-flex items-center gap-1.5 text-success-dark"><CircleCheck className="h-3.5 w-3.5" />Accepted {formatDate(r.accepted_at)}</span>}
                       {r.completed_at && <span className="inline-flex items-center gap-1.5 text-champagne-800"><BadgeCheck className="h-3.5 w-3.5" />Completed {formatDate(r.completed_at)}</span>}
                     </div>
-                    <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
                         disabled={acceptingId === r.id}
@@ -375,7 +377,7 @@ export function AdminSpecialRequestsPage() {
             ))}
           </div>
 
-          <div className="rounded-2xl border border-line bg-white p-6 shadow-card xl:sticky xl:top-24 xl:max-h-[calc(100vh-8rem)] xl:self-start xl:overflow-y-auto">
+          <div className="rounded-2xl border border-line bg-white p-4 shadow-card sm:p-6 xl:sticky xl:top-24 xl:max-h-[calc(100vh-8rem)] xl:self-start xl:overflow-y-auto">
             {!selected ? (
               <div className="py-10 text-center">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ivory-100 text-muted"><Star className="h-5 w-5" /></div>
@@ -443,8 +445,8 @@ export function AdminSpecialRequestsPage() {
                 <div className="rounded-xl border border-line bg-ivory-50/60 p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-charcoal">Quick decision</p>
-                      <p className="mt-1 text-xs leading-5 text-muted">Update status and notify the customer.</p>
+                      {/* <p className="text-sm font-semibold text-charcoal">Quick decision</p> */}
+                      {/* <p className="mt-1 text-xs leading-5 text-muted">Update status and notify the customer.</p> */}
                     </div>
                     <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
                       <button

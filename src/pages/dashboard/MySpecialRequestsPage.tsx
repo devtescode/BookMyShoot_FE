@@ -94,6 +94,9 @@ export function MySpecialRequestsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [chatRequest, setChatRequest] = useState<SpecialRequest | null>(null);
+  const { data: unreadSummary } = useCustomerMessageUnreadSummary(customer?.id);
+  const chatQuery = useCustomerSpecialRequestMessages(chatRequest?.id, Boolean(chatRequest?.id));
 
   const requests = useMemo(() => {
     const list = [...(data ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at));
@@ -114,10 +117,11 @@ export function MySpecialRequestsPage() {
   // Deep link: /dashboard/special-requests?request=<id>
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('request');
-    if (!id || !all.length) return;
-    const found = all.find((r) => r.id === id);
+    const list = data ?? [];
+    if (!id || !list.length) return;
+    const found = list.find((r) => r.id === id);
     if (found) setChatRequest(found);
-  }, [all.length]);
+  }, [data]);
 
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ['my-special-requests', customer?.id] });
@@ -440,11 +444,45 @@ export function MySpecialRequestsPage() {
         onClose={() => setRevokeTarget(null)}
         onConfirm={handleRevoke}
         title="Withdraw this special request?"
-        message={`“${revokeTarget?.shoot_type ?? ''}” will be removed and the studio will no longer review it. This cannot be undone.`}
+        message={`"${revokeTarget?.shoot_type ?? ''}" will be removed and the studio will no longer review it. This cannot be undone.`}
         confirmLabel="Withdraw request"
         destructive
         loading={saving}
       />
+
+      <Modal
+        open={Boolean(chatRequest)}
+        onClose={() => setChatRequest(null)}
+        title={chatRequest ? `Messages · ${chatRequest.shoot_type}` : 'Messages'}
+        maxWidth="max-w-3xl"
+      >
+        {chatRequest && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-ivory-100 px-3 py-1 ring-1 ring-line">
+                <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
+                Conversation with BookMyShoot Studio
+              </span>
+              <span>Request: <span className="font-medium text-charcoal">{chatRequest.shoot_type}</span></span>
+            </div>
+            <SpecialRequestChat
+              requestId={chatRequest.id}
+              viewerRole="customer"
+              viewerName={customer?.first_name ? `${customer.first_name} ${customer.last_name ?? ''}`.trim() : 'You'}
+              otherName="BookMyShoot Studio"
+              otherAvatarUrl={null}
+              messages={chatQuery.data}
+              isLoading={chatQuery.isLoading}
+              isError={chatQuery.isError}
+              onRetry={() => { void chatQuery.refetch(); }}
+              onSend={async (message) => apiClient.post(`/special-requests/${chatRequest.id}/messages`, { message })}
+              onMarkRead={async () => { await apiClient.post(`/special-requests/${chatRequest.id}/messages/read`, {}); }}
+              queryKey={['special-request-messages', chatRequest.id]}
+              unreadSummaryKey={['special-request-unread-summary', customer?.id]}
+            />
+          </div>
+        )}
+      </Modal>
     </motion.div>
   );
 }

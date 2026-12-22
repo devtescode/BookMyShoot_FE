@@ -9,6 +9,9 @@ import type {
   Favourite,
   Customer,
   SpecialRequest,
+  SpecialRequestMessage,
+  UnreadSummary,
+  AdminNotification,
 } from '@/lib/types';
 
 export function useCustomerBookings(customerId?: string) {
@@ -162,7 +165,7 @@ export function useAdminMessageUnreadSummary() {
 export function useAdminNotifications() {
   return useQuery({
     queryKey: ['admin-inbox-notifications'],
-    queryFn: () => adminApiClient.get<AdminNotification[]>('/admin/notifications'),
+    queryFn: () => adminApiClient.get<AdminNotification[]>('/admin/message-notifications'),
     refetchInterval: 15000,
   });
 }

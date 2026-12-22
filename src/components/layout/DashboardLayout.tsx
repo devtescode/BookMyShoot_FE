@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { signOut } from '@/lib/authService';
-import { useCustomerNotifications } from '@/lib/dashboardQueries';
+import { useCustomerNotifications, useCustomerMessageUnreadSummary } from '@/lib/dashboardQueries';
 
 const navItems = [
   { label: 'Overview', to: '/dashboard', icon: LayoutDashboard, exact: true },
@@ -147,7 +147,8 @@ export function DashboardLayout() {
   const userMenuRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const { data: notifications } = useCustomerNotifications(customer?.id);
-  const unread = notifications?.filter((n) => !n.read).length ?? 0;
+  const unread = notifications?.filter((n) => !(n.read ?? n.is_read)).length ?? 0;
+  const { data: messageUnread } = useCustomerMessageUnreadSummary(customer?.id);
 
   const meta = useMemo(() => {
     const exact = pageMeta[pathname];
@@ -258,7 +259,12 @@ export function DashboardLayout() {
                       {unread > 99 ? '99+' : unread}
                     </span>
                   )}
-                </Link>
+                                  {item.to === '/dashboard/special-requests' && (messageUnread?.total ?? 0) > 0 && (
+                    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-champagne-400 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-charcoal-950">
+                      {(messageUnread?.total ?? 0) > 99 ? '99+' : (messageUnread?.total ?? 0)}
+                    </span>
+                  )}
+</Link>
               </li>
             );
           })}

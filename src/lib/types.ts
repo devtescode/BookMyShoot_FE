@@ -156,7 +156,41 @@ export interface Notification {
   title: string;
   body: string;
   type: 'info' | 'success' | 'warning' | 'error';
-  read: boolean;
+  read?: boolean;
+  is_read?: boolean;
+  link?: string | null;
+  created_at: string;
+}
+
+export type MessageStatus = 'sending' | 'sent' | 'delivered' | 'read';
+
+export interface SpecialRequestMessage {
+  id: string;
+  special_request_id: string;
+  customer_id: string;
+  sender_id: string;
+  sender_role: 'admin' | 'customer';
+  message: string;
+  status: Exclude<MessageStatus, 'sending'>;
+  read_at: string | null;
+  delivered_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UnreadSummary {
+  total: number;
+  byRequest: Record<string, number>;
+}
+
+export interface AdminNotification {
+  id: string;
+  title: string;
+  body: string;
+  type: 'info' | 'success' | 'warning';
+  is_read: boolean;
+  link?: string | null;
+  metadata?: Record<string, unknown> | null;
   created_at: string;
 }
 
