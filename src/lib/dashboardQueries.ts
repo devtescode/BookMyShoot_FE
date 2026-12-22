@@ -122,3 +122,47 @@ export function useAdminSpecialRequests() {
     refetchInterval: 15000,
   });
 }
+
+
+export function useCustomerSpecialRequestMessages(requestId?: string, enabled = true) {
+  return useQuery({
+    queryKey: ['special-request-messages', requestId],
+    enabled: Boolean(requestId) && enabled,
+    queryFn: () => apiClient.get<SpecialRequestMessage[]>(`/special-requests/${requestId}/messages`),
+    refetchInterval: 5000,
+  });
+}
+
+export function useAdminSpecialRequestMessages(requestId?: string, enabled = true) {
+  return useQuery({
+    queryKey: ['admin-special-request-messages', requestId],
+    enabled: Boolean(requestId) && enabled,
+    queryFn: () => adminApiClient.get<SpecialRequestMessage[]>(`/admin/special-requests/${requestId}/messages`),
+    refetchInterval: 5000,
+  });
+}
+
+export function useCustomerMessageUnreadSummary(customerId?: string) {
+  return useQuery({
+    queryKey: ['special-request-unread-summary', customerId],
+    enabled: Boolean(customerId),
+    queryFn: () => apiClient.get<UnreadSummary>('/special-requests/unread-summary'),
+    refetchInterval: 10000,
+  });
+}
+
+export function useAdminMessageUnreadSummary() {
+  return useQuery({
+    queryKey: ['admin-special-request-unread-summary'],
+    queryFn: () => adminApiClient.get<UnreadSummary>('/admin/messages/unread-summary'),
+    refetchInterval: 10000,
+  });
+}
+
+export function useAdminNotifications() {
+  return useQuery({
+    queryKey: ['admin-inbox-notifications'],
+    queryFn: () => adminApiClient.get<AdminNotification[]>('/admin/notifications'),
+    refetchInterval: 15000,
+  });
+}

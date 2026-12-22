@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
@@ -11,6 +11,7 @@ import {
   Plus,
   Sparkles,
   Trash2,
+  MessageCircle,
   Wallet,
 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -20,7 +21,8 @@ import { EmptyState, Notice, TableSkeleton } from '@/components/ui/Feedback';
 import { ConfirmDialog, Modal } from '@/components/ui/Modal';
 import { useAuthStore } from '@/stores/authStore';
 import { api, apiClient } from '@/lib/api';
-import { useMySpecialRequests } from '@/lib/dashboardQueries';
+import { SpecialRequestChat } from '@/components/dashboard/SpecialRequestChat';
+import { useMySpecialRequests, useCustomerSpecialRequestMessages, useCustomerMessageUnreadSummary } from '@/lib/dashboardQueries';
 import { formatDateTime, formatPrice } from '@/lib/format';
 import type { SpecialRequest, SpecialRequestStatus } from '@/lib/types';
 
@@ -40,6 +42,7 @@ const FILTERS: Array<{ value: 'all' | SpecialRequestStatus; label: string }> = [
   { value: 'pending', label: 'Pending' },
   { value: 'quoted', label: 'Quoted' },
   { value: 'accepted', label: 'Accepted' },
+  { value: 'completed', label: 'Completed' },
   { value: 'declined', label: 'Declined' },
   { value: 'closed', label: 'Closed' },
 ];
@@ -50,6 +53,7 @@ const STATUS_META: Record<SpecialRequestStatus, { label: string; classes: string
   accepted: { label: 'Accepted', classes: 'bg-success-light text-success-dark ring-green-200', dot: 'bg-green-500' },
   declined: { label: 'Declined', classes: 'bg-error-light text-error-dark ring-red-200', dot: 'bg-red-500' },
   closed: { label: 'Withdrawn', classes: 'bg-ivory-200 text-charcoal-700 ring-line', dot: 'bg-charcoal-400' },
+  completed: { label: 'Completed', classes: 'bg-champagne-100 text-champagne-800 ring-champagne-200', dot: 'bg-champagne-600' },
 };
 
 interface EditForm {
@@ -103,8 +107,17 @@ export function MySpecialRequestsPage() {
       pending: all.filter((item) => item.status === 'pending').length,
       quoted: all.filter((item) => item.status === 'quoted').length,
       accepted: all.filter((item) => item.status === 'accepted').length,
+      completed: all.filter((item) => item.status === 'completed').length,
     };
   }, [data]);
+
+  // Deep link: /dashboard/special-requests?request=<id>
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('request');
+    if (!id || !all.length) return;
+    const found = all.find((r) => r.id === id);
+    if (found) setChatRequest(found);
+  }, [all.length]);
 
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ['my-special-requests', customer?.id] });
@@ -208,7 +221,7 @@ export function MySpecialRequestsPage() {
         <div className="flex flex-wrap gap-2">
           {FILTERS.map((item) => {
             const active = filter === item.value;
-            const count = item.value === 'all' ? counts.all : counts[item.value as 'pending' | 'quoted' | 'accepted'];
+            const count = item.value === 'all' ? counts.all : (counts as Record<string, number>)[item.value];
             return (
               <button
                 key={item.value}
@@ -327,17 +340,36 @@ export function MySpecialRequestsPage() {
                       This request was declined. Create a new request if you’d like the studio to reconsider a revised idea.
                     </p>
                   )}
-                  {!editable && item.status === 'accepted' && (
-                    <p className="text-xs leading-relaxed text-muted">
-                      This request has been accepted. Contact the studio if you need to change any details.
-                    </p>
+                  {item.status === 'accepted' && (
+                    <div className="rounded-2xl border border-success/20 bg-success-light/40 px-4 py-3">
+                      <p className="text-sm font-medium text-success-dark">Accepted by the studio</p>
+                      <p className="mt-1 text-xs leading-relaxed text-success-dark/80">
+                        {item.accepted_at ? `Accepted on ${formatDateTime(item.accepted_at)}.` : 'Your request was accepted.'} Contact the studio if you need to change any details.
+                      </p>
+                    </div>
+                  )}
+                  {item.status === 'completed' && (
+                    <div className="rounded-2xl border border-champagne-200 bg-champagne-50/70 px-4 py-3">
+                      <p className="text-sm font-medium text-champagne-900">Completed</p>
+                      <p className="mt-1 text-xs leading-relaxed text-champagne-800/80">
+                        {item.completed_at ? `Marked completed on ${formatDateTime(item.completed_at)}.` : 'This request has been completed.'}
+                      </p>
+                    </div>
                   )}
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line/70 bg-ivory-50/40 px-5 py-4">
-                  <ButtonLink to="/dashboard/special-request" variant="ghost" size="sm">
-                    Send another <ArrowRight className="h-3.5 w-3.5" />
-                  </ButtonLink>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="ghost" size="sm" onClick={() => setChatRequest(item)}>
+                      <MessageCircle className="h-3.5 w-3.5" /> Message studio
+                      {(unreadSummary?.byRequest?.[item.id] ?? 0) > 0 && (
+                        <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-charcoal px-1.5 py-0.5 text-[10px] font-semibold text-ivory-100">{unreadSummary!.byRequest[item.id]}</span>
+                      )}
+                    </Button>
+                    <ButtonLink to="/dashboard/special-request" variant="ghost" size="sm">
+                      Send another <ArrowRight className="h-3.5 w-3.5" />
+                    </ButtonLink>
+                  </div>
                   {editable && (
                     <div className="flex gap-2">
                       <Button variant="ghost" size="sm" onClick={() => openEdit(item)}>

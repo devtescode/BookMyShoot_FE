@@ -191,7 +191,7 @@ export interface AdminUser {
   created_at?: string;
 }
 
-export type SpecialRequestStatus = 'pending' | 'quoted' | 'accepted' | 'declined' | 'closed';
+export type SpecialRequestStatus = 'pending' | 'quoted' | 'accepted' | 'declined' | 'closed' | 'completed';
 
 export interface SpecialRequest {
   id: string;
@@ -208,6 +208,8 @@ export interface SpecialRequest {
   quoted_price_pence: number | null;
   currency: string;
   admin_note: string | null;
+  accepted_at?: string | null;
+  completed_at?: string | null;
   created_at: string;
   updated_at: string;
   customers?: Customer | null;

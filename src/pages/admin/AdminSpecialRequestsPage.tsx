@@ -1,22 +1,25 @@
-﻿import { useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   Star, Image as ImageIcon, Clock, MapPin, Calendar, PoundSterling,
   Send, X, CheckCircle2, Bell, Hourglass, TrendingUp, CircleCheck, CircleX,
+  Search, UserRound, Mail, Phone, BadgeCheck, CircleDot, MessageSquare,
 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { adminApiClient } from '@/lib/api';
-import { useAdminSpecialRequests } from '@/lib/dashboardQueries';
+import { useAdminSpecialRequestMessages, useAdminSpecialRequests, useAdminMessageUnreadSummary } from '@/lib/dashboardQueries';
 import { formatDate, formatDateTime, formatPrice } from '@/lib/format';
 import type { SpecialRequest, SpecialRequestStatus } from '@/lib/types';
 import { TableSkeleton, EmptyState, Notice } from '@/components/ui/Feedback';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/Modal';
+import { SpecialRequestChat } from '@/components/dashboard/SpecialRequestChat';
 
 const STATUS_OPTIONS: { value: SpecialRequestStatus; label: string }[] = [
   { value: 'pending', label: 'Pending' },
   { value: 'quoted', label: 'Quoted' },
   { value: 'accepted', label: 'Accepted' },
+  { value: 'completed', label: 'Completed' },
   { value: 'declined', label: 'Declined' },
   { value: 'closed', label: 'Closed' },
 ];
@@ -27,6 +30,7 @@ const statusClasses: Record<SpecialRequestStatus, string> = {
   accepted: 'bg-success-light text-success-dark ring-green-200',
   declined: 'bg-error-light text-error-dark ring-red-200',
   closed: 'bg-ivory-200 text-charcoal-700 ring-line',
+  completed: 'bg-champagne-100 text-champagne-800 ring-champagne-200',
 };
 
 function customerName(r: SpecialRequest) {
@@ -38,11 +42,18 @@ function initials(r: SpecialRequest) {
   return `${r.customers.first_name[0] ?? ''}${r.customers.last_name[0] ?? ''}`.toUpperCase();
 }
 
+function hasProfile(r: SpecialRequest) {
+  const c = r.customers;
+  if (!c) return false;
+  return Boolean(c.avatar_url || c.phone);
+}
+
 export function AdminSpecialRequestsPage() {
   const { data, isLoading } = useAdminSpecialRequests();
   const queryClient = useQueryClient();
   const reduce = useReducedMotion();
   const [filter, setFilter] = useState<'all' | SpecialRequestStatus>('all');
+  const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<SpecialRequest | null>(null);
   const [quotePrice, setQuotePrice] = useState('');
   const [adminNote, setAdminNote] = useState('');
@@ -51,6 +62,20 @@ export function AdminSpecialRequestsPage() {
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
   const [decliningId, setDecliningId] = useState<string | null>(null);
   const [declineTarget, setDeclineTarget] = useState<SpecialRequest | null>(null);
+  const [completingId, setCompletingId] = useState<string | null>(null);
+  const [completeTarget, setCompleteTarget] = useState<SpecialRequest | null>(null);
+
+  const selectedId = selected?.id;
+  const messagesQuery = useAdminSpecialRequestMessages(selectedId, Boolean(selectedId));
+
+  // Deep-link: /admin/dashboard/special-requests?request=<id>
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('request');
+    if (!id || !all.length) return;
+    const found = all.find((r) => r.id === id);
+    if (found) openDetail(found);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [all.length]);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -60,12 +85,21 @@ export function AdminSpecialRequestsPage() {
     pending: all.filter((r) => r.status === 'pending').length,
     quoted: all.filter((r) => r.status === 'quoted').length,
     accepted: all.filter((r) => r.status === 'accepted').length,
+    completed: all.filter((r) => r.status === 'completed').length,
   }), [all]);
 
-  const items = useMemo(
-    () => filter === 'all' ? all : all.filter((r) => r.status === filter),
-    [all, filter]
-  );
+  const items = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return all.filter((r) => {
+      if (filter !== 'all' && r.status !== filter) return false;
+      if (!q) return true;
+      const name = customerName(r).toLowerCase();
+      const email = (r.customers?.email ?? '').toLowerCase();
+      const phone = (r.customers?.phone ?? '').toLowerCase();
+      const shoot = (r.shoot_type ?? '').toLowerCase();
+      return name.includes(q) || email.includes(q) || phone.includes(q) || shoot.includes(q);
+    });
+  }, [all, filter, search]);
 
   const open = (r: SpecialRequest) => {
     setSelected(r);
@@ -163,11 +197,38 @@ export function AdminSpecialRequestsPage() {
     }
   };
 
+  const confirmComplete = async () => {
+    const r = completeTarget;
+    if (!r) return;
+    setCompletingId(r.id);
+    setError('');
+    setNotice('');
+    try {
+      const note = selected?.id === r.id ? adminNote.trim() : '';
+      const res = await adminApiClient.post<{ ok: boolean; request: SpecialRequest }>(
+        `/admin/special-requests/${r.id}/notify-completed`,
+        { admin_note: note }
+      );
+      if (selected?.id === r.id) {
+        setSelected(res.request);
+        setStatus('completed');
+        setAdminNote(res.request.admin_note ?? '');
+      }
+      setCompleteTarget(null);
+      setNotice(`${customerName(r)} has been notified that this request is completed.`);
+      refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not mark this request as completed.');
+    } finally {
+      setCompletingId(null);
+    }
+  };
+
   const stats = [
-    { label: 'All requests', value: counts.all, icon: Star, tone: 'bg-ivory-100 text-charcoal' },
-    { label: 'Pending', value: counts.pending, icon: Hourglass, tone: 'bg-amber-50 text-amber-700' },
-    { label: 'Quoted', value: counts.quoted, icon: PoundSterling, tone: 'bg-blue-50 text-blue-700' },
-    { label: 'Accepted', value: counts.accepted, icon: CircleCheck, tone: 'bg-success-light text-success-dark' },
+    { label: 'All requests', value: counts.all, icon: Star, tone: 'bg-ivory-100 text-charcoal', filter: 'all' as const },
+    { label: 'Pending', value: counts.pending, icon: Hourglass, tone: 'bg-amber-50 text-amber-700', filter: 'pending' as const },
+    { label: 'Accepted', value: counts.accepted, icon: CircleCheck, tone: 'bg-success-light text-success-dark', filter: 'accepted' as const },
+    { label: 'Completed', value: counts.completed, icon: BadgeCheck, tone: 'bg-champagne-100 text-champagne-800', filter: 'completed' as const },
   ];
 
   return (
@@ -187,11 +248,11 @@ export function AdminSpecialRequestsPage() {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((s) => {
           const Icon = s.icon;
-          const active = filter === (s.label === 'All requests' ? 'all' : s.label.toLowerCase());
+          const active = filter === s.filter;
           return (
             <button
               key={s.label}
-              onClick={() => setFilter(s.label === 'All requests' ? 'all' : s.label.toLowerCase() as SpecialRequestStatus)}
+              onClick={() => setFilter(s.filter)}
               className={`flex items-center gap-4 rounded-2xl border p-4 text-left shadow-card transition-all ${active ? 'border-champagne-400 ring-1 ring-champagne-300' : 'border-line bg-white hover:border-champagne-300'}`}
             >
               <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${s.tone}`}><Icon className="h-5 w-5" /></span>
@@ -204,16 +265,29 @@ export function AdminSpecialRequestsPage() {
         })}
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {(['all', ...STATUS_OPTIONS.map((s) => s.value)] as const).map((v) => (
-          <button
-            key={v}
-            onClick={() => setFilter(v)}
-            className={`rounded-full px-4 py-2 text-[12px] font-medium transition-all ${filter === v ? 'bg-charcoal text-ivory-100 shadow-sm' : 'border border-line bg-white text-charcoal-700 hover:border-champagne-300'}`}
-          >
-            {v === 'all' ? 'All' : STATUS_OPTIONS.find((s) => s.value === v)?.label}
-          </button>
-        ))}
+      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-2">
+          {(['all', ...STATUS_OPTIONS.map((s) => s.value)] as const).map((v) => (
+            <button
+              key={v}
+              onClick={() => setFilter(v)}
+              className={`rounded-full px-3.5 py-2 text-[11px] font-semibold uppercase tracking-wide2 transition-all ${filter === v ? 'bg-charcoal text-ivory-100 shadow-sm' : 'border border-line bg-ivory-50 text-charcoal-700 hover:border-champagne-300 hover:bg-white'}`}
+            >
+              {v === 'all' ? 'All' : STATUS_OPTIONS.find((s) => s.value === v)?.label}
+            </button>
+          ))}
+        </div>
+        <div className="relative w-full sm:max-w-xs">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name, email, shoot..."
+            className="min-h-11 w-full rounded-full border border-line bg-ivory-50 py-2.5 pl-10 pr-4 text-sm text-charcoal placeholder:text-muted/70 focus:border-champagne-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-champagne-200"
+            aria-label="Search special requests by name"
+          />
+        </div>
       </div>
 
       {error && <Notice tone="error" message={error} />}
@@ -257,6 +331,8 @@ export function AdminSpecialRequestsPage() {
                       {r.preferred_date && <span className="inline-flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5" />{formatDate(r.preferred_date)}</span>}
                       {r.location && <span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" />{r.location}</span>}
                       {r.quoted_price_pence != null && <span className="inline-flex items-center gap-1.5 font-medium text-charcoal"><PoundSterling className="h-3.5 w-3.5" />{formatPrice(r.quoted_price_pence, r.currency)}</span>}
+                      {r.accepted_at && <span className="inline-flex items-center gap-1.5 text-success-dark"><CircleCheck className="h-3.5 w-3.5" />Accepted {formatDate(r.accepted_at)}</span>}
+                      {r.completed_at && <span className="inline-flex items-center gap-1.5 text-champagne-800"><BadgeCheck className="h-3.5 w-3.5" />Completed {formatDate(r.completed_at)}</span>}
                     </div>
                     <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                       <button
@@ -268,7 +344,18 @@ export function AdminSpecialRequestsPage() {
                         className="inline-flex h-7 items-center gap-1 rounded-full border border-success/20 bg-success-light/70 px-2.5 text-[10px] font-semibold uppercase tracking-wide2 text-success-dark transition-colors hover:bg-success-light disabled:opacity-60"
                       >
                         <CheckCircle2 className="h-3 w-3" />
-                        {acceptingId === r.id ? 'Sending' : 'Accept'}
+                        {acceptingId === r.id ? '...' : 'Accept'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={completingId === r.id || r.status === 'completed'}
+                        onClick={() => setCompleteTarget(r)}
+                        title="Mark as completed"
+                        aria-label="Mark as completed"
+                        className="inline-flex h-7 items-center gap-1 rounded-full border border-champagne-200 bg-champagne-50 px-2.5 text-[10px] font-semibold uppercase tracking-wide2 text-champagne-800 transition-colors hover:bg-champagne-100 disabled:opacity-50"
+                      >
+                        <BadgeCheck className="h-3 w-3" />
+                        Done
                       </button>
                       <button
                         type="button"
@@ -319,20 +406,47 @@ export function AdminSpecialRequestsPage() {
                   <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-charcoal-800">{selected.description}</p>
                 </div>
 
+                <div className="rounded-xl border border-line bg-white p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Customer profile</p>
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold ${hasProfile(selected) ? 'bg-success-light text-success-dark' : 'bg-ivory-200 text-charcoal-600'}`}>
+                      <span className={`h-1.5 w-1.5 rounded-full ${hasProfile(selected) ? 'bg-green-500' : 'bg-charcoal-300'}`} />
+                      {hasProfile(selected) ? 'Profile added' : 'No profile details'}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex items-start gap-3">
+                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-line bg-ivory-100">
+                      {selected.customers?.avatar_url ? (
+                        <img src={selected.customers.avatar_url} alt={customerName(selected)} className="h-full w-full object-cover" />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-champagne-700">{initials(selected)}</div>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1.5 text-sm">
+                      <p className="font-medium text-charcoal">{customerName(selected)}</p>
+                      <p className="flex items-center gap-2 text-xs text-muted"><Mail className="h-3.5 w-3.5" /><span className="truncate">{selected.customers?.email || 'No email'}</span></p>
+                      <p className="flex items-center gap-2 text-xs text-muted"><Phone className="h-3.5 w-3.5" /><span>{selected.customers?.phone || 'No phone added'}</span></p>
+                      <p className="flex items-center gap-2 text-xs text-muted"><CircleDot className="h-3.5 w-3.5" /><span>{selected.customers?.account_status === 'active' ? 'Active account' : selected.customers?.account_status === 'suspended' ? 'Suspended account' : 'Account status unknown'}</span></p>
+                    </div>
+                  </div>
+                </div>
+
                 <div className="grid gap-3 text-sm sm:grid-cols-2">
                   <div className="rounded-xl border border-line p-3"><p className="text-xs text-muted">Preferred date</p><p className="mt-1 font-medium text-charcoal">{selected.preferred_date ? formatDate(selected.preferred_date) : 'Not specified'}</p></div>
                   <div className="rounded-xl border border-line p-3"><p className="text-xs text-muted">Preferred time</p><p className="mt-1 font-medium text-charcoal">{selected.preferred_time || 'Not specified'}</p></div>
                   <div className="rounded-xl border border-line p-3 sm:col-span-2"><p className="text-xs text-muted"><MapPin className="mr-1 inline h-3 w-3" />Location</p><p className="mt-1 font-medium text-charcoal">{selected.location || 'Not specified'}</p></div>
                   <div className="rounded-xl border border-line p-3 sm:col-span-2"><p className="text-xs text-muted"><Clock className="mr-1 inline h-3 w-3" />Budget note</p><p className="mt-1 font-medium text-charcoal">{selected.budget_note || 'No budget note'}</p></div>
+                  {selected.accepted_at && <div className="rounded-xl border border-success/20 bg-success-light/30 p-3"><p className="text-xs text-success-dark">Accepted at</p><p className="mt-1 font-medium text-charcoal">{formatDateTime(selected.accepted_at)}</p></div>}
+                  {selected.completed_at && <div className="rounded-xl border border-champagne-200 bg-champagne-50/50 p-3"><p className="text-xs text-champagne-800">Completed at</p><p className="mt-1 font-medium text-charcoal">{formatDateTime(selected.completed_at)}</p></div>}
                 </div>
 
                 <div className="rounded-xl border border-line bg-ivory-50/60 p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-charcoal">Quick decision</p>
-                      <p className="mt-1 text-xs leading-5 text-muted">Update the status and notify the customer instantly.</p>
+                      <p className="mt-1 text-xs leading-5 text-muted">Update status and notify the customer.</p>
                     </div>
-                    <div className="flex shrink-0 gap-1.5">
+                    <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
                       <button
                         type="button"
                         onClick={() => accept(selected)}
@@ -341,7 +455,17 @@ export function AdminSpecialRequestsPage() {
                         className="inline-flex h-8 items-center gap-1 rounded-full border border-success/20 bg-success-light/70 px-3 text-[10px] font-semibold uppercase tracking-wide2 text-success-dark hover:bg-success-light disabled:opacity-60"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        {acceptingId === selected.id ? 'Sending' : selected.status === 'accepted' ? 'Resend' : 'Accept'}
+                        {acceptingId === selected.id ? '...' : selected.status === 'accepted' ? 'Resend' : 'Accept'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCompleteTarget(selected)}
+                        disabled={completingId === selected.id || selected.status === 'completed'}
+                        title="Mark as completed"
+                        className="inline-flex h-8 items-center gap-1 rounded-full border border-champagne-200 bg-champagne-50 px-3 text-[10px] font-semibold uppercase tracking-wide2 text-champagne-800 hover:bg-champagne-100 disabled:opacity-50"
+                      >
+                        <BadgeCheck className="h-3.5 w-3.5" />
+                        {selected.status === 'completed' ? 'Completed' : 'Complete'}
                       </button>
                       <button
                         type="button"
@@ -355,6 +479,35 @@ export function AdminSpecialRequestsPage() {
                       </button>
                     </div>
                   </div>
+                </div>
+
+                <div className="border-t border-line pt-5">
+                  <div className="mb-4 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne-700">Conversation</p>
+                      <p className="mt-1 text-xs text-muted">Message the customer about this request. They see replies in their dashboard.</p>
+                    </div>
+                    {(unreadSummary?.byRequest?.[selected.id] ?? 0) > 0 && (
+                      <span className="inline-flex items-center rounded-full bg-charcoal px-2.5 py-1 text-[10px] font-semibold text-ivory-100">
+                        {unreadSummary!.byRequest[selected.id]} unread
+                      </span>
+                    )}
+                  </div>
+                  <SpecialRequestChat
+                    requestId={selected.id}
+                    viewerRole="admin"
+                    viewerName="BookMyShoot Studio"
+                    otherName={customerName(selected)}
+                    otherAvatarUrl={selected.customers?.avatar_url ?? null}
+                    messages={messagesQuery.data}
+                    isLoading={messagesQuery.isLoading}
+                    isError={messagesQuery.isError}
+                    onRetry={() => { void messagesQuery.refetch(); }}
+                    onSend={async (message) => adminApiClient.post(`/admin/special-requests/${selected.id}/messages`, { message })}
+                    onMarkRead={async () => { await adminApiClient.post(`/admin/special-requests/${selected.id}/messages/read`, {}); }}
+                    queryKey={['admin-special-request-messages', selected.id]}
+                    unreadSummaryKey={['admin-special-request-unread-summary']}
+                  />
                 </div>
 
                 <div className="border-t border-line pt-5">
@@ -414,11 +567,22 @@ export function AdminSpecialRequestsPage() {
         onClose={() => setDeclineTarget(null)}
         onConfirm={confirmDecline}
         title="Decline this request?"
-        message={`Decline “${declineTarget?.shoot_type ?? ''}” for ${declineTarget ? customerName(declineTarget) : 'this customer'}? The customer will be notified and the status will update on their dashboard.`}
+        message={`Decline "${declineTarget?.shoot_type ?? ''}" for ${declineTarget ? customerName(declineTarget) : 'this customer'}? The customer will be notified and the status will update on their dashboard.`}
         cancelLabel="No"
         confirmLabel="Yes, decline"
         destructive
         loading={decliningId === declineTarget?.id}
+      />
+
+      <ConfirmDialog
+        open={Boolean(completeTarget)}
+        onClose={() => setCompleteTarget(null)}
+        onConfirm={confirmComplete}
+        title="Mark this request as completed?"
+        message={`Mark "${completeTarget?.shoot_type ?? ''}" for ${completeTarget ? customerName(completeTarget) : 'this customer'} as completed? The customer will be notified.`}
+        cancelLabel="No"
+        confirmLabel="Yes, complete"
+        loading={completingId === completeTarget?.id}
       />
     </motion.div>
   );

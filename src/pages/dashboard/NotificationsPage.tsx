@@ -2,6 +2,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Bell, CheckCheck, Check, Info, CircleCheck, AlertTriangle, CircleX, Inbox } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
+
 import { useCustomerNotifications } from '@/lib/dashboardQueries';
 import { useAuthStore } from '@/stores/authStore';
 import { apiClient } from '@/lib/api';
@@ -25,8 +26,9 @@ export function NotificationsPage() {
   const [busyAll, setBusyAll] = useState(false);
 
   const list = useMemo(() => notifications ?? [], [notifications]);
-  const unread = list.filter((n) => !n.read).length;
-  const visible = filter === 'unread' ? list.filter((n) => !n.read) : list;
+  const isUnread = (n: { read?: boolean; is_read?: boolean }) => !(n.read ?? n.is_read);
+  const unread = list.filter(isUnread).length;
+  const visible = filter === 'unread' ? list.filter(isUnread) : list;
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['customer-notifications', customer?.id] });
 
@@ -94,7 +96,7 @@ export function NotificationsPage() {
                 initial={reduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.22, delay: Math.min(i * 0.02, 0.2) }}
-                className={`rounded-2xl border p-4 transition-all sm:p-5 ${n.read ? 'border-line bg-white' : 'border-champagne-200/80 bg-gradient-to-r from-champagne-50/50 to-white shadow-sm'}`}
+                className={`rounded-2xl border p-4 transition-all sm:p-5 ${!isUnread(n) ? 'border-line bg-white' : 'border-champagne-200/80 bg-gradient-to-r from-champagne-50/50 to-white shadow-sm'}`}
               >
                 <div className="flex items-start gap-4">
                   <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${cfg.wrap}`}>
@@ -103,14 +105,19 @@ export function NotificationsPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className={`text-[14px] font-semibold ${n.read ? 'text-charcoal-800' : 'text-charcoal'}`}>{n.title}</p>
-                        {!n.read && <span className="inline-flex items-center rounded-full bg-champagne-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-champagne-800">New</span>}
+                        <p className={`text-[14px] font-semibold ${!isUnread(n) ? 'text-charcoal-800' : 'text-charcoal'}`}>{n.title}</p>
+                        {isUnread(n) && <span className="inline-flex items-center rounded-full bg-champagne-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-champagne-800">New</span>}
                       </div>
                       <p className="text-[11px] text-muted whitespace-nowrap">{formatDateTime(n.created_at)}</p>
                     </div>
                     <p className="mt-2 text-[13px] leading-7 text-charcoal-700">{n.body}</p>
-                    {!n.read && (
-                      <div className="mt-4">
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      {n.link && (
+                        <a href={n.link} onClick={() => { if (isUnread(n)) void markOneRead(n.id); }} className="inline-flex items-center gap-1.5 rounded-full bg-charcoal px-3 py-1.5 text-[11px] font-medium text-ivory-100 transition-colors hover:bg-charcoal-800">
+                          Open conversation
+                        </a>
+                      )}
+                      {isUnread(n) && (
                         <button
                           onClick={() => markOneRead(n.id)}
                           disabled={busy}
@@ -118,8 +125,8 @@ export function NotificationsPage() {
                         >
                           <Check className="h-3.5 w-3.5" /> Mark read
                         </button>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
                 </div>
               </motion.li>
