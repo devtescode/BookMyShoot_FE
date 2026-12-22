@@ -49,7 +49,7 @@ export function AdminGalleryPage() {
     if (pending.length === 0) return;
     setUploading(true); setUploadError('');
     try {
-      const base = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || 'http://localhost:5000/api';
+      const base = (import.meta.env.VITE_BOOKMYSHOOT_API_URL as string | undefined)?.replace(/\/$/, '') || 'http://localhost:5000/api';
       const token = getAdminToken();
       for (const item of pending) {
         const fd = new FormData();

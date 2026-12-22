@@ -91,7 +91,7 @@ export function AdminPackagesPage() {
     setError('');
     setUploadingCover(true);
     try {
-      const base = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || 'http://localhost:5000/api';
+      const base = (import.meta.env.VITE_BOOKMYSHOOT_API_URL as string | undefined)?.replace(/\/$/, '') || 'http://localhost:5000/api';
       const token = getAdminToken();
       const fd = new FormData();
       fd.append('image', file);

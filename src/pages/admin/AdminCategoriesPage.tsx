@@ -20,7 +20,7 @@ interface FormState {
 const emptyForm: FormState = { name: '', slug: '', description: '', cover_image_url: '', cover_image_public_id: '', sort_order: '0' };
 
 async function uploadCoverImage(file: File): Promise<{ url: string; public_id: string }> {
-  const base = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || 'http://localhost:5000/api';
+  const base = (import.meta.env.VITE_BOOKMYSHOOT_API_URL as string | undefined)?.replace(/\/$/, '') || 'http://localhost:5000/api';
   const token = getAdminToken();
   const fd = new FormData();
   fd.append('image', file);

@@ -1,4 +1,4 @@
-﻿const BASE_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || 'http://localhost:5000/api';
+﻿const BASE_URL = (import.meta.env.VITE_BOOKMYSHOOT_API_URL as string | undefined)?.replace(/\/$/, '') || 'http://localhost:5000/api';
 
 const TOKEN_KEY = 'bms_token';
 const ADMIN_TOKEN_KEY = 'bms_admin_token';
