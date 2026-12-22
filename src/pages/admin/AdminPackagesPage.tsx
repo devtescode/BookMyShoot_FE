@@ -87,6 +87,7 @@ export function AdminPackagesPage() {
   const slugify = (v: string) => v.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const [uploadingCover, setUploadingCover] = useState(false);
 
+  
   const uploadCover = async (file: File, onDone: (url: string, publicId: string) => void) => {
     setError('');
     setUploadingCover(true);
