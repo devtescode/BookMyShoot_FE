@@ -1,3 +1,4 @@
+import { useReducedMotion } from 'framer-motion';
 import { Link } from '@tanstack/react-router';
 import { formatPrice, formatDuration } from '@/lib/format';
 import type { Package } from '@/lib/types';
@@ -10,55 +11,71 @@ interface PackageCardProps {
 }
 
 export function PackageCard({ pkg, index = 0, to = '/packages/$slug' }: PackageCardProps) {
+  const reduce = useReducedMotion();
+
   return (
     <Link
       to={to}
       params={{ slug: pkg.slug }}
-      className="group block"
+      className="group flex h-full min-w-0 flex-col border border-hairline bg-charcoal/95 text-ivory-100 transition-colors duration-500 hover:border-champagne-400/40"
     >
-      <div className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-ivory-200">
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-charcoal-800">
         {pkg.cover_image_url ? (
           <img
             src={pkg.cover_image_url}
             alt={pkg.name}
             loading={index < 3 ? 'eager' : 'lazy'}
-            className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06]"
+            className={`h-full w-full object-cover object-[50%_35%] transition-transform duration-[1400ms] ease-out ${
+              reduce ? '' : 'group-hover:scale-[1.05]'
+            }`}
           />
         ) : (
-          <div className="h-full w-full bg-ivory-300" />
+          <div className="h-full w-full bg-charcoal-700" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950/80 via-charcoal-950/10 to-transparent opacity-90 transition-opacity duration-500 group-hover:opacity-100" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-editorial-fade opacity-55 transition-opacity duration-700 group-hover:opacity-25"
+        />
         {pkg.featured && (
-          <span className="absolute left-5 top-5 rounded-full border border-ivory-100/30 bg-charcoal-950/40 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-wide3 text-champagne-300 backdrop-blur-md">
+          <span className="absolute left-4 top-4 border border-champagne-300/40 bg-charcoal-950/50 px-2.5 py-1.5 text-[9px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
             Featured
           </span>
         )}
-        <div className="absolute inset-x-0 bottom-0 p-6">
-          {pkg.categories && (
-            <p className="text-[10px] font-semibold uppercase tracking-wide3 text-champagne-300">
-              {pkg.categories.name}
-            </p>
-          )}
-          <div className="mt-1.5 flex items-end justify-between gap-3">
-            <h3 className="font-display text-2xl font-medium leading-tight text-ivory-100">
-              {pkg.name}
-            </h3>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ivory-100/30 text-ivory-100 transition-all duration-300 group-hover:border-champagne-400 group-hover:bg-champagne-400 group-hover:text-charcoal">
-              <ArrowRight className="h-4 w-4" />
-            </span>
-          </div>
-          <div className="mt-3 flex items-center gap-3 text-xs text-ivory-200/75">
+      </div>
+
+      <div className="flex flex-1 flex-col px-5 pb-5 pt-5 sm:px-6 sm:pb-6">
+        {pkg.categories && (
+          <p className="eyebrow">{pkg.categories.name}</p>
+        )}
+
+        <h3 className="mt-2.5 font-display text-[1.9rem] font-light leading-[1.05] tracking-tightest text-ivory-100 sm:text-[2.25rem]">
+          {pkg.name}
+        </h3>
+
+        <div className="mt-5 h-px w-full bg-hairline" />
+
+        <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+          <p className="font-display text-2xl font-medium tracking-tight text-ivory-100">
+            {formatPrice(pkg.price_pence)}
+          </p>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-wide2 text-stone">
             <span>{formatDuration(pkg.duration_minutes)}</span>
-            <span className="h-1 w-1 rounded-full bg-champagne-400" />
+            <span aria-hidden="true" className="h-1 w-1 rounded-full bg-champagne-400" />
             <span>{pkg.num_edited_photos} edited photos</span>
           </div>
         </div>
-      </div>
-      <div className="mt-4 flex items-baseline justify-between px-1">
-        <p className="font-display text-lg font-semibold text-charcoal">{formatPrice(pkg.price_pence)}</p>
-        <p className="text-[11px] uppercase tracking-wide2 text-muted transition-colors group-hover:text-champagne-700">
-          View package
-        </p>
+
+        <div className="mt-5 flex items-center justify-between border-t border-hairline pt-4">
+          <span className="text-[10px] font-medium uppercase tracking-wide4 text-stone transition-colors duration-500 group-hover:text-champagne-300">
+            View package
+          </span>
+          <span
+            aria-hidden="true"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-hairline text-ivory-100 transition-all duration-500 group-hover:border-champagne-400 group-hover:bg-champagne-400 group-hover:text-charcoal"
+          >
+            <ArrowRight className={`h-4 w-4 ${reduce ? '' : 'transition-transform duration-500 group-hover:translate-x-0.5'}`} />
+          </span>
+        </div>
       </div>
     </Link>
   );

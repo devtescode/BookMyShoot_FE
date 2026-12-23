@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, Link, useRouterState } from '@tanstack/react-router';
-import { motion, useReducedMotion } from 'framer-motion';
-import { Clock, Images, MapPin, Check, ArrowLeft, Heart, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
-import { usePackageDetail, usePackages } from '@/lib/publicQueries';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { Clock, Images, MapPin, Check, ArrowLeft, Heart, ArrowRight, ChevronLeft, ChevronRight, Camera } from 'lucide-react';
+import { usePackageDetail, usePackages, useGallery } from '@/lib/publicQueries';
 import { useCustomerFavourites, useToggleFavourite } from '@/lib/dashboardQueries';
 import { useAuthStore } from '@/stores/authStore';
 import { formatPrice, formatDuration } from '@/lib/format';
@@ -10,6 +10,32 @@ import { EmptyState } from '@/components/ui/Feedback';
 import { ButtonLink } from '@/components/ui/Button';
 
 const PAGE_SIZE = 3;
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+function ParallaxCoverImage({
+  src,
+  alt,
+  reduceMotion,
+}: {
+  src: string;
+  alt: string;
+  reduceMotion: boolean | null;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  const imageY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
+
+  return (
+    <div ref={ref} aria-hidden="true" className="absolute inset-0 overflow-hidden">
+      <motion.div
+        style={reduceMotion ? undefined : { y: imageY }}
+        className="absolute inset-x-0 -top-[12%] h-[128%] will-change-transform"
+      >
+        <img src={src} alt={alt} className="h-full w-full object-cover object-[50%_35%]" />
+      </motion.div>
+    </div>
+  );
+}
 
 export function PackageDetailPage() {
   const params = useParams({ strict: false }) as { slug?: string };
@@ -19,10 +45,12 @@ export function PackageDetailPage() {
   const customer = useAuthStore((s) => s.customer);
   const { data: pkg, isLoading } = usePackageDetail(params.slug);
   const { data: allPackages } = usePackages();
+  const { data: gallery } = useGallery();
   const { data: favourites } = useCustomerFavourites(inDashboard ? customer?.id : undefined);
   const toggleFavourite = useToggleFavourite(customer?.id);
   const [category, setCategory] = useState('all');
   const [page, setPage] = useState(1);
+  const heroRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setCategory('all');
@@ -47,6 +75,17 @@ export function PackageDetailPage() {
     if (category === 'all') return otherPackages;
     return otherPackages.filter((item) => (item.categories?.name || '').trim().toLowerCase() === category);
   }, [otherPackages, category]);
+
+  const showcaseImages = useMemo(() => {
+    const all = gallery ?? [];
+    const name = (pkg?.categories?.name ?? '').trim().toLowerCase();
+    const matched = name
+      ? all.filter((g) => (g.category_label || g.categories?.name || '').trim().toLowerCase() === name)
+      : [];
+    return (matched.length > 0 ? matched : all)
+      .filter((g) => Boolean(g.image_url))
+      .slice(0, 2);
+  }, [gallery, pkg?.categories?.name]);
 
   const totalPages = Math.max(1, Math.ceil(filteredPackages.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -91,7 +130,7 @@ export function PackageDetailPage() {
   const backLink = (
     <Link
       to={inDashboard ? '/dashboard/services' : '/packages'}
-      className={`inline-flex items-center gap-2 text-sm transition-colors ${
+      className={`inline-flex min-h-10 items-center gap-2 text-sm transition-colors ${
         inDashboard ? 'text-muted hover:text-charcoal' : 'text-ivory-200/70 hover:text-champagne-300'
       }`}
     >
@@ -99,94 +138,35 @@ export function PackageDetailPage() {
     </Link>
   );
 
-  const details = (
-    <div className="flex flex-col gap-5">
-      <motion.div
-        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-        className="rounded-[28px] border border-line bg-white p-6 shadow-card sm:p-8"
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          {pkg.categories && (
-            <span className="rounded-full bg-ivory-100 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-charcoal-700">
-              {pkg.categories.name}
-            </span>
-          )}
-          {pkg.featured && (
-            <span className="rounded-full bg-champagne-400 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-charcoal">
-              Featured
-            </span>
-          )}
-        </div>
-
-        <h1 className="mt-4 font-display text-3xl font-semibold tracking-tight text-charcoal sm:text-4xl">
-          {pkg.name}
-        </h1>
-        {pkg.tagline && <p className="mt-3 text-base leading-7 text-muted">{pkg.tagline}</p>}
-
-        <div className="mt-6 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Session price</p>
-            <p className="mt-1 font-display text-3xl font-semibold text-charcoal">{formatPrice(pkg.price_pence)}</p>
-          </div>
-          <ButtonLink to="/book/$slug" params={{ slug: pkg.slug }} size="lg" className="w-full sm:w-auto">
-            Book this package <ArrowRight className="h-4 w-4" />
-          </ButtonLink>
-        </div>
-
-        <div className="mt-6 grid gap-3 sm:grid-cols-3">
-          {stats.map((stat) => (
-            <div key={stat.label} className="rounded-2xl bg-ivory-50 px-4 py-3.5 ring-1 ring-line/80">
-              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-                <stat.icon className="h-3.5 w-3.5 text-champagne-600" />
-                {stat.label}
-              </div>
-              <p className="mt-1.5 text-sm font-medium text-charcoal">{stat.value}</p>
-            </div>
-          ))}
-        </div>
-
-        <p className="mt-6 text-sm leading-7 text-charcoal-700">{pkg.description}</p>
-      </motion.div>
-
-      <motion.div
-        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, delay: 0.05 }}
-        className="rounded-[28px] border border-line bg-white p-6 shadow-card sm:p-8"
-      >
-        <h2 className="font-display text-xl font-semibold text-charcoal">What's included</h2>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-          {pkg.inclusions.map((inc) => (
-            <li key={inc} className="flex items-start gap-2.5 rounded-xl bg-ivory-50 px-3.5 py-3 text-sm text-charcoal-700 ring-1 ring-line/70">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
-              {inc}
-            </li>
-          ))}
-        </ul>
-      </motion.div>
-    </div>
-  );
-
   const cover = (
     <motion.div
-      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
-      className={`relative overflow-hidden bg-ivory-200 ${
-        inDashboard
-          ? 'rounded-[28px] border border-line shadow-card lg:sticky lg:top-24'
-          : 'rounded-[28px] shadow-luxury'
-      }`}
+      transition={{ duration: reduceMotion ? 0 : 0.8, ease: EASE }}
+      className={`group relative min-w-0 overflow-hidden bg-ivory-200 ${inDashboard ? '' : 'shadow-luxury'}`}
     >
-      {pkg.cover_image_url ? (
-        <img src={pkg.cover_image_url} alt={pkg.name} className="aspect-[4/5] w-full object-cover" />
-      ) : (
-        <div className="flex aspect-[4/5] items-center justify-center text-muted">
-          <Images className="h-10 w-10" />
-        </div>
-      )}
+      <div className="aspect-[4/5] w-full overflow-hidden sm:aspect-[5/4]">
+        {pkg.cover_image_url ? (
+          <img
+            src={pkg.cover_image_url}
+            alt={pkg.name}
+            className={`h-full w-full object-cover object-[50%_35%] ${
+              reduceMotion ? '' : 'transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04]'
+            }`}
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center bg-charcoal-800 text-stone">
+            <Images className="h-10 w-10" strokeWidth={1} />
+          </div>
+        )}
+      </div>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/65 via-transparent to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-7">
+        <p className="font-display text-lg font-light italic text-ivory-100 sm:text-xl">
+          {pkg.categories?.name ?? 'The session'}
+        </p>
+        <span className="eyebrow shrink-0">01</span>
+      </div>
       {inDashboard && customer && (
         <button
           type="button"
@@ -201,31 +181,151 @@ export function PackageDetailPage() {
     </motion.div>
   );
 
+  const details = (
+    <motion.aside
+      initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduceMotion ? 0 : 0.75, ease: EASE }}
+      className="min-w-0 border border-hairline bg-charcoal text-ivory-100 lg:sticky lg:top-24"
+    >
+      <div className="border-b border-hairline px-6 py-7 sm:px-8 sm:py-9">
+        <div className="flex flex-wrap items-center gap-2">
+          {pkg.categories && (
+            <span className="border border-hairline px-2.5 py-1.5 text-[9px] font-medium uppercase tracking-wide4 text-champagne-300">
+              {pkg.categories.name}
+            </span>
+          )}
+          {pkg.featured && (
+            <span className="bg-champagne-400 px-2.5 py-1.5 text-[9px] font-medium uppercase tracking-wide4 text-charcoal">
+              Featured
+            </span>
+          )}
+        </div>
+        <p className="eyebrow mt-7">Session price</p>
+        <p className="mt-2 font-display text-5xl font-light tracking-tightest text-ivory-100 sm:text-6xl">
+          {formatPrice(pkg.price_pence)}
+        </p>
+        <ButtonLink to="/book/$slug" params={{ slug: pkg.slug }} size="lg" className="mt-7 w-full">
+          Book this package <ArrowRight className="h-4 w-4" />
+        </ButtonLink>
+      </div>
+
+      <div className="border-b border-hairline px-6 py-6 sm:px-8">
+        <div className="divide-y divide-hairline">
+          {stats.map((stat) => (
+            <div key={stat.label} className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0">
+              <span className="inline-flex items-center gap-2.5 text-[11px] uppercase tracking-wide2 text-stone">
+                <stat.icon className="h-3.5 w-3.5 text-champagne-300" />
+                {stat.label}
+              </span>
+              <span className="text-right text-sm font-medium text-ivory-100">{stat.value}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="px-6 py-7 sm:px-8 sm:py-8">
+        <p className="eyebrow">What's included</p>
+        <ul className="mt-5 space-y-3.5">
+          {pkg.inclusions.map((inc) => (
+            <li key={inc} className="flex items-start gap-3 text-sm leading-6 text-ivory-200/85">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-champagne-300" />
+              {inc}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </motion.aside>
+  );
+
+  const showcase = (
+    <div className="min-w-0 space-y-10 sm:space-y-14">
+      {cover}
+
+      {showcaseImages.length > 0 && (
+        <div className="grid gap-6 sm:grid-cols-12 sm:gap-7">
+          {showcaseImages.map((img, i) => (
+            <motion.figure
+              key={img.id}
+              initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: reduceMotion ? 0 : 0.75, delay: reduceMotion ? 0 : i * 0.08, ease: EASE }}
+              className={`group min-w-0 ${i === 0 ? 'sm:col-span-7' : 'sm:col-span-5 sm:mt-14'}`}
+            >
+              <div className={`overflow-hidden bg-ivory-200 ${i === 0 ? 'aspect-[4/5]' : 'aspect-[3/4]'}`}>
+                <img
+                  src={img.image_url}
+                  alt={img.title}
+                  loading="lazy"
+                  className={`h-full w-full object-cover object-[50%_35%] ${
+                    reduceMotion ? '' : 'transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04]'
+                  }`}
+                />
+              </div>
+              <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3">
+                <span className="font-display text-lg font-light text-charcoal">{img.title}</span>
+                <span className="text-[10px] uppercase tracking-wide2 text-muted">
+                  {img.category_label ?? img.categories?.name ?? 'Portfolio'}
+                </span>
+              </figcaption>
+            </motion.figure>
+          ))}
+        </div>
+      )}
+
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: reduceMotion ? 0 : 0.7, ease: EASE }}
+        className="border-t border-line pt-8"
+      >
+        <div className="flex items-center gap-3">
+          <span aria-hidden="true" className="h-px w-8 bg-champagne-600" />
+          <p className="eyebrow-dark">02 — The experience</p>
+        </div>
+        <p className="mt-6 max-w-2xl font-display text-2xl font-light leading-[1.4] text-charcoal sm:text-3xl">
+          {pkg.description}
+        </p>
+      </motion.div>
+    </div>
+  );
+
   const relatedSection = (
-    <section className={inDashboard ? 'pt-2' : 'bg-white py-16'}>
-      <div className={inDashboard ? '' : 'container-app'}>
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <section className={inDashboard ? 'border-t border-line pt-10' : 'bg-white py-16 sm:py-24'}>
+      <div className={inDashboard ? 'min-w-0' : 'container-app'}>
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: reduceMotion ? 0 : 0.7, ease: EASE }}
+          className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6"
+        >
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne-700">More sessions</p>
-            <h2 className="mt-2 font-display text-2xl font-semibold text-charcoal sm:text-3xl">Browse by category</h2>
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="h-px w-8 bg-champagne-600" />
+              <p className="eyebrow-dark">03 — Continue exploring</p>
+            </div>
+            <h2 className="display-md mt-4 text-charcoal">Browse by category</h2>
           </div>
           {filteredPackages.length > 0 && (
-            <p className="text-xs text-muted">
+            <p className="text-[11px] uppercase tracking-wide2 text-muted">
               Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filteredPackages.length)} of {filteredPackages.length}
             </p>
           )}
-        </div>
+        </motion.div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Package categories">
+        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label="Package categories">
           <button
             type="button"
             role="tab"
             aria-selected={category === 'all'}
             onClick={() => chooseCategory('all')}
-            className={`shrink-0 rounded-full px-4 py-2.5 text-[12px] font-medium transition-all ${
+            className={`min-h-11 shrink-0 border px-5 text-[11px] font-medium uppercase tracking-wide2 transition-all ${
               category === 'all'
-                ? 'bg-charcoal text-ivory-100 shadow-sm'
-                : 'border border-line bg-white text-charcoal-700 hover:border-champagne-300 hover:text-charcoal'
+                ? 'border-charcoal bg-charcoal text-ivory-100'
+                : 'border-line bg-ivory-50 text-charcoal-700 hover:border-champagne-400 hover:text-charcoal'
             }`}
           >
             All
@@ -237,10 +337,10 @@ export function PackageDetailPage() {
               role="tab"
               aria-selected={category === item.value}
               onClick={() => chooseCategory(item.value)}
-              className={`shrink-0 rounded-full px-4 py-2.5 text-[12px] font-medium transition-all ${
+              className={`min-h-11 shrink-0 border px-5 text-[11px] font-medium uppercase tracking-wide2 transition-all ${
                 category === item.value
-                  ? 'bg-charcoal text-ivory-100 shadow-sm'
-                  : 'border border-line bg-white text-charcoal-700 hover:border-champagne-300 hover:text-charcoal'
+                  ? 'border-charcoal bg-charcoal text-ivory-100'
+                  : 'border-line bg-ivory-50 text-charcoal-700 hover:border-champagne-400 hover:text-charcoal'
               }`}
             >
               {item.label}
@@ -249,37 +349,47 @@ export function PackageDetailPage() {
         </div>
 
         {pageItems.length === 0 ? (
-          <div className="mt-6">
+          <div className="mt-8">
             <EmptyState
               title={category === 'all' ? 'No other sessions yet' : 'No sessions in this category'}
               description={category === 'all' ? 'More packages will show up here when the studio adds them.' : 'Choose another category to see more packages.'}
             />
           </div>
         ) : (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {pageItems.map((item) => (
+          <div className="mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {pageItems.map((item, index) => (
               <Link
                 key={item.id}
                 to={inDashboard ? '/dashboard/services/$slug' : '/packages/$slug'}
                 params={{ slug: item.slug }}
-                className="group overflow-hidden rounded-[24px] border border-line bg-white shadow-card transition-shadow hover:shadow-card-hover"
+                className="group block min-w-0"
               >
-                <div className="relative aspect-[4/3] overflow-hidden bg-ivory-200">
+                <div className={`relative overflow-hidden bg-ivory-200 ${index % 2 === 1 ? 'aspect-[5/4]' : 'aspect-[4/5]'}`}>
                   {item.cover_image_url ? (
-                    <img src={item.cover_image_url} alt={item.name} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+                    <img
+                      src={item.cover_image_url}
+                      alt={item.name}
+                      loading="lazy"
+                      className={`h-full w-full object-cover object-[50%_35%] ${
+                        reduceMotion ? '' : 'transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04]'
+                      }`}
+                    />
                   ) : (
                     <div className="flex h-full items-center justify-center text-muted">
-                      <Images className="h-8 w-8" />
+                      <Camera className="h-8 w-8" />
                     </div>
                   )}
                 </div>
-                <div className="p-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">{item.categories?.name ?? 'Session'}</p>
-                  <div className="mt-1 flex items-start justify-between gap-3">
-                    <h3 className="font-display text-lg font-semibold text-charcoal">{item.name}</h3>
-                    <span className="shrink-0 text-sm font-semibold text-charcoal">{formatPrice(item.price_pence)}</span>
+                <div className="mt-4 border-t border-line pt-4">
+                  <p className="eyebrow-dark">{item.categories?.name ?? 'Session'}</p>
+                  <div className="mt-2 flex items-start justify-between gap-3">
+                    <h3 className="font-display text-2xl font-light leading-tight text-charcoal">{item.name}</h3>
+                    <span className="shrink-0 font-display text-xl font-medium text-charcoal">{formatPrice(item.price_pence)}</span>
                   </div>
-                  <p className="mt-2 text-xs text-muted">{formatDuration(item.duration_minutes)} · {item.num_edited_photos} edited photos</p>
+                  <div className="mt-3 flex items-center justify-between gap-3 text-[11px] uppercase tracking-wide2 text-muted">
+                    <span>{formatDuration(item.duration_minutes)} · {item.num_edited_photos} edited photos</span>
+                    <ArrowRight className={`h-4 w-4 shrink-0 text-champagne-600 ${reduceMotion ? '' : 'transition-transform duration-500 group-hover:translate-x-0.5'}`} />
+                  </div>
                 </div>
               </Link>
             ))}
@@ -287,13 +397,13 @@ export function PackageDetailPage() {
         )}
 
         {filteredPackages.length > 0 && (
-          <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Session pages">
+          <nav className="mt-12 flex items-center justify-center gap-2" aria-label="Session pages">
             <button
               type="button"
               onClick={() => setPage(currentPage - 1)}
               disabled={currentPage === 1}
               aria-label="Previous page"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-charcoal transition-colors hover:border-champagne-300 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-charcoal transition-colors hover:border-champagne-400 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -306,8 +416,8 @@ export function PackageDetailPage() {
                 aria-current={number === currentPage ? 'page' : undefined}
                 className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-sm font-semibold transition-colors ${
                   number === currentPage
-                    ? 'bg-charcoal text-ivory-100 shadow-sm'
-                    : 'border border-line bg-white text-charcoal hover:border-champagne-300'
+                    ? 'bg-charcoal text-ivory-100'
+                    : 'border border-line bg-white text-charcoal hover:border-champagne-400'
                 }`}
               >
                 {number}
@@ -318,7 +428,7 @@ export function PackageDetailPage() {
               onClick={() => setPage(currentPage + 1)}
               disabled={currentPage === totalPages}
               aria-label="Next page"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-charcoal transition-colors hover:border-champagne-300 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-charcoal transition-colors hover:border-champagne-400 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -328,12 +438,83 @@ export function PackageDetailPage() {
     </section>
   );
 
+  const hero = (
+    <section
+      ref={heroRef}
+      className="film-grain relative flex min-h-[82svh] items-end overflow-hidden border-b border-hairline bg-ink"
+    >
+      {pkg.cover_image_url ? (
+        <ParallaxCoverImage src={pkg.cover_image_url} alt={pkg.name} reduceMotion={reduceMotion} />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(199,167,122,0.12),transparent_60%)]"
+        />
+      )}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-hero-vignette" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(11,11,10,0.72)_100%)]"
+      />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/45 to-ink/15" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-champagne-400/40 to-transparent"
+      />
+
+      <div className="container-app relative z-10 pb-14 pt-36 sm:pb-20 sm:pt-44">
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.8, ease: EASE }}
+          className="min-w-0"
+        >
+          {backLink}
+          <div className="mt-10 flex flex-wrap items-center gap-2">
+            {pkg.categories && (
+              <span className="border border-ivory-100/25 bg-charcoal-950/40 px-3 py-1.5 text-[9px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
+                {pkg.categories.name}
+              </span>
+            )}
+            {pkg.featured && (
+              <span className="bg-champagne-400 px-3 py-1.5 text-[9px] font-medium uppercase tracking-wide4 text-charcoal">
+                Featured
+              </span>
+            )}
+          </div>
+          <h1 className="display-xl mt-6 max-w-4xl text-balance text-ivory-100 [text-shadow:0_2px_24px_rgba(11,11,10,0.5)]">
+            {pkg.name}
+          </h1>
+          {pkg.tagline && (
+            <p className="mt-5 max-w-2xl font-display text-xl font-light italic leading-snug text-champagne-300 sm:text-2xl">
+              {pkg.tagline}
+            </p>
+          )}
+          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-hairline pt-5 text-[11px] uppercase tracking-wide2 text-ivory-200/75">
+            <span className="inline-flex items-center gap-2">
+              <Clock className="h-3.5 w-3.5 text-champagne-300" />
+              {formatDuration(pkg.duration_minutes)}
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Images className="h-3.5 w-3.5 text-champagne-300" />
+              {pkg.num_edited_photos} edited photos
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <MapPin className="h-3.5 w-3.5 text-champagne-300" />
+              Manchester &amp; nearby
+            </span>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+
   if (inDashboard) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-8">
         {backLink}
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)]">
-          {cover}
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-12">
+          {showcase}
           {details}
         </div>
         {relatedSection}
@@ -342,15 +523,26 @@ export function PackageDetailPage() {
   }
 
   return (
-    <div>
-      <section className="bg-charcoal pb-14 pt-36 sm:pt-40">
-        <div className="container-app">{backLink}</div>
-      </section>
-      <section className="container-app -mt-8 grid items-start gap-8 pb-16 lg:grid-cols-2">
-        {cover}
+    <div className="overflow-x-hidden bg-ivory text-charcoal">
+      {hero}
+      <section className="container-app grid items-start gap-12 py-16 sm:py-24 lg:grid-cols-[minmax(0,1.28fr)_minmax(0,0.72fr)] lg:gap-16 lg:py-28">
+        {showcase}
         {details}
       </section>
       {relatedSection}
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-ink/95 px-5 py-3 backdrop-blur-lg lg:hidden">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[9px] uppercase tracking-wide4 text-stone">Session price</p>
+            <p className="font-display text-xl font-light text-ivory-100">{formatPrice(pkg.price_pence)}</p>
+          </div>
+          <ButtonLink to="/book/$slug" params={{ slug: pkg.slug }} size="md" className="shrink-0">
+            Book this package <ArrowRight className="h-4 w-4" />
+          </ButtonLink>
+        </div>
+      </div>
+      <div className="h-20 lg:hidden" aria-hidden="true" />
     </div>
   );
 }

@@ -1,13 +1,18 @@
 import type { BookingStatus, PaymentStatus } from '@/lib/types';
 
+const badgeBase =
+  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] whitespace-nowrap before:content-[''] before:h-1.5 before:w-1.5 before:rounded-full before:bg-current before:opacity-70";
+
+const fallbackStyle = 'border-line bg-ivory-200 text-charcoal-700';
+
 const bookingStyles: Record<BookingStatus, string> = {
-  pending: 'bg-amber-50 text-amber-700 border-amber-200',
-  awaiting_payment: 'bg-sky-50 text-sky-700 border-sky-200',
-  confirmed: 'bg-success-light text-success-dark border-success/20',
-  completed: 'bg-ivory-200 text-charcoal-700 border-ivory-300',
-  cancelled: 'bg-ivory-200 text-muted border-ivory-300',
-  rejected: 'bg-error-light text-error-dark border-error/20',
-  refunded: 'bg-error-light text-error border-error/20',
+  pending: 'border-champagne-200 bg-champagne-50 text-champagne-700',
+  awaiting_payment: 'border-ivory-300 bg-ivory-50 text-charcoal-600',
+  confirmed: 'border-success/30 bg-success-light text-success-dark',
+  completed: 'border-charcoal-200 bg-ivory-100 text-charcoal-700',
+  cancelled: 'border-line bg-ivory-50 text-muted',
+  rejected: 'border-error/30 bg-error-light text-error-dark',
+  refunded: 'border-error/25 bg-error-light/70 text-error',
 };
 
 const bookingLabels: Record<BookingStatus, string> = {
@@ -22,26 +27,22 @@ const bookingLabels: Record<BookingStatus, string> = {
 
 export function BookingStatusBadge({ status }: { status: BookingStatus }) {
   return (
-    <span
-      className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium capitalize ${bookingStyles[status] ?? 'bg-ivory-200 text-charcoal border-line'}`}
-    >
+    <span className={`${badgeBase} ${bookingStyles[status] ?? fallbackStyle}`}>
       {bookingLabels[status] ?? status}
     </span>
   );
 }
 
 const paymentStyles: Record<PaymentStatus, string> = {
-  unpaid: 'bg-amber-50 text-amber-700 border-amber-200',
-  paid: 'bg-success-light text-success-dark border-success/20',
-  refunded: 'bg-error-light text-error border-error/20',
-  failed: 'bg-error-light text-error-dark border-error/20',
+  unpaid: 'border-champagne-200 bg-champagne-50 text-champagne-700',
+  paid: 'border-success/30 bg-success-light text-success-dark',
+  refunded: 'border-error/25 bg-error-light/70 text-error',
+  failed: 'border-error/30 bg-error-light text-error-dark',
 };
 
 export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
   return (
-    <span
-      className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium capitalize ${paymentStyles[status] ?? 'bg-ivory-200 text-charcoal border-line'}`}
-    >
+    <span className={`${badgeBase} ${paymentStyles[status] ?? fallbackStyle}`}>
       {status}
     </span>
   );
@@ -53,15 +54,13 @@ export function TransactionStatusBadge({
   status: 'pending' | 'successful' | 'failed' | 'refunded';
 }) {
   const styles: Record<string, string> = {
-    pending: 'bg-amber-50 text-amber-700 border-amber-200',
-    successful: 'bg-success-light text-success-dark border-success/20',
-    failed: 'bg-error-light text-error-dark border-error/20',
-    refunded: 'bg-error-light text-error border-error/20',
+    pending: 'border-champagne-200 bg-champagne-50 text-champagne-700',
+    successful: 'border-success/30 bg-success-light text-success-dark',
+    failed: 'border-error/30 bg-error-light text-error-dark',
+    refunded: 'border-error/25 bg-error-light/70 text-error',
   };
   return (
-    <span
-      className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium capitalize ${styles[status] ?? 'bg-ivory-200 text-charcoal border-line'}`}
-    >
+    <span className={`${badgeBase} ${styles[status] ?? fallbackStyle}`}>
       {status}
     </span>
   );

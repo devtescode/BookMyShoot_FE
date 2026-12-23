@@ -1,11 +1,12 @@
 ﻿import { useEffect, useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { motion } from 'framer-motion';
-import { Shield, Lock } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Aperture, Lock, Loader2, Shield } from 'lucide-react';
 import { Input, Button } from '@/components/ui/Button';
 import { adminSignUp, getAdminSetupStatus } from '@/lib/adminAuthService';
 import { useAdminAuthStore } from '@/stores/adminAuthStore';
-import { AuthVisual, PasswordInput, PasswordStrength } from '@/pages/auth/SignInPage';
+import { PasswordInput, PasswordStrength } from '@/pages/auth/SignInPage';
+import { AdminAuthPanel } from './AdminSignInPage';
 
 export function AdminSignUpPage() {
   const navigate = useNavigate();
@@ -21,6 +22,7 @@ export function AdminSignUpPage() {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     let mounted = true;
@@ -69,61 +71,141 @@ export function AdminSignUpPage() {
   };
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <AuthVisual
+    <div className="grid min-h-screen overflow-x-hidden lg:grid-cols-2">
+      <AdminAuthPanel
         title="Set up the studio admin."
         subtitle="Create the single administrator account for managing BookMyShoot."
       />
-      <div className="flex items-center justify-center px-6 py-12 sm:px-12">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="w-full max-w-md">
-          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-champagne-200 bg-champagne-50 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-champagne-700">
-            <Shield className="h-3.5 w-3.5" />
-            Admin Setup
-          </div>
-          <h1 className="font-display text-3xl font-semibold text-charcoal">Admin registration</h1>
-          <p className="mt-2 text-sm text-muted">Only one admin account can be registered for this studio.</p>
+      <div className="flex min-w-0 items-center justify-center border-line bg-ivory-50 px-6 py-12 sm:px-10 lg:border-l lg:px-14">
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full max-w-[420px]"
+        >
+          <Link to="/" className="mb-9 inline-flex items-center gap-2.5 lg:hidden">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-charcoal text-champagne-400">
+              <Aperture className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-charcoal">BookMyShoot</p>
+              <p className="truncate text-[10px] font-medium uppercase tracking-[0.18em] text-muted">
+                Admin Console
+              </p>
+            </div>
+          </Link>
+
+          <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne-600">
+            <Shield className="h-3.5 w-3.5" aria-hidden="true" />
+            Admin setup
+          </p>
+          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-charcoal">
+            Admin registration
+          </h1>
+          <p className="mt-1.5 text-[13px] text-muted">
+            Only one admin account can be registered for this studio.
+          </p>
 
           {checking ? (
-            <div className="mt-10 rounded-2xl border border-line bg-white p-6 text-sm text-muted">Checking admin setup...</div>
+            <div
+              className="mt-7 rounded-lg border border-line bg-white px-5 py-4 text-[13px] text-muted"
+              role="status"
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <Loader2 className="h-4 w-4 animate-spin text-champagne-600" aria-hidden="true" />
+                Checking admin setup...
+              </span>
+            </div>
           ) : !registrationOpen ? (
-            <div className="mt-8 rounded-2xl border border-line bg-white p-6 shadow-card">
+            <div className="mt-7 rounded-lg border border-line bg-white p-6 shadow-card">
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ivory-100 text-charcoal-700">
+                <span
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ivory-100 text-charcoal-700"
+                  aria-hidden="true"
+                >
                   <Lock className="h-5 w-5" />
                 </span>
-                <div>
-                  <p className="font-medium text-charcoal">Admin registration is closed</p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">
-                    An admin account already exists. Only one admin can register. Please sign in with the existing admin account.
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-charcoal">
+                    Admin registration is closed
+                  </p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-muted">
+                    An admin account already exists. Only one admin can register. Please sign in
+                    with the existing admin account.
                   </p>
                 </div>
               </div>
-              <Link to="/admin/signin" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-charcoal px-6 py-3 text-sm font-medium uppercase tracking-wide2 text-ivory-100 transition-colors hover:bg-charcoal-800">
+              <Link
+                to="/admin/signin"
+                className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-charcoal px-6 text-[11px] font-medium uppercase tracking-[0.16em] text-ivory-100 transition-colors duration-300 hover:bg-charcoal-700 sm:w-auto"
+              >
                 Go to admin sign in
               </Link>
             </div>
           ) : (
-            <form onSubmit={submit} className="mt-8 space-y-5">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <Input label="First name" value={form.firstName} onChange={set('firstName')} placeholder="Admin first name" />
-                <Input label="Last name" value={form.lastName} onChange={set('lastName')} placeholder="Admin last name" />
+            <form onSubmit={submit} className="mt-7 space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  label="First name"
+                  value={form.firstName}
+                  onChange={set('firstName')}
+                  placeholder="Admin first name"
+                  autoComplete="given-name"
+                />
+                <Input
+                  label="Last name"
+                  value={form.lastName}
+                  onChange={set('lastName')}
+                  placeholder="Admin last name"
+                  autoComplete="family-name"
+                />
               </div>
-              <Input label="Admin email" type="email" value={form.email} onChange={set('email')} placeholder="admin@bookmyshoot.com" autoComplete="email" />
+              <Input
+                label="Admin email"
+                type="email"
+                value={form.email}
+                onChange={set('email')}
+                placeholder="admin@bookmyshoot.com"
+                autoComplete="email"
+              />
               <div>
-                <PasswordInput label="Password" value={form.password} onChange={set('password')} placeholder="Create a strong password" />
+                <PasswordInput
+                  label="Password"
+                  value={form.password}
+                  onChange={set('password')}
+                  placeholder="Create a strong password"
+                />
                 <PasswordStrength password={form.password} />
               </div>
-              <PasswordInput label="Confirm password" value={form.confirm} onChange={set('confirm')} placeholder="Repeat password" />
-              {error && <p className="rounded-xl border border-error/20 bg-error-light px-4 py-3 text-sm text-error-dark" role="alert">{error}</p>}
-              <Button type="submit" loading={loading} className="w-full">Create admin account</Button>
-              <p className="text-center text-xs text-muted">This will be the only admin account for BookMyShoot.</p>
+              <PasswordInput
+                label="Confirm password"
+                value={form.confirm}
+                onChange={set('confirm')}
+                placeholder="Repeat password"
+              />
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-error/20 bg-error-light px-4 py-3 text-[13px] text-error-dark"
+                >
+                  {error}
+                </p>
+              )}
+              <Button type="submit" loading={loading} className="w-full">
+                Create admin account
+              </Button>
+              <p className="text-center text-xs text-muted">
+                This will be the only admin account for BookMyShoot.
+              </p>
             </form>
           )}
 
-          <p className="mt-6 text-center text-sm text-muted">
+          <div className="mt-6 border-t border-line pt-5 text-center text-[13px] text-muted">
             Already have an admin account?{' '}
-            <Link to="/admin/signin" className="font-medium text-champagne-700 hover:underline">Admin sign in</Link>
-          </p>
+            <Link to="/admin/signin" className="font-medium text-champagne-700 hover:underline">
+              Admin sign in
+            </Link>
+          </div>
         </motion.div>
       </div>
     </div>

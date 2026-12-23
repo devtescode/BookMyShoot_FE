@@ -6,29 +6,144 @@
   html {
     @apply antialiased;
     scroll-behavior: smooth;
+    background-color: #101010;
   }
 
   body {
-    @apply bg-ivory-100 text-charcoal font-sans;
+    @apply bg-ink text-ivory-100 font-sans;
     font-feature-settings: 'liga' 1, 'kern' 1;
+    overflow-x: hidden;
   }
 
   ::selection {
-    @apply bg-champagne-200 text-charcoal-900;
+    @apply bg-champagne-400 text-ink;
+  }
+
+  * {
+    border-color: rgba(245, 241, 233, 0.12);
+  }
+
+  :focus-visible {
+    outline: 2px solid #C7A77A;
+    outline-offset: 3px;
+  }
+
+  /* Editorial typography defaults for display elements */
+  h1, h2, h3 {
+    text-wrap: balance;
   }
 }
 
 @layer components {
   .container-app {
-    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
+    @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14;
+  }
+
+  .container-narrow {
+    @apply mx-auto w-full max-w-3xl px-5 sm:px-8;
   }
 
   .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-wide3 text-champagne-600;
+    @apply text-[10px] font-medium uppercase tracking-wide4 text-champagne-400;
+  }
+
+  .eyebrow-dark {
+    @apply text-[10px] font-medium uppercase tracking-wide4 text-champagne-600;
+  }
+
+  .display-hero {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(3.4rem, 8.2vw, 8.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+    font-weight: 300;
+  }
+
+  .display-xl {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(3rem, 6.4vw, 6.75rem);
+    line-height: 0.94;
+    letter-spacing: -0.03em;
+    font-weight: 300;
+  }
+
+  .display-lg {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(2.4rem, 4.6vw, 4.75rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    font-weight: 300;
+  }
+
+  .display-md {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(1.9rem, 3vw, 3rem);
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    font-weight: 400;
   }
 
   .section-line {
     @apply mx-auto h-px w-16 bg-champagne-400;
+  }
+
+  .hairline-t {
+    border-top: 1px solid rgba(245, 241, 233, 0.12);
+  }
+
+  .hairline-b {
+    border-bottom: 1px solid rgba(245, 241, 233, 0.12);
+  }
+
+  .line-t {
+    border-top: 1px solid #E2DACD;
+  }
+
+  .line-b {
+    border-bottom: 1px solid #E2DACD;
+  }
+
+  /* Subtle film grain overlay for cinematic dark sections */
+  .film-grain {
+    position: relative;
+    isolation: isolate;
+  }
+  .film-grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .surface-dark {
+    @apply bg-ink text-ivory-100;
+  }
+
+  .surface-charcoal {
+    @apply bg-charcoal text-ivory-100;
+  }
+
+  .surface-ivory {
+    @apply bg-ivory text-charcoal;
+  }
+
+  .surface-white {
+    @apply bg-white text-charcoal;
+  }
+
+  .editorial-card {
+    @apply border border-ivory-100/10 bg-charcoal/80;
+  }
+
+  .light-card {
+    @apply border border-line bg-white;
+  }
+
+  .image-veil {
+    background: linear-gradient(180deg, rgba(16,16,16,0) 35%, rgba(16,16,16,0.78) 100%);
   }
 }
 
@@ -36,18 +151,37 @@
   .text-balance {
     text-wrap: balance;
   }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }
 
-/* Elegant thin scrollbar for dashboards */
+/* Elegant thin scrollbar */
 .scrollbar-thin {
   scrollbar-width: thin;
-  scrollbar-color: #d6ccc0 transparent;
+  scrollbar-color: rgba(199, 167, 122, 0.35) transparent;
 }
 .scrollbar-thin::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background-color: #d6ccc0;
+  background-color: rgba(199, 167, 122, 0.35);
   border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,133 +1,303 @@
-import { motion } from 'framer-motion';
-import { Award, HeartHandshake, GalleryHorizontalEnd } from 'lucide-react';
+﻿import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowDown } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
-import { PageHero } from '@/components/layout/PageHero';
+import { useGallery } from '@/lib/publicQueries';
 
 const values = [
   {
-    icon: HeartHandshake,
+    index: '01',
     title: 'Unhurried craft',
-    text: 'Every booking gets the time it deserves. No back-to-back shoots, no rushing your moment.',
+    text: 'Every booking gets the time it deserves. No back-to-back shoots, no rushing your moment. The pace is deliberate so the work can be honest.',
   },
   {
-    icon: Award,
+    index: '02',
     title: 'Natural direction',
-    text: 'You will be guided through every pose and expression — naturally, so the camera disappears.',
+    text: 'You will be guided through every pose and expression — naturally, so the camera disappears and what remains is unmistakably you.',
   },
   {
-    icon: GalleryHorizontalEnd,
+    index: '03',
     title: 'Gallery-first delivery',
-    text: 'Your photographs arrive in a private online gallery: download, share and print with one click.',
+    text: 'Your photographs arrive in a private online gallery: considered, hand-edited, and ready to download, share and print with one click.',
   },
 ];
 
+const stats = [
+  { value: '12+', label: 'Years shooting' },
+  { value: '500+', label: 'Shoots delivered' },
+  { value: '5.0', label: 'Average rating' },
+];
+
 export function AboutPage() {
+  const reduce = useReducedMotion();
+  const { data: gallery } = useGallery();
+  const galleryImages = gallery ?? [];
+
+  const heroImage =
+    galleryImages[0]?.image_url ??
+    'https://images.pexels.com/photos/17465436/pexels-photo-17465436.jpeg?auto=compress&cs=tinysrgb&h=1400&w=1800';
+  const portraitImage =
+    galleryImages[1]?.image_url ??
+    'https://images.pexels.com/photos/17465436/pexels-photo-17465436.jpeg?auto=compress&cs=tinysrgb&h=900&w=700';
+  const detailImage =
+    galleryImages[2]?.image_url ??
+    galleryImages[3]?.image_url ??
+    'https://images.pexels.com/photos/3014856/pexels-photo-3014856.jpeg?auto=compress&cs=tinysrgb&h=1200&w=900';
+
+  const reveal = (delay = 0, y = 24) => ({
+    initial: reduce ? { opacity: 1 } : { opacity: 0, y },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.15 },
+    transition: { duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] as const },
+  });
+
   return (
-    <div>
-      <PageHero
-        eyebrow="About"
-        title="The eye behind BookMyShoot"
-        description="One photographer, one standard — a personal approach to every booking."
-      />
+    <div className="overflow-x-hidden bg-ink">
+      {/* Hero */}
+      <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden bg-ink">
+        <div className="absolute inset-0">
+          <motion.img
+            initial={reduce ? undefined : { scale: 1.04 }}
+            animate={reduce ? undefined : { scale: 1 }}
+            transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }}
+            src={heroImage}
+            alt="Cinematic studio photography by BookMyShoot"
+            className="h-full w-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/55 to-ink/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent" />
+        </div>
+        <div className="film-grain pointer-events-none absolute inset-0" />
 
-      <section className="py-20">
-        <div className="container-app grid items-center gap-14 lg:grid-cols-2">
+        <div className="container-app relative z-10 pb-14 pt-36 sm:pb-20 sm:pt-44">
+          <div className="max-w-4xl">
+            <motion.p
+              initial={reduce ? { opacity: 1 } : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className="eyebrow"
+            >
+              About the studio
+            </motion.p>
+            <motion.h1
+              initial={reduce ? { opacity: 1 } : { opacity: 0, y: 28 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-6 font-display text-[clamp(3rem,8vw,7rem)] font-light leading-[0.9] tracking-[-0.03em] text-ivory"
+            >
+              The art of
+              <span className="block italic text-champagne-300">being seen.</span>
+            </motion.h1>
+            <motion.p
+              initial={reduce ? { opacity: 1 } : { opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-8 max-w-xl text-base leading-relaxed text-ivory-200/80 sm:text-lg"
+            >
+              One photographer, one standard — a personal approach to every booking, from the
+              first message to the final frame.
+            </motion.p>
+          </div>
+
           <motion.div
-            initial={{ opacity: 0, x: -24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            initial={reduce ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            className="mt-14 flex items-center gap-4 border-t border-hairline pt-6"
           >
-            <img
-              src="https://images.pexels.com/photos/17465436/pexels-photo-17465436.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
-              alt="The photographer behind BookMyShoot"
-              className="aspect-[4/5] w-full rounded-3xl object-cover shadow-luxury"
-            />
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <p className="eyebrow">The Story</p>
-            <h2 className="mt-4 font-display text-3xl font-semibold text-charcoal sm:text-4xl">
-              One photographer. Every frame, considered.
-            </h2>
-            <div className="mt-6 space-y-4 text-sm leading-relaxed text-charcoal-700">
-              <p>
-                BookMyShoot is a one-owner photography studio based in Manchester. There is no
-                marketplace here, no roster of strangers — every booking is taken, shot and
-                edited by the same pair of eyes that curated this gallery.
-              </p>
-              <p>
-                That single point of contact is deliberate. It means the person who answers your
-                first message is the person holding the camera on the day, and the person
-                hand-editing every frame afterwards.
-              </p>
-              <p>
-                From weddings at Manchester Town Hall to portrait sessions in the Northern
-                Quarter, the approach never changes: arrive early, stay calm, and photograph
-                the moments you didn't know were happening.
-              </p>
-            </div>
-            <div className="mt-8 grid grid-cols-3 gap-6 border-t border-line pt-8 text-center sm:text-left">
-              {[
-                ['12+', 'Years shooting'],
-                ['500+', 'Shoots delivered'],
-                ['5.0', 'Average rating'],
-              ].map(([value, label]) => (
-                <div key={label}>
-                  <p className="font-display text-3xl font-semibold text-champagne-600">{value}</p>
-                  <p className="mt-1 text-xs uppercase tracking-wide2 text-muted">{label}</p>
-                </div>
-              ))}
-            </div>
+            <span className="font-sans text-[10px] uppercase tracking-wide4 text-stone">Manchester, UK</span>
+            <span className="h-px w-10 bg-champagne-400/60" aria-hidden="true" />
+            <span className="font-sans text-[10px] uppercase tracking-wide4 text-stone">Est. 2012</span>
+            <span className="ml-auto hidden items-center gap-2 font-sans text-[10px] uppercase tracking-wide4 text-stone sm:flex">
+              Scroll
+              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
           </motion.div>
         </div>
       </section>
 
-      <section className="bg-white py-20">
+      {/* Story / editorial composition */}
+      <section className="bg-ivory py-20 sm:py-28">
         <div className="container-app">
-          <div className="mb-12 text-center">
-            <p className="eyebrow">Values</p>
-            <h2 className="mt-3 font-display text-3xl font-semibold text-charcoal sm:text-4xl">
-              How every shoot is approached
-            </h2>
-            <div className="section-line mt-6" />
-          </div>
-          <div className="grid gap-6 md:grid-cols-3">
-            {values.map((v, i) => (
-              <motion.div
-                key={v.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08, duration: 0.4 }}
-                className="rounded-2xl border border-line bg-ivory-100 p-8 text-center shadow-card"
-              >
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-champagne-100 text-champagne-600">
-                  <v.icon className="h-5 w-5" />
-                </span>
-                <h3 className="mt-5 font-display text-lg font-semibold text-charcoal">{v.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{v.text}</p>
-              </motion.div>
-            ))}
+          <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+            <motion.div {...reveal(0)} className="lg:col-span-5">
+              <p className="eyebrow-dark">The story</p>
+              <h2 className="mt-5 font-display text-4xl font-light leading-[0.95] tracking-[-0.02em] text-charcoal sm:text-5xl lg:text-6xl">
+                One photographer.
+                <span className="block italic text-champagne-600">Every frame, considered.</span>
+              </h2>
+              <div className="mt-8 space-y-5 text-[15px] leading-[1.85] text-charcoal-700">
+                <p>
+                  BookMyShoot is a one-owner photography studio based in Manchester. There is no
+                  marketplace here, no roster of strangers — every booking is taken, shot and
+                  edited by the same pair of eyes that curated this gallery.
+                </p>
+                <p>
+                  That single point of contact is deliberate. It means the person who answers your
+                  first message is the person holding the camera on the day, and the person
+                  hand-editing every frame afterwards.
+                </p>
+                <p>
+                  From weddings at Manchester Town Hall to portrait sessions in the Northern
+                  Quarter, the approach never changes: arrive early, stay calm, and photograph the
+                  moments you didn&apos;t know were happening.
+                </p>
+              </div>
+
+              <div className="mt-10 grid grid-cols-3 gap-6 border-t border-line pt-8">
+                {stats.map((stat) => (
+                  <div key={stat.label} className="min-w-0">
+                    <p className="font-display text-3xl font-light text-champagne-600 sm:text-4xl">{stat.value}</p>
+                    <p className="mt-2 text-[10px] uppercase tracking-wide3 text-muted">{stat.label}</p>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            <div className="lg:col-span-7">
+              <div className="grid grid-cols-12 gap-4 sm:gap-5">
+                <motion.figure {...reveal(0.1)} className="col-span-7 sm:col-span-7">
+                  <div className="overflow-hidden bg-charcoal">
+                    <img
+                      src={portraitImage}
+                      alt="Portrait photography with natural direction"
+                      className="aspect-[4/5] w-full object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
+                      loading="lazy"
+                    />
+                  </div>
+                  <figcaption className="mt-3 flex items-center gap-3 text-[10px] uppercase tracking-wide3 text-muted">
+                    <span className="h-px w-6 bg-champagne-400" aria-hidden="true" />
+                    Portrait / Manchester
+                  </figcaption>
+                </motion.figure>
+
+                <motion.figure {...reveal(0.2)} className="col-span-5 sm:col-span-5 sm:mt-16">
+                  <div className="overflow-hidden bg-charcoal">
+                    <img
+                      src={detailImage}
+                      alt="Editorial detail from a BookMyShoot session"
+                      className="aspect-[3/4] w-full object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
+                      loading="lazy"
+                    />
+                  </div>
+                  <figcaption className="mt-3 flex items-center gap-3 text-[10px] uppercase tracking-wide3 text-muted">
+                    <span className="h-px w-6 bg-champagne-400" aria-hidden="true" />
+                    The detail
+                  </figcaption>
+                </motion.figure>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="bg-charcoal py-20">
-        <div className="container-app text-center">
-          <p className="eyebrow !text-champagne-300">Ready when you are</p>
-          <h2 className="mt-4 font-display text-3xl font-semibold text-ivory-100 sm:text-4xl">
-            Let's make something beautiful
-          </h2>
-          <div className="mt-8">
-            <ButtonLink to="/packages" variant="secondary" size="lg">
-              Browse Packages
-            </ButtonLink>
+      {/* Manifesto / values */}
+      <section className="bg-ivory-50 py-20 sm:py-28">
+        <div className="container-app">
+          <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
+            <motion.div {...reveal(0)} className="lg:col-span-4">
+              <p className="eyebrow-dark">The manifesto</p>
+              <h2 className="mt-5 font-display text-4xl font-light leading-[1] tracking-[-0.02em] text-charcoal sm:text-5xl">
+                How every shoot
+                <span className="block italic text-champagne-600">is approached.</span>
+              </h2>
+              <p className="mt-6 max-w-sm text-[15px] leading-[1.85] text-muted">
+                Beautiful photographs are not an accident. They are the result of trust, patience,
+                and a standard that never bends for convenience.
+              </p>
+              <div className="mt-10 hidden lg:block">
+                <div className="relative overflow-hidden bg-charcoal">
+                  <img
+                    src={heroImage}
+                    alt="A quiet moment captured by BookMyShoot"
+                    className="aspect-[4/5] w-full object-cover opacity-90 transition-transform duration-700 ease-out hover:scale-[1.03]"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink/50 to-transparent" />
+                  <p className="absolute bottom-5 left-5 font-display text-xl italic text-ivory/90">
+                    &ldquo;Calm behind the lens.&rdquo;
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+
+            <div className="lg:col-span-8 lg:pt-6">
+              <div className="divide-y divide-line border-y border-line">
+                {values.map((v, i) => (
+                  <motion.article
+                    key={v.title}
+                    initial={reduce ? { opacity: 1 } : { opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.7, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                    className="grid gap-4 py-8 sm:grid-cols-12 sm:gap-6 sm:py-10"
+                  >
+                    <div className="sm:col-span-2">
+                      <span className="font-display text-2xl font-light text-champagne-600">{v.index}</span>
+                    </div>
+                    <div className="sm:col-span-4">
+                      <h3 className="font-display text-2xl font-medium leading-tight text-charcoal sm:text-[1.75rem]">
+                        {v.title}
+                      </h3>
+                    </div>
+                    <div className="sm:col-span-6">
+                      <p className="max-w-md text-[15px] leading-[1.85] text-muted">{v.text}</p>
+                    </div>
+                  </motion.article>
+                ))}
+              </div>
+
+              <motion.div
+                {...reveal(0.15)}
+                className="mt-10 flex items-start gap-5 border-l border-champagne-400/50 pl-6"
+              >
+                <p className="max-w-xl font-display text-2xl font-light leading-snug text-charcoal sm:text-3xl">
+                  The person who answers your message is the person holding the camera
+                  <span className="italic text-champagne-600"> — and the one who edits every frame.</span>
+                </p>
+              </motion.div>
+            </div>
           </div>
+        </div>
+      </section>
+
+      {/* Closing CTA */}
+      <section className="relative overflow-hidden bg-ink py-24 sm:py-32">
+        <div className="absolute inset-0">
+          <img
+            src={detailImage}
+            alt=""
+            aria-hidden="true"
+            className="h-full w-full object-cover opacity-20"
+            loading="lazy"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/80 to-ink/70" />
+        </div>
+        <div className="film-grain pointer-events-none absolute inset-0" />
+        <div className="container-app relative z-10">
+          <motion.div
+            initial={reduce ? { opacity: 1 } : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto max-w-3xl text-center"
+          >
+            <p className="eyebrow">Ready when you are</p>
+            <h2 className="mt-6 font-display text-4xl font-light leading-[0.95] tracking-[-0.02em] text-ivory sm:text-5xl lg:text-6xl">
+              Let&apos;s make something
+              <span className="block italic text-champagne-300">beautiful.</span>
+            </h2>
+            <p className="mx-auto mt-6 max-w-lg text-base leading-relaxed text-stone">
+              Thoughtful packages, a calm experience, and photographs you&apos;ll keep coming back to.
+            </p>
+            <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+              <ButtonLink to="/packages" variant="primary" size="lg">
+                Browse Packages
+              </ButtonLink>
+              <ButtonLink to="/contact" variant="outline-light" size="lg">
+                Get in touch
+              </ButtonLink>
+            </div>
+          </motion.div>
         </div>
       </section>
     </div>

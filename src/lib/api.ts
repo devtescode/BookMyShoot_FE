@@ -1,4 +1,16 @@
-﻿const BASE_URL = (import.meta.env.VITE_BOOKMYSHOOT_API_URL as string | undefined)?.replace(/\/$/, '') || 'http://localhost:5000/api';
+﻿// Normalize the configured API URL so it always points at the backend's `/api` prefix.
+function resolveBaseUrl(): string {
+  const raw = (
+    (import.meta.env.VITE_BOOKMYSHOOT_API_URL as string | undefined) ||
+    (import.meta.env.VITE_API_URL as string | undefined) ||
+    'http://localhost:5000/api'
+  ).replace(/\/+$/, '');
+
+  return raw.endsWith('/api') ? raw : `${raw}/api`;
+}
+
+export const API_BASE_URL = resolveBaseUrl();
+const BASE_URL = API_BASE_URL;
 
 const TOKEN_KEY = 'bms_token';
 const ADMIN_TOKEN_KEY = 'bms_admin_token';

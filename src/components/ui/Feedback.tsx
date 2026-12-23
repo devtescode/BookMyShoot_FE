@@ -1,12 +1,12 @@
-import { AlertCircle, Camera, CheckCircle2, Info } from 'lucide-react';
+import { AlertCircle, Camera, CheckCircle2, Info, X } from 'lucide-react';
 
 export function Skeleton({ className = '' }: { className?: string }) {
-  return <div className={`animate-pulse rounded-xl bg-ivory-300/70 ${className}`} />;
+  return <div className={`animate-pulse rounded-lg bg-ivory-200/60 ${className}`} />;
 }
 
 export function CardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-3xl bg-white shadow-card">
+    <div className="overflow-hidden rounded-2xl border border-line bg-ivory-50 shadow-card">
       <Skeleton className="aspect-[3/4] rounded-none" />
       <div className="space-y-3 p-7">
         <Skeleton className="h-3 w-20" />
@@ -42,7 +42,7 @@ export function GallerySkeleton({ count = 9 }: { count?: number }) {
 
 export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-white">
+    <div className="overflow-hidden rounded-2xl border border-line bg-ivory-50 shadow-card">
       <div className="space-y-3 p-6">
         <Skeleton className="h-4 w-1/3" />
         {Array.from({ length: rows }).map((_, i) => (
@@ -57,7 +57,7 @@ export function DashboardStatsSkeleton({ count = 4 }: { count?: number }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {Array.from({ length: count }).map((_, i) => (
-        <Skeleton key={i} className="h-28 rounded-2xl" />
+        <Skeleton key={i} className="h-28 rounded-xl" />
       ))}
     </div>
   );
@@ -75,15 +75,22 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-ivory-300 bg-white/60 px-6 py-20 text-center">
-      <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-ivory-200 text-champagne-600">
-        {icon ?? <Camera className="h-6 w-6" />}
+    <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-line bg-ivory-50 px-6 py-20 text-center shadow-card">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-champagne-400/70 to-transparent"
+        aria-hidden="true"
+      />
+      <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-champagne-300/70 bg-champagne-50 text-champagne-600 ring-4 ring-champagne-100/40">
+        {icon ?? <Camera className="h-6 w-6" strokeWidth={1.5} />}
       </div>
-      <h3 className="font-display text-xl font-semibold text-charcoal">{title}</h3>
+      <h3 className="font-display text-3xl font-light leading-tight tracking-editorial text-charcoal">
+        {title}
+      </h3>
+      <div className="mt-4 h-px w-10 bg-champagne-400/70" aria-hidden="true" />
       {description && (
-        <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">{description}</p>
+        <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">{description}</p>
       )}
-      {action && <div className="mt-7">{action}</div>}
+      {action && <div className="mt-8">{action}</div>}
     </div>
   );
 }
@@ -100,19 +107,19 @@ export function Notice({
   onDismiss?: () => void;
 }) {
   const styles = {
-    success: 'border-success/20 bg-success-light/70 text-success-dark',
-    error: 'border-error/20 bg-error-light/70 text-error-dark',
-    info: 'border-champagne-200 bg-champagne-50/70 text-charcoal-800',
+    success: 'border-success/25 bg-success-light text-success-dark',
+    error: 'border-error/25 bg-error-light text-error-dark',
+    info: 'border-champagne-200 bg-champagne-50 text-charcoal-700',
   }[tone];
   const Icon = tone === 'success' ? CheckCircle2 : tone === 'error' ? AlertCircle : Info;
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
       aria-live={tone === 'error' ? 'assertive' : 'polite'}
-      className={`flex items-start gap-3 rounded-2xl border px-5 py-4 ${styles}`}
+      className={`flex items-start gap-3.5 rounded-xl border px-5 py-4 shadow-card ${styles}`}
     >
-      <span className="mt-0.5 shrink-0">
-        <Icon className="h-4 w-4" />
+      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/60">
+        <Icon className="h-3.5 w-3.5" />
       </span>
       <div className="min-w-0 flex-1">
         {title && <p className="text-sm font-semibold">{title}</p>}
@@ -122,10 +129,10 @@ export function Notice({
         <button
           type="button"
           onClick={onDismiss}
-          className="-mr-1 -mt-1 shrink-0 rounded-full p-1.5 text-current opacity-60 transition-opacity hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current"
+          className="-mr-2 -mt-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-current opacity-60 transition-opacity hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current"
           aria-label="Dismiss message"
         >
-          ×
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
       )}
     </div>
@@ -135,15 +142,15 @@ export function Notice({
 export function ProfilePageSkeleton() {
   return (
     <div className="space-y-8">
-      <Skeleton className="h-24 rounded-3xl" />
+      <Skeleton className="h-24 rounded-2xl" />
       <div className="space-y-4">
         <Skeleton className="h-4 w-32" />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Skeleton className="h-14 rounded-2xl" />
-          <Skeleton className="h-14 rounded-2xl" />
+          <Skeleton className="h-14 rounded-xl" />
+          <Skeleton className="h-14 rounded-xl" />
         </div>
-        <Skeleton className="h-14 rounded-2xl" />
-        <Skeleton className="h-32 rounded-2xl" />
+        <Skeleton className="h-14 rounded-xl" />
+        <Skeleton className="h-32 rounded-xl" />
       </div>
     </div>
   );
@@ -151,8 +158,9 @@ export function ProfilePageSkeleton() {
 
 export function Spinner({ className = '' }: { className?: string }) {
   return (
-    <div className={`flex items-center justify-center py-16 ${className}`}>
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-ivory-300 border-t-champagne-500" />
+    <div role="status" className={`flex items-center justify-center py-16 ${className}`}>
+      <span className="sr-only">Loading</span>
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-ivory-300 border-t-champagne-400" />
     </div>
   );
 }

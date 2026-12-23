@@ -19,7 +19,6 @@ import {
   Camera,
   Images,
   BookCopy,
-  Sparkles,
   CalendarHeartIcon,
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
@@ -112,7 +111,7 @@ function Avatar({
 }) {
   const [broken, setBroken] = useState(false);
   const showImage = Boolean(src) && !broken;
-  const sizeClass = size === 'sm' ? 'h-9 w-9 text-xs' : 'h-10 w-10 text-sm';
+  const sizeClass = size === 'sm' ? 'h-9 w-9 text-[11px]' : 'h-11 w-11 text-sm';
   useEffect(() => {
     setBroken(false);
   }, [src]);
@@ -123,14 +122,14 @@ function Avatar({
         src={src ?? undefined}
         alt={alt}
         onError={() => setBroken(true)}
-        className={`${sizeClass} rounded-full object-cover ring-1 ring-white/10 ${className}`}
+        className={`${sizeClass} rounded-full object-cover ring-1 ring-white/15 ${className}`}
       />
     );
   }
   return (
     <span
       aria-label={alt}
-      className={`${sizeClass} inline-flex shrink-0 items-center justify-center rounded-full bg-champagne-400/15 font-semibold text-champagne-300 ring-1 ring-white/10 ${className}`}
+      className={`${sizeClass} inline-flex shrink-0 items-center justify-center rounded-full bg-champagne-400/12 font-medium tracking-wide text-champagne-300 ring-1 ring-champagne-400/25 ${className}`}
     >
       {initials ?? <UserRound className="h-4 w-4" aria-hidden="true" />}
     </span>
@@ -198,6 +197,7 @@ export function DashboardLayout() {
   const initials = getInitials(customer?.first_name, customer?.last_name);
   const fullName = [customer?.first_name, customer?.last_name].filter(Boolean).join(' ') || 'Your account';
   const avatarAlt = fullName === 'Your account' ? 'Customer avatar' : `${fullName} profile photo`;
+  const firstName = customer?.first_name?.trim() || 'there';
 
   const isActive = (to: string, exact?: boolean) => {
     if (exact) return pathname === to;
@@ -205,22 +205,23 @@ export function DashboardLayout() {
   };
 
   const sidebar = (
-    <div className="flex h-full flex-col bg-charcoal text-ivory-100">
-      <div className="border-b border-white/10 px-6 py-6">
+    <div className="relative flex h-full flex-col overflow-hidden bg-ink text-ivory-100">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(199,167,122,0.12),transparent_55%),linear-gradient(180deg,rgba(255,255,255,0.02),transparent_30%)]" aria-hidden="true" />
+      <div className="relative border-b border-white/[0.08] px-6 pb-6 pt-7">
         <Link to="/" className="group inline-flex items-center gap-3" aria-label="BookMyShoot home">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-champagne-400/15 text-champagne-400 ring-1 ring-champagne-400/30 transition-transform duration-200 group-hover:scale-[1.02]">
-            <Aperture className="h-5 w-5" aria-hidden="true" />
+          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-champagne-400/30 bg-champagne-400/[0.08] text-champagne-400 transition-all duration-300 group-hover:border-champagne-400/50 group-hover:bg-champagne-400/[0.14]">
+            <Aperture className="h-[18px] w-[18px]" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="font-display text-lg font-semibold tracking-tight text-ivory-50">BookMyShoot</p>
-            <p className="text-[11px] uppercase tracking-[0.24em] text-ivory-400">Client Studio</p>
+            <p className="font-display text-[1.35rem] font-semibold leading-none tracking-tight text-ivory-50">BookMyShoot</p>
+            <p className="mt-1.5 text-[10px] uppercase tracking-[0.28em] text-ivory-400/80">Your private studio</p>
           </div>
         </Link>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-5 scrollbar-thin" aria-label="Dashboard navigation">
-        <p className="px-4 pb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-ivory-500">Your account</p>
-        <ul className="space-y-1">
+      <nav className="relative flex-1 overflow-y-auto px-4 py-6 scrollbar-thin" aria-label="Dashboard navigation">
+        <p className="px-3 pb-3 text-[10px] font-medium uppercase tracking-[0.24em] text-ivory-500/90">Your space</p>
+        <ul className="space-y-0.5">
           {navItems.map((item) => {
             const active = isActive(item.to, 'exact' in item ? item.exact : false);
             const Icon = item.icon;
@@ -229,27 +230,28 @@ export function DashboardLayout() {
                 <Link
                   to={item.to}
                   onClick={() => setMobileOpen(false)}
-                  className={`group relative flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 ${
+                  className={`group relative flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium tracking-[0.01em] transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 ${
                     active
-                      ? 'bg-white/[0.08] text-ivory-50 shadow-[inset_0_0_0_1px_rgba(231,166,106,0.18)]'
-                      : 'text-ivory-300 hover:bg-white/[0.05] hover:text-ivory-50'
+                      ? 'bg-white/[0.06] text-ivory-50'
+                      : 'text-ivory-300/90 hover:bg-white/[0.04] hover:text-ivory-50'
                   }`}
                   aria-current={active ? 'page' : undefined}
                 >
-                  <span className="flex items-center gap-3">
+                  <span className="flex min-w-0 items-center gap-3">
                     <span
-                      className={`absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-champagne-400 transition-opacity duration-200 ${
+                      className={`absolute left-0 top-1/2 h-6 w-px -translate-y-1/2 bg-champagne-400 transition-all duration-300 ${
                         active ? 'opacity-100' : 'opacity-0'
                       }`}
                       aria-hidden="true"
                     />
                     <Icon
-                      className={`h-4 w-4 transition-colors duration-200 ${
+                      className={`h-[18px] w-[18px] shrink-0 transition-colors duration-200 ${
                         active ? 'text-champagne-400' : 'text-ivory-500 group-hover:text-champagne-300'
                       }`}
                       aria-hidden="true"
+                      strokeWidth={1.6}
                     />
-                    <span>{item.label}</span>
+                    <span className="truncate">{item.label}</span>
                   </span>
                   {item.label === 'Notifications' && unread > 0 && (
                     <span
@@ -259,34 +261,35 @@ export function DashboardLayout() {
                       {unread > 99 ? '99+' : unread}
                     </span>
                   )}
-                                  {item.to === '/dashboard/special-requests' && (messageUnread?.total ?? 0) > 0 && (
+                  {item.to === '/dashboard/special-requests' && (messageUnread?.total ?? 0) > 0 && (
                     <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-champagne-400 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-charcoal-950">
                       {(messageUnread?.total ?? 0) > 99 ? '99+' : (messageUnread?.total ?? 0)}
                     </span>
                   )}
-</Link>
+                </Link>
               </li>
             );
           })}
         </ul>
 
-        <div className="mt-6 border-t border-white/10 pt-4">
+        <div className="mt-8 border-t border-white/[0.08] pt-5">
+          <p className="px-3 pb-3 text-[10px] font-medium uppercase tracking-[0.24em] text-ivory-500/90">Session</p>
           <button
             onClick={handleSignOut}
-            className="group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-ivory-300 transition-all duration-200 hover:bg-white/[0.05] hover:text-ivory-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
+            className="group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium text-ivory-300/90 transition-all duration-200 hover:bg-white/[0.04] hover:text-ivory-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
           >
-            <LogOut className="h-4 w-4 text-ivory-500 transition-colors group-hover:text-champagne-300" aria-hidden="true" />
-            Logout
+            <LogOut className="h-[18px] w-[18px] text-ivory-500 transition-colors group-hover:text-champagne-300" aria-hidden="true" strokeWidth={1.6} />
+            Sign out
           </button>
         </div>
       </nav>
 
-      <div className="border-t border-white/10 p-4">
-        <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+      <div className="relative border-t border-white/[0.08] p-4">
+        <div className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-3">
           <Avatar src={customer?.avatar_url} alt={avatarAlt} initials={initials} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-ivory-50">{fullName}</p>
-            <p className="truncate text-xs text-ivory-400">{customer?.email ?? 'Signed in'}</p>
+            <p className="truncate text-sm font-medium text-ivory-50">{fullName}</p>
+            <p className="truncate text-[11px] tracking-wide text-ivory-400/80">{customer?.email ?? 'Signed in'}</p>
           </div>
         </div>
       </div>
@@ -294,7 +297,7 @@ export function DashboardLayout() {
   );
 
   return (
-    <div className="min-h-screen bg-ivory-100 text-charcoal">
+    <div className="min-h-screen bg-ivory-50 text-charcoal">
       <a
         href="#dashboard-main"
         className="sr-only z-[100] rounded-md bg-white px-4 py-2 text-charcoal focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:outline focus:outline-2 focus:outline-champagne-400"
@@ -302,7 +305,7 @@ export function DashboardLayout() {
         Skip to content
       </a>
 
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[18rem] border-r border-white/10 lg:block">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[18.5rem] border-r border-white/[0.06] lg:block">
         {sidebar}
       </aside>
 
@@ -317,21 +320,22 @@ export function DashboardLayout() {
           >
             <button
               type="button"
-              className="absolute inset-0 bg-charcoal-950/60 backdrop-blur-[2px]"
+              className="absolute inset-0 bg-charcoal-950/55 backdrop-blur-[3px]"
               aria-label="Close navigation menu"
               onClick={() => setMobileOpen(false)}
             />
             <motion.aside
-              className="absolute left-0 top-0 h-full w-[min(20rem,86vw)] border-r border-white/10 shadow-luxury"
+              className="absolute left-0 top-0 h-full w-[min(20rem,86vw)] border-r border-white/[0.08] shadow-[0_24px_80px_rgba(0,0,0,0.35)]"
               initial={reduceMotion ? false : { x: '-100%' }}
               animate={{ x: 0 }}
               exit={reduceMotion ? { x: '-100%' } : { x: '-100%' }}
-              transition={{ type: 'tween', duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              id="mobile-dashboard-nav" aria-label="Mobile dashboard navigation"
+              transition={{ type: 'tween', duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              id="mobile-dashboard-nav"
+              aria-label="Mobile dashboard navigation"
             >
               <button
                 onClick={() => setMobileOpen(false)}
-                className="absolute right-3 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full text-ivory-300 transition-colors hover:bg-white/10 hover:text-ivory-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
+                className="absolute right-3 top-5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full text-ivory-300 transition-colors hover:bg-white/10 hover:text-ivory-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
                 aria-label="Close menu"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -342,12 +346,12 @@ export function DashboardLayout() {
         )}
       </AnimatePresence>
 
-      <div className="flex min-w-0 min-h-screen flex-col lg:pl-[18rem]">
-        <header className="sticky top-0 z-30 border-b border-line/70 bg-ivory-100/90 backdrop-blur-md">
-          <div className="mx-auto flex h-[4.25rem] w-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-10">
+      <div className="flex min-h-screen min-w-0 flex-col lg:pl-[18.5rem]">
+        <header className="sticky top-0 z-30 border-b border-line/80 bg-ivory-50/92 backdrop-blur-md">
+          <div className="mx-auto flex min-h-[4.75rem] w-full max-w-[96rem] items-center gap-4 px-4 py-3 sm:px-6 lg:px-10">
             <button
               onClick={() => setMobileOpen(true)}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-white text-charcoal transition-colors hover:border-champagne-300 hover:text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 lg:hidden"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-white/70 text-charcoal transition-colors hover:border-champagne-300 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 lg:hidden"
               aria-label="Open navigation menu"
               aria-expanded={mobileOpen}
               aria-controls="mobile-dashboard-nav"
@@ -356,21 +360,31 @@ export function DashboardLayout() {
             </button>
 
             <div className="min-w-0 flex-1">
-              <div className="min-w-0">
-                <p className="truncate font-display text-lg font-semibold text-charcoal sm:text-xl">{meta.title}</p>
-                <p className="hidden truncate text-xs text-muted sm:block">{meta.description}</p>
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="hidden h-px w-6 bg-champagne-400/70 sm:block" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="hidden text-[10px] font-medium uppercase tracking-[0.26em] text-muted sm:block">
+                    Welcome back, {firstName}
+                  </p>
+                  <div className="flex min-w-0 items-baseline gap-3">
+                    <h1 className="truncate font-display text-[1.75rem] font-semibold leading-none tracking-tight text-charcoal sm:text-[2rem]">
+                      {meta.title}
+                    </h1>
+                    <p className="hidden truncate text-sm text-muted lg:block">{meta.description}</p>
+                  </div>
+                </div>
               </div>
             </div>
 
             <div className="ml-auto flex items-center gap-2 sm:gap-3">
               <Link
                 to="/dashboard/notifications"
-                className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-charcoal-700 transition-colors hover:border-champagne-300 hover:text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
+                className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white/70 text-charcoal-700 transition-all duration-200 hover:border-champagne-300 hover:bg-white hover:text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
                 aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
               >
-                <Bell className="h-5 w-5" aria-hidden="true" />
+                <Bell className="h-[18px] w-[18px]" aria-hidden="true" strokeWidth={1.6} />
                 {unread > 0 && (
-                  <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-champagne-400 px-1 text-[9px] font-bold leading-none text-charcoal-950 ring-2 ring-white">
+                  <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-champagne-400 px-1 text-[9px] font-bold leading-none text-charcoal-950 ring-2 ring-ivory-50">
                     {unread > 9 ? '9+' : unread}
                   </span>
                 )}
@@ -378,18 +392,19 @@ export function DashboardLayout() {
 
               <Link
                 to="/dashboard/services"
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-charcoal px-3 text-xs font-semibold uppercase tracking-wide2 text-ivory-100 transition-colors hover:bg-charcoal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 sm:px-5"
+                className="group inline-flex h-11 items-center gap-2.5 rounded-full bg-ink px-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory-100 transition-all duration-200 hover:bg-charcoal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 sm:px-5"
                 aria-label="Book a photoshoot"
               >
-                <Camera className="h-4 w-4 shrink-0 text-champagne-400" aria-hidden="true" />
-                <span className="hidden sm:inline">Book a Shoot</span>
+                <Camera className="h-4 w-4 shrink-0 text-champagne-400 transition-transform duration-200 group-hover:scale-105" aria-hidden="true" strokeWidth={1.6} />
+                <span className="hidden sm:inline">Book a shoot</span>
+                <span className="sm:hidden">Book</span>
               </Link>
 
               <div className="relative" ref={userMenuRef}>
                 <button
                   type="button"
                   onClick={() => setUserMenuOpen((v) => !v)}
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-1.5 pr-2.5 text-sm text-charcoal transition-colors hover:border-champagne-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 sm:px-2 sm:pr-3"
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white/70 px-1.5 pr-2.5 text-sm text-charcoal transition-all duration-200 hover:border-champagne-300 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 sm:px-2 sm:pr-3"
                   aria-haspopup="menu"
                   aria-expanded={userMenuOpen}
                   aria-label="Open account menu"
@@ -410,21 +425,22 @@ export function DashboardLayout() {
                       initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.98 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
-                      transition={{ duration: 0.16, ease: 'easeOut' }}
-                      className="absolute right-0 top-[calc(100%+0.75rem)] w-64 rounded-2xl border border-line bg-white p-2 shadow-luxury"
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute right-0 top-[calc(100%+0.75rem)] w-72 rounded-2xl border border-line/90 bg-white/95 p-2 shadow-[0_18px_50px_rgba(16,16,16,0.10)] backdrop-blur-sm"
                       role="menu"
                       aria-label="Account menu"
                     >
-                      <div className="border-b border-line px-3 py-3">
-                        <p className="truncate text-sm font-semibold text-charcoal">{fullName}</p>
+                      <div className="border-b border-line/80 px-3 py-3.5">
+                        <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted">Signed in</p>
+                        <p className="mt-1.5 truncate text-sm font-semibold text-charcoal">{fullName}</p>
                         <p className="truncate text-xs text-muted">{customer?.email}</p>
                       </div>
-                      <div className="py-1">
+                      <div className="py-1.5">
                         <Link
                           to="/dashboard/profile"
                           role="menuitem"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-charcoal-700 transition-colors hover:bg-ivory-100 hover:text-charcoal"
+                          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-charcoal-700 transition-colors hover:bg-ivory-100 hover:text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
                         >
                           <UserRound className="h-4 w-4 text-muted" aria-hidden="true" />
                           Profile
@@ -433,23 +449,23 @@ export function DashboardLayout() {
                           to="/dashboard/notifications"
                           role="menuitem"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-charcoal-700 transition-colors hover:bg-ivory-100 hover:text-charcoal"
+                          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-charcoal-700 transition-colors hover:bg-ivory-100 hover:text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
                         >
                           <Bell className="h-4 w-4 text-muted" aria-hidden="true" />
                           Notifications
                           {unread > 0 && (
-                            <span className="ml-auto rounded-full bg-champagne-100 px-2 py-0.5 text-[10px] font-semibold text-champagne-700">
+                            <span className="ml-auto rounded-full bg-champagne-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-champagne-700">
                               {unread} new
                             </span>
                           )}
                         </Link>
                       </div>
-                      <div className="border-t border-line pt-1">
+                      <div className="border-t border-line/80 pt-1.5">
                         <button
                           type="button"
                           role="menuitem"
                           onClick={handleSignOut}
-                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-charcoal-700 transition-colors hover:bg-ivory-100 hover:text-charcoal"
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-charcoal-700 transition-colors hover:bg-ivory-100 hover:text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
                         >
                           <LogOut className="h-4 w-4 text-muted" aria-hidden="true" />
                           Sign out
@@ -464,12 +480,12 @@ export function DashboardLayout() {
         </header>
 
         <main id="dashboard-main" className="flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
-          <div className="mx-auto w-full max-w-7xl">
+          <div className="mx-auto w-full max-w-[96rem]">
             <motion.div
               key={pathname}
               initial={reduceMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
             >
               <Outlet />
             </motion.div>

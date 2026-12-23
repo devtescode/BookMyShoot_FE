@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { UploadCloud, Trash2, Star, X, Images } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useGallery } from '@/lib/publicQueries';
-import { adminApiClient as apiClient, getAdminToken } from '@/lib/api';
+import { API_BASE_URL, adminApiClient as apiClient, getAdminToken } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
 import type { GalleryImage } from '@/lib/types';
 import { TableSkeleton, EmptyState } from '@/components/ui/Feedback';
@@ -49,7 +49,7 @@ export function AdminGalleryPage() {
     if (pending.length === 0) return;
     setUploading(true); setUploadError('');
     try {
-      const base = (import.meta.env.VITE_BOOKMYSHOOT_API_URL as string | undefined)?.replace(/\/$/, '') || 'http://localhost:5000/api';
+      const base = API_BASE_URL;
       const token = getAdminToken();
       for (const item of pending) {
         const fd = new FormData();

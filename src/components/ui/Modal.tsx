@@ -81,9 +81,10 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg', i
           initial={reduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }}
         >
           <div
-            className="absolute inset-0 bg-charcoal-950/60 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-gradient-to-b from-charcoal-950/85 via-charcoal-950/75 to-ink/90 backdrop-blur-md"
             onClick={onClose}
             aria-hidden="true"
           />
@@ -93,26 +94,34 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg', i
             aria-modal="true"
             aria-labelledby={title ? titleId : undefined}
             aria-label={title ? undefined : 'Dialog'}
-            className={`relative w-full ${maxWidth} rounded-t-2xl border border-line/80 bg-white shadow-luxury sm:rounded-2xl`}
-            initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.98 }}
+            className={`relative w-full ${maxWidth} rounded-t-2xl border border-line bg-ivory-50 text-charcoal shadow-luxury sm:rounded-2xl`}
+            initial={reduceMotion ? false : { opacity: 0, y: 28, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
+            transition={{ duration: reduceMotion ? 0 : 0.42, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
-              <h3 id={titleId} className="font-display text-xl font-semibold text-charcoal">
-                {title}
-              </h3>
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-px rounded-t-2xl bg-gradient-to-r from-transparent via-champagne-400/80 to-transparent"
+              aria-hidden="true"
+            />
+            <div className="flex items-center justify-between gap-4 border-b border-line px-6 py-5 sm:px-8">
+              <div className="flex min-w-0 items-center gap-3">
+                {title && <span className="h-5 w-px shrink-0 bg-champagne-400" aria-hidden="true" />}
+                <h3 id={titleId} className="font-display text-2xl font-light leading-tight tracking-editorial text-charcoal">
+                  {title}
+                </h3>
+              </div>
               <button
                 ref={closeRef}
+                type="button"
                 onClick={onClose}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-ivory-200 hover:text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-white/70 text-muted transition-colors hover:border-champagne-300 hover:bg-ivory-200 hover:text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
                 aria-label="Close dialog"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="max-h-[75vh] overflow-y-auto px-5 py-5 scrollbar-thin sm:px-6">{children}</div>
+            <div className="max-h-[75vh] overflow-y-auto px-6 py-6 scrollbar-thin sm:px-8">{children}</div>
           </motion.div>
         </motion.div>
       )}
@@ -147,7 +156,7 @@ export function ConfirmDialog({
   return (
     <Modal open={open} onClose={onClose} title={title} maxWidth="max-w-md">
       <p className="text-sm leading-relaxed text-charcoal-700">{message}</p>
-      <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line/70 pt-5 sm:flex-row sm:justify-end">
         <Button variant="ghost" onClick={onClose} disabled={loading} className="w-full sm:w-auto">
           {cancelLabel}
         </Button>
@@ -163,4 +172,3 @@ export function ConfirmDialog({
     </Modal>
   );
 }
-

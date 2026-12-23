@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Aperture, ShieldCheck } from 'lucide-react';
 import { updatePassword } from '@/lib/authService';
 import { AuthVisual, PasswordInput, PasswordStrength } from './SignInPage';
 import { Button } from '@/components/ui/Button';
@@ -11,6 +12,7 @@ export function ResetPasswordPage() {
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,37 +41,83 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <AuthVisual title="Choose a new password." subtitle="Make it strong and unique." />
-      <div className="flex items-center justify-center px-6 py-12 sm:px-12">
+    <div className="grid min-h-screen overflow-x-hidden lg:grid-cols-2">
+      <AuthVisual
+        title="Secure your account."
+        subtitle="A strong, unique password keeps your bookings and galleries private."
+      />
+      <div className="flex min-w-0 items-center justify-center bg-ivory-50 px-6 py-12 sm:px-12 lg:px-14">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: reduceMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="w-full max-w-md"
         >
-          <h1 className="font-display text-3xl font-semibold text-charcoal">Reset password</h1>
-          <p className="mt-2 text-sm text-muted">
+          <Link to="/" className="mb-9 inline-flex items-center gap-2.5 lg:hidden">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-charcoal text-champagne-400">
+              <Aperture className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="font-display text-lg font-semibold text-charcoal">BookMyShoot</span>
+          </Link>
+
+          <p className="eyebrow-dark">New credentials</p>
+          <h1 className="mt-4 font-display text-4xl font-light leading-[1.04] tracking-editorial text-charcoal sm:text-5xl">
+            Choose a new <span className="italic text-champagne-600">password</span>.
+          </h1>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
             Open the reset link from your email first — it signs you in securely so you can set a
             new password here.
           </p>
+
           <form onSubmit={submit} className="mt-8 space-y-5">
             <div>
-              <PasswordInput label="New password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="New password" />
+              <PasswordInput
+                label="New password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="New password"
+              />
               <PasswordStrength password={password} />
             </div>
-            <PasswordInput label="Confirm new password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Repeat new password" />
-            {error && <p className="rounded-xl bg-error-light px-4 py-3 text-sm text-error-dark">{error}</p>}
+            <PasswordInput
+              label="Confirm new password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              placeholder="Repeat new password"
+            />
+            {error && (
+              <p
+                role="alert"
+                className="rounded-xl border border-error/20 bg-error-light px-4 py-3 text-sm text-error-dark"
+              >
+                {error}
+              </p>
+            )}
             <Button type="submit" size="lg" loading={loading} className="w-full">
               Update password
             </Button>
           </form>
-          <p className="mt-8 text-center text-sm text-muted">
-            Need a fresh link?{' '}
-            <Link to="/forgot-password" className="font-medium text-champagne-700 hover:underline">
-              Forgot password
-            </Link>
-          </p>
+
+          <div className="mt-8 border-t border-line pt-6">
+            <p className="flex items-center justify-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-muted">
+              <ShieldCheck className="h-3.5 w-3.5 text-champagne-600" aria-hidden="true" />
+              Secure account recovery
+            </p>
+            <div className="mt-4 space-y-2.5 text-center text-sm text-muted">
+              <p>
+                Need a fresh link?{' '}
+                <Link to="/forgot-password" className="font-medium text-champagne-700 hover:underline">
+                  Forgot password
+                </Link>
+              </p>
+              <p className="text-xs">
+                Remembered it instead?{' '}
+                <Link to="/signin" className="font-medium text-champagne-700 hover:underline">
+                  Back to sign in
+                </Link>
+              </p>
+            </div>
+          </div>
         </motion.div>
       </div>
     </div>

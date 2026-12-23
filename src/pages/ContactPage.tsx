@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Mail, Phone, MapPin, Instagram, Facebook, Twitter, CheckCircle2, Send } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Mail, Phone, MapPin, Instagram, Facebook, Twitter, CheckCircle2, Send, ArrowUpRight } from 'lucide-react';
 import { useBusinessSettings } from '@/lib/publicQueries';
 import { Input, Textarea, Button } from '@/components/ui/Button';
-import { PageHero } from '@/components/layout/PageHero';
 
 interface FormState {
   name: string;
@@ -14,16 +13,22 @@ interface FormState {
 
 const emptyForm: FormState = { name: '', email: '', subject: '', message: '' };
 
+const contactImage =
+  'https://images.pexels.com/photos/3379943/pexels-photo-3379943.jpeg?auto=compress&cs=tinysrgb&h=1200&w=900';
+
 export function ContactPage() {
+  const reduce = useReducedMotion();
   const { data: settings } = useBusinessSettings();
   const [form, setForm] = useState<FormState>(emptyForm);
   const [errors, setErrors] = useState<Partial<FormState>>({});
   const [sent, setSent] = useState(false);
 
-  const set = (key: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setForm((f) => ({ ...f, [key]: e.target.value }));
-    setErrors((errs) => ({ ...errs, [key]: undefined }));
-  };
+  const set =
+    (key: keyof FormState) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setForm((f) => ({ ...f, [key]: e.target.value }));
+      setErrors((errs) => ({ ...errs, [key]: undefined }));
+    };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,95 +47,274 @@ export function ContactPage() {
     { icon: MapPin, label: 'Studio', value: settings?.business_location ?? 'Manchester, United Kingdom' },
   ];
 
+  const reveal = (delay = 0, y = 24) => ({
+    initial: reduce ? { opacity: 1 } : { opacity: 0, y },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] as const },
+  });
+
+  const fieldClass =
+    '!rounded-none !border-x-0 !border-t-0 !border-b !border-line !bg-transparent !px-0 !py-3 !text-charcoal placeholder:!text-muted/60 focus:!border-champagne-500 focus:!ring-0';
+
   return (
-    <div>
-      <PageHero
-        eyebrow="Contact"
-        title="Say hello"
-        description="Questions about a package, a date, or something custom? Messages are answered personally — usually within one working day."
-      />
+    <div className="overflow-x-hidden bg-ivory">
+      {/* Hero */}
+      <section className="relative isolate overflow-hidden bg-ink">
+        <div className="absolute inset-0">
+          <img
+            src={contactImage}
+            alt="Atmospheric photography studio setting"
+            className="h-full w-full object-cover object-center opacity-45"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/80 to-ink/40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-ink/30" />
+        </div>
+        <div className="film-grain pointer-events-none absolute inset-0" />
 
-      <section className="py-16">
-        <div className="container-app grid gap-12 lg:grid-cols-5">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="space-y-5 lg:col-span-2"
-          >
-            {details.map((d) => (
-              <div key={d.label} className="flex items-start gap-4 rounded-2xl border border-line bg-white p-6 shadow-card">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-champagne-100 text-champagne-600">
-                  <d.icon className="h-5 w-5" />
-                </span>
+        <div className="container-app relative z-10 pb-16 pt-36 sm:pb-20 sm:pt-44">
+          <div className="max-w-3xl">
+            <motion.p {...reveal(0, 16)} className="eyebrow">
+              Contact
+            </motion.p>
+            <motion.h1
+              {...reveal(0.08, 28)}
+              className="mt-6 font-display text-[clamp(3rem,7.5vw,6.5rem)] font-light leading-[0.9] tracking-[-0.03em] text-ivory"
+            >
+              Let&apos;s start
+              <span className="block italic text-champagne-300">the conversation.</span>
+            </motion.h1>
+            <motion.p
+              {...reveal(0.18, 20)}
+              className="mt-8 max-w-xl text-base leading-relaxed text-ivory-200/80 sm:text-lg"
+            >
+              Questions about a package, a date, or something custom? Messages are answered
+              personally — usually within one working day.
+            </motion.p>
+          </div>
+        </div>
+      </section>
+
+      {/* Split editorial layout */}
+      <section className="bg-ivory py-16 sm:py-24">
+        <div className="container-app">
+          <div className="grid gap-10 lg:grid-cols-12 lg:gap-0">
+            {/* Left: atmospheric photo + details */}
+            <motion.div
+              initial={reduce ? { opacity: 1 } : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-5 lg:pr-12 xl:pr-16"
+            >
+              <div className="relative overflow-hidden bg-charcoal">
+                <img
+                  src={contactImage}
+                  alt="A calm, atmospheric studio moment"
+                  className="aspect-[4/5] w-full object-cover transition-transform duration-700 ease-out hover:scale-[1.02]"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
+                  <p className="font-sans text-[10px] uppercase tracking-wide4 text-champagne-300">The studio</p>
+                  <p className="mt-3 max-w-xs font-display text-2xl font-light leading-snug text-ivory sm:text-3xl">
+                    Every story deserves
+                    <span className="italic"> to be seen.</span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-10 border-t border-line">
+                {details.map((d) => (
+                  <div
+                    key={d.label}
+                    className="grid grid-cols-[auto_1fr] items-start gap-x-5 gap-y-1 border-b border-line py-6"
+                  >
+                    <span className="mt-0.5 flex h-10 w-10 items-center justify-center border border-champagne-400/30 text-champagne-600">
+                      <d.icon className="h-4 w-4" strokeWidth={1.5} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-sans text-[10px] uppercase tracking-wide4 text-muted">{d.label}</p>
+                      <p className="mt-2 text-[15px] leading-relaxed text-charcoal break-words">{d.value}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
                 <div>
-                  <p className="eyebrow">{d.label}</p>
-                  <p className="mt-1 text-sm font-medium text-charcoal">{d.value}</p>
+                  <p className="font-sans text-[10px] uppercase tracking-wide4 text-muted">Follow along</p>
+                  <div className="mt-4 flex gap-3">
+                    {settings?.instagram_url && (
+                      <a
+                        href={settings.instagram_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="Instagram"
+                        className="group flex h-11 w-11 items-center justify-center border border-line text-charcoal-700 transition-all duration-300 hover:border-champagne-400 hover:text-champagne-600"
+                      >
+                        <Instagram className="h-4 w-4" strokeWidth={1.5} />
+                      </a>
+                    )}
+                    {settings?.facebook_url && (
+                      <a
+                        href={settings.facebook_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="Facebook"
+                        className="group flex h-11 w-11 items-center justify-center border border-line text-charcoal-700 transition-all duration-300 hover:border-champagne-400 hover:text-champagne-600"
+                      >
+                        <Facebook className="h-4 w-4" strokeWidth={1.5} />
+                      </a>
+                    )}
+                    {settings?.twitter_url && (
+                      <a
+                        href={settings.twitter_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="X"
+                        className="group flex h-11 w-11 items-center justify-center border border-line text-charcoal-700 transition-all duration-300 hover:border-champagne-400 hover:text-champagne-600"
+                      >
+                        <Twitter className="h-4 w-4" strokeWidth={1.5} />
+                      </a>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
-            <div className="rounded-2xl border border-line bg-white p-6 shadow-card">
-              <p className="eyebrow mb-4">Follow along</p>
-              <div className="flex gap-3">
-                {settings?.instagram_url && (
-                  <a href={settings.instagram_url} target="_blank" rel="noreferrer" aria-label="Instagram"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-charcoal-700 transition-colors hover:border-champagne-400 hover:text-champagne-600">
-                    <Instagram className="h-4 w-4" />
-                  </a>
-                )}
-                {settings?.facebook_url && (
-                  <a href={settings.facebook_url} target="_blank" rel="noreferrer" aria-label="Facebook"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-charcoal-700 transition-colors hover:border-champagne-400 hover:text-champagne-600">
-                    <Facebook className="h-4 w-4" />
-                  </a>
-                )}
-                {settings?.twitter_url && (
-                  <a href={settings.twitter_url} target="_blank" rel="noreferrer" aria-label="X"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-charcoal-700 transition-colors hover:border-champagne-400 hover:text-champagne-600">
-                    <Twitter className="h-4 w-4" />
-                  </a>
-                )}
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="lg:col-span-3"
-          >
-            {sent ? (
-              <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-line bg-white p-12 text-center shadow-card">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-success-light text-success">
-                  <CheckCircle2 className="h-7 w-7" />
-                </span>
-                <h2 className="mt-5 font-display text-2xl font-semibold text-charcoal">Message sent</h2>
-                <p className="mt-2 max-w-sm text-sm text-muted">
-                  Thank you, {form.name.split(' ')[0]}. Your message has been received and you'll
-                  hear back within one working day.
+                <p className="max-w-[14rem] text-xs leading-relaxed text-muted">
+                  Personal replies, thoughtfully handled.
+                  <span className="block text-champagne-600">Within one working day.</span>
                 </p>
-                <button
-                  onClick={() => { setForm(emptyForm); setSent(false); }}
-                  className="mt-6 rounded-full border border-line px-6 py-3 text-sm font-medium text-charcoal transition-colors hover:border-champagne-400"
-                >
-                  Send another message
-                </button>
               </div>
-            ) : (
-              <form onSubmit={submit} className="space-y-5 rounded-2xl border border-line bg-white p-8 shadow-card">
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <Input label="Your name" value={form.name} onChange={set('name')} error={errors.name} placeholder="Jane Smith" />
-                  <Input label="Email address" type="email" value={form.email} onChange={set('email')} error={errors.email} placeholder="jane@example.com" />
+            </motion.div>
+
+            {/* Right: form */}
+            <motion.div
+              initial={reduce ? { opacity: 1 } : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-7 lg:border-l lg:border-line lg:pl-12 xl:pl-16"
+            >
+              {sent ? (
+                <div className="flex min-h-[28rem] flex-col items-start justify-center border border-line bg-ivory-50 px-8 py-14 sm:px-12">
+                  <span className="flex h-14 w-14 items-center justify-center border border-champagne-400/40 text-champagne-600">
+                    <CheckCircle2 className="h-6 w-6" strokeWidth={1.5} />
+                  </span>
+                  <p className="mt-8 font-sans text-[10px] uppercase tracking-wide4 text-champagne-600">Message received</p>
+                  <h2 className="mt-4 font-display text-4xl font-light leading-tight text-charcoal sm:text-5xl">
+                    Thank you, {form.name.split(' ')[0]}.
+                  </h2>
+                  <p className="mt-5 max-w-md text-[15px] leading-[1.85] text-muted">
+                    Your message has been received and you&apos;ll hear back within one working day.
+                  </p>
+                  <div className="mt-10 h-px w-16 bg-champagne-400/60" aria-hidden="true" />
+                  <button
+                    onClick={() => {
+                      setForm(emptyForm);
+                      setSent(false);
+                    }}
+                    className="mt-8 inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-wide3 text-charcoal transition-colors duration-300 hover:text-champagne-600"
+                  >
+                    Send another message
+                    <ArrowUpRight className="h-4 w-4" />
+                  </button>
                 </div>
-                <Input label="Subject" value={form.subject} onChange={set('subject')} error={errors.subject} placeholder="Wedding enquiry for June…" />
-                <Textarea label="Message" rows={6} value={form.message} onChange={set('message')} error={errors.message} placeholder="Tell me about your occasion, preferred dates and any questions…" />
-                <Button type="submit" size="lg">
-                  <Send className="h-4 w-4" /> Send message
-                </Button>
-              </form>
-            )}
-          </motion.div>
+              ) : (
+                <div className="bg-ivory-50 px-6 py-10 sm:px-10 sm:py-12 lg:px-12">
+                  <div className="max-w-2xl">
+                    <p className="font-sans text-[10px] uppercase tracking-wide4 text-champagne-600">Send a message</p>
+                    <h2 className="mt-4 font-display text-3xl font-light leading-tight text-charcoal sm:text-4xl">
+                      Tell me about your
+                      <span className="italic text-champagne-600"> occasion.</span>
+                    </h2>
+                    <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted">
+                      Share a few details and I&apos;ll come back to you personally with availability and next steps.
+                    </p>
+                  </div>
+
+                  <form onSubmit={submit} className="mt-10 space-y-8">
+                    <div className="grid gap-8 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="contact-name" className="mb-2 block font-sans text-[10px] uppercase tracking-wide4 text-charcoal">
+                          Your name
+                        </label>
+                        <Input
+                          id="contact-name"
+                          name="name"
+                          value={form.name}
+                          onChange={set('name')}
+                          error={errors.name}
+                          placeholder="Jane Smith"
+                          autoComplete="name"
+                          className={fieldClass}
+                          containerClassName="!space-y-0"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="contact-email" className="mb-2 block font-sans text-[10px] uppercase tracking-wide4 text-charcoal">
+                          Email address
+                        </label>
+                        <Input
+                          id="contact-email"
+                          name="email"
+                          type="email"
+                          value={form.email}
+                          onChange={set('email')}
+                          error={errors.email}
+                          placeholder="jane@example.com"
+                          autoComplete="email"
+                          className={fieldClass}
+                          containerClassName="!space-y-0"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="contact-subject" className="mb-2 block font-sans text-[10px] uppercase tracking-wide4 text-charcoal">
+                        Subject
+                      </label>
+                      <Input
+                        id="contact-subject"
+                        name="subject"
+                        value={form.subject}
+                        onChange={set('subject')}
+                        error={errors.subject}
+                        placeholder="Wedding enquiry for June..."
+                        className={fieldClass}
+                        containerClassName="!space-y-0"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="contact-message" className="mb-2 block font-sans text-[10px] uppercase tracking-wide4 text-charcoal">
+                        Message
+                      </label>
+                      <Textarea
+                        id="contact-message"
+                        name="message"
+                        rows={6}
+                        value={form.message}
+                        onChange={set('message')}
+                        error={errors.message}
+                        placeholder="Tell me about your occasion, preferred dates and any questions..."
+                        className={`${fieldClass} !min-h-[160px] resize-y`}
+                        containerClassName="!space-y-0"
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-5 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
+                      <p className="max-w-xs text-xs leading-relaxed text-muted">
+                        By sending, you agree to be contacted back about your enquiry. No mailing lists, no noise.
+                      </p>
+                      <Button type="submit" size="lg" className="sm:min-w-[180px]">
+                        <Send className="h-4 w-4" />
+                        Send message
+                      </Button>
+                    </div>
+                  </form>
+                </div>
+              )}
+            </motion.div>
+          </div>
         </div>
       </section>
     </div>

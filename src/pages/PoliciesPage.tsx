@@ -1,5 +1,7 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import { useBusinessSettings } from '@/lib/publicQueries';
 import { PageHero } from '@/components/layout/PageHero';
+import { ButtonLink } from '@/components/ui/Button';
 
 const sections = [
   {
@@ -45,31 +47,102 @@ const sections = [
 
 export function PoliciesPage() {
   const { data: settings } = useBusinessSettings();
+  const prefersReducedMotion = useReducedMotion();
+
   return (
-    <div>
+    <div className="overflow-x-hidden bg-ivory">
       <PageHero
         eyebrow="Policies"
-        title="Booking & privacy policies"
-        description="Clear terms, no surprises. Last updated December 2026."
+        title={
+          <>
+            Clear terms, <span className="italic font-light text-champagne-300">no surprises.</span>
+          </>
+        }
+        description="The practical details behind every booking — written plainly, so you can feel at ease. Last updated December 2026."
       />
 
-      <section className="py-16">
-        <div className="container-app max-w-3xl space-y-6">
-          {sections.map((s) => (
-            <div key={s.title} className="rounded-2xl border border-line bg-white p-8 shadow-card">
-              <h2 className="font-display text-2xl font-semibold text-charcoal">{s.title}</h2>
-              <div className="mt-4 space-y-4 text-sm leading-relaxed text-charcoal-700">
-                {s.title === 'Cancellation & Refunds' && settings?.cancellation_policy && (
-                  <p className="rounded-xl bg-ivory-200/70 p-4 italic text-charcoal-800">
-                    Studio policy: {settings.cancellation_policy}
-                  </p>
-                )}
-                {s.body.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
+      <section className="bg-ivory py-20 sm:py-24 lg:py-28">
+        <div className="container-app">
+          <div className="mx-auto max-w-6xl">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className="mb-14 flex flex-col gap-6 border-b border-line pb-10 sm:mb-16 sm:flex-row sm:items-end sm:justify-between"
+            >
+              <div className="min-w-0">
+                <p className="eyebrow eyebrow-dark">The fine print, made human</p>
+                <h2 className="display-md mt-5 max-w-2xl text-charcoal">
+                  A considered approach <span className="italic font-light">to every detail.</span>
+                </h2>
               </div>
+              <p className="max-w-sm text-sm leading-relaxed text-muted sm:text-right">
+                Questions about any of these terms? The studio is happy to clarify.
+              </p>
+            </motion.div>
+
+            <div className="space-y-0">
+              {sections.map((s, index) => {
+                const number = String(index + 1).padStart(2, '0');
+                return (
+                  <motion.article
+                    key={s.title}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: prefersReducedMotion ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
+                    className="grid gap-6 border-b border-line py-10 sm:py-12 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)] lg:gap-16 lg:py-14"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-start gap-4 lg:block">
+                        <span className="mt-1 block font-sans text-[11px] font-medium tracking-[0.2em] text-champagne-600">
+                          {number}
+                        </span>
+                        <h2 className="font-display text-3xl font-light leading-tight tracking-tight text-charcoal sm:text-[2rem] lg:mt-5">
+                          {s.title}
+                        </h2>
+                      </div>
+                    </div>
+
+                    <div className="min-w-0 max-w-2xl">
+                      <div className="space-y-5 text-[15px] leading-relaxed text-charcoal-700">
+                        {s.title === 'Cancellation & Refunds' && settings?.cancellation_policy && (
+                          <p className="border-l border-champagne-400/60 bg-ivory-50 px-5 py-4 text-[15px] italic leading-relaxed text-charcoal-800">
+                            <span className="mr-2 font-sans text-[10px] font-medium uppercase tracking-[0.18em] not-italic text-champagne-600">
+                              Studio policy
+                            </span>
+                            {settings.cancellation_policy}
+                          </p>
+                        )}
+                        {s.body.map((p, i) => (
+                          <p key={i}>{p}</p>
+                        ))}
+                      </div>
+                    </div>
+                  </motion.article>
+                );
+              })}
             </div>
-          ))}
+
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-14 flex flex-col items-start justify-between gap-6 border border-line bg-white/70 px-6 py-8 sm:mt-16 sm:flex-row sm:items-center sm:px-10 sm:py-9"
+            >
+              <div>
+                <p className="eyebrow eyebrow-dark">Need clarity?</p>
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-[15px]">
+                  If you have a question about a booking, payment, or how your photographs are handled, we’ll give you a straight answer.
+                </p>
+              </div>
+              <ButtonLink to="/contact" variant="secondary" className="shrink-0">
+                Contact the studio
+              </ButtonLink>
+            </motion.div>
+          </div>
         </div>
       </section>
     </div>

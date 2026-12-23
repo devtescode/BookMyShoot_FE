@@ -2,7 +2,7 @@
 import { Plus, Pencil, Archive, Star, Trash2, UploadCloud, X, Camera, Eye, EyeOff, Sparkles, Clock, Images, PoundSterling } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePackages } from '@/lib/publicQueries';
-import { adminApiClient as apiClient, getAdminToken } from '@/lib/api';
+import { API_BASE_URL, adminApiClient as apiClient, getAdminToken } from '@/lib/api';
 import { formatPrice, formatDuration } from '@/lib/format';
 import type { Package } from '@/lib/types';
 import { TableSkeleton, EmptyState } from '@/components/ui/Feedback';
@@ -92,7 +92,7 @@ export function AdminPackagesPage() {
     setError('');
     setUploadingCover(true);
     try {
-      const base = (import.meta.env.VITE_BOOKMYSHOOT_API_URL as string | undefined)?.replace(/\/$/, '') || 'http://localhost:5000/api';
+      const base = API_BASE_URL;
       const token = getAdminToken();
       const fd = new FormData();
       fd.append('image', file);
