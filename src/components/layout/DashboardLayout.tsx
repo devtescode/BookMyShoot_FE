@@ -361,17 +361,17 @@ export function DashboardLayout() {
 
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="hidden h-px w-6 bg-champagne-400/70 sm:block" aria-hidden="true" />
+                {/* <span className="hidden h-px w-6 bg-champagne-400/70 sm:block" aria-hidden="true" /> */}
                 <div className="min-w-0">
                   <p className="hidden text-[10px] font-medium uppercase tracking-[0.26em] text-muted sm:block">
                     Welcome back, {firstName}
                   </p>
-                  <div className="flex min-w-0 items-baseline gap-3">
+                  {/* <div className="flex min-w-0 items-baseline gap-3">
                     <h1 className="truncate font-display text-[1.75rem] font-semibold leading-none tracking-tight text-charcoal sm:text-[2rem]">
                       {meta.title}
                     </h1>
                     <p className="hidden truncate text-sm text-muted lg:block">{meta.description}</p>
-                  </div>
+                  </div> */}
                 </div>
               </div>
             </div>
