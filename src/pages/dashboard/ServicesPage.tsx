@@ -260,7 +260,7 @@ export function DashboardServicesPage() {
                       Book now <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                     <Link
-                      to={"/dashboard/services/$slug" as never}
+                      to="/dashboard/services/$slug"
                       params={{ slug: pkg.slug }}
                       className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-charcoal transition-colors duration-300 hover:border-champagne-300 hover:bg-ivory-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
                       aria-label={`View details for ${pkg.name}`}

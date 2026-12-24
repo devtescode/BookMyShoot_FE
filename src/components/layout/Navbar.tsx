@@ -153,16 +153,16 @@ export function Navbar() {
             ) : (
               <Link
                 to="/signin"
-                className="flex min-h-10 items-center rounded-full border border-ivory-100/25 px-4 text-[10px] font-medium uppercase tracking-wide2 text-ivory-100/90 transition-colors duration-300 hover:border-champagne-400/70 hover:text-champagne-300 xl:px-5 xl:text-[11px]"
+                className="flex min-h-10 items-center border border-ivory-100/25 px-4 text-[10px] font-medium uppercase tracking-wide2 text-ivory-100/90 transition-colors duration-300 hover:border-champagne-400/70 hover:text-champagne-300 xl:px-5 xl:text-[11px]"
               >
                 Sign In
               </Link>
             )}
             <Link
               to="/packages"
-              className="flex min-h-10 items-center rounded-full border border-champagne-300/40 bg-champagne-400 px-5 text-[10px] font-semibold uppercase tracking-wide2 text-ink transition-all duration-300 hover:bg-champagne-300 hover:shadow-gold-glow xl:px-6 xl:text-[11px]"
+              className="flex min-h-10 items-center bg-[#B99A70] px-5 text-[10px] font-semibold uppercase tracking-wide2 text-[#121212] transition-colors duration-300 hover:bg-[#d4b48a] xl:px-6 xl:text-[11px]"
             >
-              Book a Session
+              Book a Shoot
             </Link>
           </div>
 
@@ -281,9 +281,9 @@ export function Navbar() {
                     <Link
                       to="/packages"
                       onClick={() => setDrawerOpen(false)}
-                      className="flex min-h-12 items-center justify-center rounded-full border border-champagne-300/40 bg-champagne-400 px-6 text-[11px] font-semibold uppercase tracking-wide2 text-ink transition-colors hover:bg-champagne-300"
+                      className="flex min-h-12 items-center justify-center bg-[#B99A70] px-6 text-[11px] font-semibold uppercase tracking-wide2 text-[#121212] transition-colors hover:bg-[#d4b48a]"
                     >
-                      Book a Session
+                      Book a Shoot
                     </Link>
                     <Link
                       to="/signin"

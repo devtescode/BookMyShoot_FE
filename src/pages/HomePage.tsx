@@ -1,897 +1,522 @@
-﻿import { useRef, useState } from 'react';
-import { Link, useNavigate } from '@tanstack/react-router';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Check, Search, Star } from 'lucide-react';
-import { useCategories, useGallery, usePackages, useTestimonials } from '@/lib/publicQueries';
-import { PackageCard } from '@/components/PackageCard';
-import { PackageGridSkeleton, GallerySkeleton } from '@/components/ui/Feedback';
-import { formatPrice } from '@/lib/format';
-
-const steps = [
-  {
-    n: '01',
-    title: 'Choose a package',
-    text: 'Browse the collection and find the session that fits your occasion, your pace, and your story.',
-  },
-  {
-    n: '02',
-    title: 'Pick a date',
-    text: 'Select from real availability. Your preferred slot is held for you while you complete checkout.',
-  },
-  {
-    n: '03',
-    title: 'Confirm & pay',
-    text: 'One secure payment in GBP. No deposits to chase, no hidden extras, no uncertainty.',
-  },
-  {
-    n: '04',
-    title: 'Receive your gallery',
-    text: 'Fully edited photographs arrive in a private online gallery, ready to keep and share.',
-  },
-];
-
-const faqs = [
-  {
-    q: 'How do I book a photoshoot?',
-    a: 'Choose a package, select an available date and time, and complete checkout. Your booking is confirmed the moment payment clears.',
-  },
-  {
-    q: 'When do I pay?',
-    a: 'Payment is taken securely at the time of booking through Stripe. Your time slot is held while you check out.',
-  },
-  {
-    q: 'Can I reschedule?',
-    a: 'Yes - reschedule free of charge up to 14 days before your shoot, subject to availability.',
-  },
-  {
-    q: 'How are photos delivered?',
-    a: 'Through a private online gallery with download access, typically within 2 weeks of your shoot.',
-  },
-];
+﻿import { useMemo, useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Star } from 'lucide-react';
+import { useBusinessSettings, useCategories, useGallery, usePackages, useApprovedReviews, useTestimonials } from '@/lib/publicQueries';
+import { Lightbox } from '@/components/Lightbox';
+import { GallerySkeleton } from '@/components/ui/Feedback';
+import { formatDuration, formatPrice } from '@/lib/format';
+import type { Review } from '@/lib/types';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export function HomePage() {
-  const navigate = useNavigate();
-  const reduce = useReducedMotion();
-  const heroRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  });
-  const heroY = useTransform(scrollYProgress, [0, 1], ['0%', reduce ? '0%' : '18%']);
-  const heroScale = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 1.08]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.9], [1, reduce ? 1 : 0.55]);
+const categoryLayouts = [
+  'md:col-span-7 md:row-span-2',
+  'md:col-span-5 md:mt-20',
+  'md:col-span-4 md:-mt-10',
+  'md:col-span-4',
+  'md:col-span-4 md:mt-12',
+  'md:col-span-8',
+];
 
+const categoryAspects = [
+  'aspect-[3/4] md:aspect-auto md:h-full md:min-h-[640px]',
+  'aspect-[5/4]',
+  'aspect-[4/5]',
+  'aspect-square',
+  'aspect-[3/4]',
+  'aspect-[16/10]',
+];
+
+export function HomePage() {
+  const reduce = useReducedMotion();
   const { data: categories } = useCategories();
   const { data: gallery } = useGallery();
   const { data: packages } = usePackages();
   const { data: testimonials } = useTestimonials();
-  const [searchCategory, setSearchCategory] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const { data: reviewData } = useApprovedReviews();
+  const { data: settings } = useBusinessSettings();
+  const [lightbox, setLightbox] = useState<number | null>(null);
+  const [quoteIndex, setQuoteIndex] = useState(0);
 
+  const reviews = (reviewData ?? []) as Review[];
   const galleryItems = gallery ?? [];
-  const featuredGallery = galleryItems.filter((g) => g.featured);
-  const heroImage =
-    featuredGallery[0]?.image_url ||
-    galleryItems[0]?.image_url ||
-    (categories ?? []).find((c) => c.cover_image_url)?.cover_image_url ||
-    (packages ?? []).find((p) => p.cover_image_url)?.cover_image_url ||
-    '';
-
-  const showcaseImages = (featuredGallery.length >= 4 ? featuredGallery : galleryItems).slice(0, 4);
-  const portfolioImages = (featuredGallery.length >= 3 ? featuredGallery : galleryItems).slice(0, 6);
-  const featuredPackages = (packages ?? []).filter((p) => p.featured).slice(0, 3);
-  const displayPackages = featuredPackages.length > 0 ? featuredPackages : (packages ?? []).slice(0, 3);
+  const availablePackages = (packages ?? []).filter((pkg) => pkg.available);
+  const featuredPackages = availablePackages.filter((pkg) => pkg.featured);
+  const showcasePackages = (featuredPackages.length ? featuredPackages : availablePackages).slice(0, 6);
+  const pricingPackages = (featuredPackages.length ? featuredPackages : availablePackages).slice(0, 4);
   const categoryItems = (categories ?? []).slice(0, 6);
+  const location = settings?.business_location || 'Manchester, United Kingdom';
 
-  const submitSearch = () => {
-    const params = new URLSearchParams();
-    if (searchQuery) params.set('q', searchQuery);
-    if (searchCategory) params.set('category', searchCategory);
-    const qs = params.toString();
-    navigate({ to: (qs ? `/explore?${qs}` : '/explore') as '/explore' });
+  const heroImage = galleryItems.find((item) => item.featured) ?? galleryItems[0];
+  const closingImage = galleryItems.find((item) => item.id !== heroImage?.id) ?? heroImage;
+  const gallerySpread = galleryItems.slice(0, 9);
+
+  const quotes = useMemo(() => {
+    const fromReviews = reviews
+      .filter((review) => review.body?.trim())
+      .map((review) => ({
+        id: review.id,
+        quote: review.body,
+        name: review.customers
+          ? `${review.customers.first_name} ${review.customers.last_name}`.trim()
+          : 'Client',
+        meta: review.packages?.name ?? null,
+        rating: review.rating,
+      }));
+    if (fromReviews.length) return fromReviews.slice(0, 6);
+    return (testimonials ?? []).map((item) => ({
+      id: item.id,
+      quote: item.quote,
+      name: item.author_name,
+      meta: item.author_location,
+      rating: item.rating,
+    }));
+  }, [reviews, testimonials]);
+
+  const activeQuote = quotes[quoteIndex] ?? quotes[0];
+
+  const ratingFor = (packageId: string) => {
+    const matched = reviews.filter((review) => review.package_id === packageId);
+    if (!matched.length) return null;
+    return matched.reduce((sum, review) => sum + review.rating, 0) / matched.length;
   };
 
-  const reveal = (delay = 0, y = 24) =>
+  const reveal = (delay = 0) =>
     reduce
       ? {}
       : {
-          initial: { opacity: 0, y },
+          initial: { opacity: 0, y: 28 },
           whileInView: { opacity: 1, y: 0 },
-          viewport: { once: true, amount: 0.15 },
+          viewport: { once: true, amount: 0.2 },
           transition: { duration: 0.8, delay, ease },
         };
 
   return (
-    <div className="overflow-x-hidden bg-ink text-ivory-100">
-      {/* 1. HERO */}
-      <section ref={heroRef} className="relative flex min-h-[100svh] items-end overflow-hidden bg-ink">
-        <motion.div className="absolute inset-0" style={reduce ? undefined : { y: heroY, scale: heroScale, opacity: heroOpacity }}>
-          {heroImage ? (
-            <motion.img
-              src={heroImage}
-              alt="Cinematic photography by BookMyShoot"
-              decoding="async"
-              initial={reduce ? false : { scale: 1.06, opacity: 0.55 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 1.8, ease }}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div className="h-full w-full bg-[radial-gradient(ellipse_at_30%_20%,#3a3228_0%,#191919_45%,#0b0b0a_100%)]" />
-          )}
-        </motion.div>
-
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-ink/35" />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/70 via-ink/20 to-transparent" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(11,11,10,0.55)_100%)]" />
-        <div className="film-grain absolute inset-0" />
-
-        <div className="pointer-events-none absolute inset-5 border border-ivory-100/10 sm:inset-8 lg:inset-10" />
-        <div className="pointer-events-none absolute left-5 top-5 h-8 w-8 border-l border-t border-champagne-400/50 sm:left-8 sm:top-8 lg:left-10 lg:top-10" />
-        <div className="pointer-events-none absolute bottom-5 right-5 h-8 w-8 border-b border-r border-champagne-400/50 sm:bottom-8 sm:right-8 lg:bottom-10 lg:right-10" />
-
-        <div className="container-app relative z-10 pb-14 pt-36 sm:pb-20 sm:pt-44">
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-8">
-              <motion.div
-                initial={reduce ? false : { opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.9, delay: 0.15, ease }}
-                className="flex items-center gap-4"
-              >
-                <span className="h-px w-10 bg-champagne-400/70" />
-                <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-champagne-300">
-                  BookMyShoot &mdash; Manchester, UK
-                </p>
-              </motion.div>
-
-              <motion.h1
-                initial={reduce ? false : { opacity: 0, y: 40 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 1, delay: 0.25, ease }}
-                className="display-hero mt-8 max-w-[980px] text-ivory-100"
-              >
-                <span className="block">Every Frame</span>
-                <span className="block">
-                  Tells{' '}
-                  <span className="italic font-light text-champagne-300">Your Story.</span>
-                </span>
-              </motion.h1>
-
-              <motion.p
-                initial={reduce ? false : { opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.9, delay: 0.45, ease }}
-                className="mt-8 max-w-xl text-base leading-relaxed text-ivory-200/80 sm:text-lg"
-              >
-                A luxury photography experience for the moments that deserve to be remembered with intention,
-                artistry, and quiet confidence.
-              </motion.p>
-
-              <motion.div
-                initial={reduce ? false : { opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.9, delay: 0.6, ease }}
-                className="mt-10 flex flex-wrap items-center gap-4"
-              >
-                <Link
-                  to="/explore"
-                  className="group inline-flex min-h-[48px] items-center gap-3 bg-champagne-400 px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-charcoal-950 transition-all duration-300 hover:bg-champagne-300"
-                >
-                  Discover Your Shoot
-                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </Link>
-                <Link
-                  to="/gallery"
-                  className="group inline-flex min-h-[48px] items-center gap-3 border border-ivory-100/30 px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-ivory-100 transition-all duration-300 hover:border-champagne-400/60 hover:text-champagne-300"
-                >
-                  Explore Our Gallery
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </Link>
-              </motion.div>
-
-              <motion.div
-                initial={reduce ? false : { opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.9, delay: 0.75, ease }}
-                className="mt-12 max-w-2xl border border-ivory-100/12 bg-charcoal-950/35 p-3 backdrop-blur-md sm:p-4"
-              >
-                <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-ivory-200/55">
-                  Find your session
-                </p>
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <label className="sr-only" htmlFor="hero-category">Photography category</label>
-                  <select
-                    id="hero-category"
-                    value={searchCategory}
-                    onChange={(e) => setSearchCategory(e.target.value)}
-                    className="min-h-[48px] border border-ivory-100/15 bg-ink/50 px-4 py-3 text-sm text-ivory-100 outline-none transition-colors focus:border-champagne-400/70"
-                    aria-label="Photography category"
-                  >
-                    <option value="">All categories</option>
-                    {(categories ?? []).map((c) => (
-                      <option key={c.id} value={c.slug}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="relative flex-1">
-                    <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ivory-200/45" />
-                    <input
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && submitSearch()}
-                      placeholder="Search a shoot — wedding, portrait..."
-                      className="min-h-[48px] w-full border border-ivory-100/15 bg-ink/50 py-3 pl-11 pr-4 text-sm text-ivory-100 placeholder:text-ivory-200/35 outline-none transition-colors focus:border-champagne-400/70"
-                      aria-label="Search photoshoots"
-                    />
-                  </div>
-                  <button
-                    onClick={submitSearch}
-                    className="min-h-[48px] bg-ivory-100 px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-charcoal-950 transition-colors hover:bg-champagne-300"
-                  >
-                    Search
-                  </button>
-                </div>
-              </motion.div>
-            </div>
-
-            <motion.div
-              initial={reduce ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1, delay: 0.9, ease }}
-              className="hidden lg:col-span-4 lg:flex lg:flex-col lg:items-end lg:gap-8 lg:pb-4"
-            >
-              <div className="text-right">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-ivory-200/45">Coordinates</p>
-                <p className="mt-2 font-display text-2xl italic text-ivory-100/80">53.4808&deg; N</p>
-                <p className="font-display text-2xl italic text-ivory-100/80">2.2426&deg; W</p>
-              </div>
-              <div className="h-24 w-px bg-gradient-to-b from-champagne-400/60 to-transparent" />
-              <p className="max-w-[220px] text-right text-[11px] leading-relaxed tracking-wide text-ivory-200/50">
-                Portraits, weddings, celebrations &amp; stories worth keeping.
-              </p>
-            </motion.div>
-          </div>
-
-          <motion.div
-            initial={reduce ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 1.1, ease }}
-            className="mt-14 flex items-end justify-between gap-6 border-t border-ivory-100/10 pt-6"
+    <div className="bg-[#121212] text-white">
+      <section className="grid min-h-[100svh] lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)]">
+        <div className="order-2 flex flex-col justify-end px-5 pb-10 pt-10 sm:px-8 lg:order-1 lg:px-14 lg:pb-16 lg:pt-32">
+          <motion.p
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.15, ease }}
+            className="text-[11px] font-medium uppercase tracking-[0.34em] text-[#B99A70]"
           >
-            <div className="flex items-center gap-4">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-ivory-200/45">01 / 08</span>
-              <span className="hidden h-px w-12 bg-ivory-100/15 sm:block" />
-              <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-ivory-200/45">The Art of Being Seen</span>
-            </div>
-            <a href="#introduction" className="group inline-flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-ivory-200/60 transition-colors hover:text-champagne-300">
-              <span>Scroll</span>
-              <span className="relative flex h-10 w-10 items-center justify-center border border-ivory-100/20">
-                <motion.span
-                  animate={reduce ? undefined : { y: [0, 4, 0] }}
-                  transition={reduce ? undefined : { duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-                  className="block h-4 w-px bg-champagne-400"
-                />
-              </span>
+            BookMyShoot — {location}
+          </motion.p>
+          <motion.h1
+            initial={reduce ? false : { opacity: 0, y: 36 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.95, delay: 0.28, ease }}
+            className="mt-6 max-w-[11ch] font-display text-[clamp(4.2rem,8vw,7.6rem)] font-medium uppercase leading-[0.84] tracking-[-0.045em]"
+          >
+            Beyond the frame.
+          </motion.h1>
+          <motion.p
+            initial={reduce ? false : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.45, ease }}
+            className="mt-6 max-w-md font-display text-2xl font-light italic leading-snug text-[#F4F0E8] sm:text-3xl"
+          >
+            Photography that makes every moment unforgettable.
+          </motion.p>
+          <motion.p
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.58, ease }}
+            className="mt-5 max-w-md text-sm leading-7 text-[#A29E97]"
+          >
+            Discover exceptional photographers, explore their work, and book the perfect photoshoot for your story.
+          </motion.p>
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.7, ease }}
+            className="mt-9 flex flex-col gap-3 sm:flex-row"
+          >
+            <Link
+              to="/explore"
+              className="inline-flex min-h-12 items-center justify-center gap-3 bg-[#B99A70] px-7 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#121212] transition-colors hover:bg-[#d4b48a]"
+            >
+              Explore Photographers
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <a
+              href="#experience"
+              className="inline-flex min-h-12 items-center justify-center gap-3 border border-white/20 px-7 text-[11px] font-semibold uppercase tracking-[0.22em] text-white transition-colors hover:border-[#B99A70] hover:text-[#B99A70]"
+            >
+              Discover the Experience
             </a>
+          </motion.div>
+          <a
+            href="#statement"
+            className="mt-12 inline-flex items-center gap-4 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#A29E97] transition-colors hover:text-[#B99A70]"
+          >
+            <span className="relative flex h-12 w-px items-end overflow-hidden bg-white/15">
+              <motion.span
+                className="block h-4 w-px bg-[#B99A70]"
+                animate={reduce ? undefined : { y: [10, -14] }}
+                transition={reduce ? undefined : { duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+              />
+            </span>
+            Scroll
+          </a>
+        </div>
+
+        <div className="relative order-1 min-h-[68svh] overflow-hidden lg:order-2 lg:min-h-[100svh]">
+          <motion.div
+            className="absolute inset-0"
+            initial={reduce ? false : { clipPath: 'inset(14% 10% 14% 10%)' }}
+            animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
+            transition={{ duration: 1.35, ease }}
+          >
+            {heroImage ? (
+              <motion.img
+                src={heroImage.image_url}
+                alt={heroImage.title}
+                decoding="async"
+                fetchPriority="high"
+                initial={reduce ? false : { scale: 1.12 }}
+                animate={{ scale: 1 }}
+                transition={{ duration: 1.6, ease }}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="h-full w-full bg-[#1c1c1c]" />
+            )}
+          </motion.div>
+          {heroImage && (
+            <div className="absolute bottom-6 left-6 max-w-[240px] border border-white/15 bg-[#121212]/55 p-4 backdrop-blur-sm sm:bottom-10 sm:left-10">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#B99A70]">
+                {heroImage.categories?.name || heroImage.category_label || 'Studio frame'}
+              </p>
+              <p className="mt-2 font-display text-2xl leading-none text-white">{heroImage.title}</p>
+              {heroImage.caption && <p className="mt-2 text-xs leading-5 text-[#A29E97]">{heroImage.caption}</p>}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section id="statement" className="bg-[#F4F0E8] py-24 text-[#121212] sm:py-32 lg:py-40">
+        <div className="container-app grid items-end gap-12 lg:grid-cols-12">
+          <motion.div {...reveal()} className="lg:col-span-8">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#8d7352]">Editorial</p>
+            <h2 className="mt-6 font-display text-[clamp(2.7rem,6.2vw,6.4rem)] font-medium uppercase leading-[0.88] tracking-[-0.04em]">
+              We don&apos;t just take photographs.
+              <span className="mt-3 block italic font-light normal-case tracking-[-0.03em] text-[#8d7352]">
+                We preserve the feeling.
+              </span>
+            </h2>
+          </motion.div>
+          <motion.div {...reveal(0.12)} className="lg:col-span-4 lg:-mb-16">
+            <div className="overflow-hidden bg-[#d9d2c6]">
+              {gallerySpread[1] ? (
+                <img src={gallerySpread[1].image_url} alt={gallerySpread[1].title} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+              ) : (
+                <div className="aspect-[4/5]" />
+              )}
+            </div>
+            <p className="mt-4 max-w-xs text-sm leading-7 text-[#6f6b64]">
+              A Manchester studio for portraits, celebrations, and the quiet details that make a story feel like yours.
+            </p>
           </motion.div>
         </div>
       </section>
 
-      {/* 2. EDITORIAL INTRODUCTION */}
-      <section id="introduction" className="bg-[#F5F1E9] py-24 text-charcoal sm:py-32 lg:py-40">
+      <section className="bg-[#F4F0E8] pb-24 text-[#121212] sm:pb-32">
         <div className="container-app">
-          <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
-            <motion.div {...reveal(0)} className="lg:col-span-3">
-              <div className="flex items-start gap-5">
-                <span className="font-display text-5xl font-light leading-none text-champagne-600/70">01</span>
-                <div className="pt-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-champagne-600">Introduction</p>
-                  <p className="mt-3 text-[11px] uppercase tracking-[0.2em] text-muted">Manchester / UK</p>
-                </div>
-              </div>
-            </motion.div>
-
-            <motion.div {...reveal(0.1)} className="lg:col-span-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-muted">The Art of Being Seen</p>
-              <h2 className="mt-6 font-display text-4xl font-medium leading-[1.06] tracking-tight text-charcoal sm:text-5xl lg:text-6xl">
-                More than a photograph.
-                <span className="block italic font-light text-champagne-600">A feeling, held forever.</span>
+          <div className="flex flex-col gap-6 border-t border-[#121212]/10 pt-12 sm:flex-row sm:items-end sm:justify-between">
+            <motion.div {...reveal()}>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#8d7352]">Discover photography</p>
+              <h2 className="mt-4 max-w-xl font-display text-5xl font-medium leading-[0.95] tracking-[-0.03em] sm:text-6xl">
+                Choose the feeling first.
               </h2>
             </motion.div>
-
-            <motion.div {...reveal(0.2)} className="lg:col-span-3 lg:pt-16">
-              <div className="border-l border-champagne-500/30 pl-6">
-                <p className="text-sm leading-relaxed text-muted">
-                  BookMyShoot is a Manchester photography studio devoted to presence, craft, and the quiet power of a
-                  well-seen moment. Every session is guided with care, so you can simply be yourself.
-                </p>
-                <p className="mt-5 text-sm leading-relaxed text-muted">
-                  From intimate portraits to once-in-a-lifetime celebrations, we create images that feel honest,
-                  elegant, and unmistakably yours.
-                </p>
-                <Link
-                  to="/about"
-                  className="group mt-8 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-charcoal"
-                >
-                  Our story
-                  <span className="h-px w-8 bg-charcoal/30 transition-all duration-300 group-hover:w-12 group-hover:bg-champagne-600" />
-                </Link>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. VISUAL PHOTOGRAPHY SHOWCASE */}
-      <section className="bg-ink py-20 sm:py-28">
-        <div className="container-app">
-          <div className="flex flex-col gap-8 border-b border-hairline pb-10 sm:flex-row sm:items-end sm:justify-between">
-            <motion.div {...reveal(0)}>
-              <div className="flex items-center gap-4">
-                <span className="font-display text-lg italic text-champagne-400">02</span>
-                <span className="h-px w-8 bg-champagne-400/40" />
-                <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-champagne-300">Visual Showcase</p>
-              </div>
-              <h2 className="display-lg mt-5 max-w-2xl text-ivory-100">
-                Moments, composed
-                <span className="italic font-light text-champagne-300"> with care.</span>
-              </h2>
-            </motion.div>
-            <motion.div {...reveal(0.1)}>
-              <Link
-                to="/gallery"
-                className="group inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-ivory-200/70 transition-colors hover:text-champagne-300"
-              >
-                View the gallery
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </Link>
-            </motion.div>
-          </div>
-        </div>
-
-        <div className="container-app mt-12">
-          {!gallery ? (
-            <GallerySkeleton count={4} />
-          ) : showcaseImages.length === 0 ? (
-            <div className="border border-hairline px-6 py-16 text-center">
-              <p className="font-display text-2xl text-ivory-100">The gallery is being curated.</p>
-              <p className="mt-3 text-sm text-stone">New work will appear here soon.</p>
-            </div>
-          ) : (
-            <div className="grid gap-4 lg:grid-cols-12 lg:gap-5">
-              {showcaseImages[0] && (
-                <motion.div {...reveal(0)} className="group relative overflow-hidden lg:col-span-7">
-                  <Link to="/gallery" className="block">
-                    <div className="aspect-[4/5] overflow-hidden bg-charcoal sm:aspect-[5/4] lg:aspect-[4/5]">
-                      <img
-                        src={showcaseImages[0].image_url}
-                        alt={showcaseImages[0].title}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
-                      />
-                    </div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
-                    <div className="absolute bottom-0 left-0 p-6 sm:p-8">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-champagne-300">Featured frame</p>
-                      <p className="mt-3 font-display text-3xl font-medium text-ivory-100 sm:text-4xl">{showcaseImages[0].title}</p>
-                      {showcaseImages[0].caption && (
-                        <p className="mt-2 max-w-sm text-sm text-ivory-200/70">{showcaseImages[0].caption}</p>
-                      )}
-                    </div>
-                  </Link>
-                </motion.div>
-              )}
-
-              <div className="grid gap-4 lg:col-span-5 lg:gap-5">
-                {showcaseImages[1] && (
-                  <motion.div {...reveal(0.1)} className="group relative overflow-hidden">
-                    <Link to="/gallery" className="block">
-                      <div className="aspect-[4/3] overflow-hidden bg-charcoal">
-                        <img
-                          src={showcaseImages[1].image_url}
-                          alt={showcaseImages[1].title}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
-                        />
-                      </div>
-                      <div className="absolute inset-0 bg-gradient-to-t from-ink/65 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
-                      <div className="absolute bottom-0 left-0 p-5">
-                        <p className="font-display text-xl text-ivory-100">{showcaseImages[1].title}</p>
-                      </div>
-                    </Link>
-                  </motion.div>
-                )}
-
-                <div className="grid grid-cols-2 gap-4 lg:gap-5">
-                  {showcaseImages.slice(2, 4).map((img, i) => (
-                    <motion.div key={img.id} {...reveal(0.15 + i * 0.05)} className="group relative overflow-hidden">
-                      <Link to="/gallery" className="block">
-                        <div className="aspect-[3/4] overflow-hidden bg-charcoal">
-                          <img
-                            src={img.image_url}
-                            alt={img.title}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]"
-                          />
-                        </div>
-                        <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                        <div className="absolute inset-x-0 bottom-0 translate-y-2 p-4 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-                          <p className="font-display text-base leading-tight text-ivory-100">{img.title}</p>
-                        </div>
-                      </Link>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* 4. CATEGORIES */}
-      <section className="bg-[#F5F1E9] py-24 text-charcoal sm:py-32">
-        <div className="container-app">
-          <div className="grid gap-8 border-b border-line pb-10 lg:grid-cols-12 lg:items-end">
-            <motion.div {...reveal(0)} className="lg:col-span-7">
-              <div className="flex items-center gap-4">
-                <span className="font-display text-lg italic text-champagne-600">03</span>
-                <span className="h-px w-8 bg-champagne-500/40" />
-                <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-champagne-600">The Collection</p>
-              </div>
-              <h2 className="mt-5 font-display text-4xl font-medium leading-[1.08] tracking-tight text-charcoal sm:text-5xl lg:text-6xl">
-                Every occasion,
-                <span className="block italic font-light text-champagne-600">beautifully seen.</span>
-              </h2>
-            </motion.div>
-            <motion.div {...reveal(0.1)} className="lg:col-span-5 lg:flex lg:justify-end">
-              <div className="max-w-sm">
-                <p className="text-sm leading-relaxed text-muted">
-                  From intimate portraits to grand celebrations, each session is shaped around the people and the feeling at its centre.
-                </p>
-                <Link
-                  to="/explore"
-                  className="group mt-5 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-charcoal"
-                >
-                  Explore everything
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </Link>
-              </div>
-            </motion.div>
+            <Link to="/explore" className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em]">
+              All categories <ArrowUpRight className="h-4 w-4" />
+            </Link>
           </div>
 
           {categoryItems.length === 0 ? (
-            <div className="mt-12 border border-line bg-white/50 px-6 py-14 text-center">
-              <p className="font-display text-2xl text-charcoal">Categories are coming soon.</p>
-              <p className="mt-3 text-sm text-muted">In the meantime, explore our full collection.</p>
-              <Link to="/explore" className="mt-6 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne-600">
-                Explore photoshoots <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
+            <p className="mt-12 text-sm text-[#6f6b64]">Categories will appear here as soon as the studio publishes them.</p>
           ) : (
-            <div className="mt-12 grid gap-5 md:grid-cols-12 md:gap-6">
-              {categoryItems.map((c, i) => {
-                const isFeature = i === 0;
-                const isWide = i === 3;
-                const span = isFeature
-                  ? 'md:col-span-7'
-                  : isWide
-                    ? 'md:col-span-7'
-                    : i === 1 || i === 2
-                      ? 'md:col-span-5'
-                      : 'md:col-span-5';
-                const aspect = isFeature ? 'aspect-[4/5] sm:aspect-[5/4] md:aspect-[4/5]' : isWide ? 'aspect-[4/3] md:aspect-[16/9]' : 'aspect-[4/5]';
-                return (
-                  <motion.div key={c.id} {...reveal(i * 0.06)} className={span}>
-                    <Link to="/explore" className="group block">
-                      <div className={`relative overflow-hidden bg-ivory-200 ${aspect}`}>
-                        {c.cover_image_url ? (
-                          <img
-                            src={c.cover_image_url}
-                            alt={c.name}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-[1100ms] ease-out group-hover:scale-[1.04]"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-[linear-gradient(135deg,#E8E1D5_0%,#D9D1C4_100%)]">
-                            <span className="font-display text-4xl italic text-charcoal/20">{c.name}</span>
-                          </div>
-                        )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950/75 via-charcoal-950/10 to-transparent" />
-                        <div className="absolute left-0 top-0 p-5 sm:p-6">
-                          <span className="inline-flex border border-ivory-100/25 bg-charcoal-950/20 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-ivory-100 backdrop-blur-sm">
-                            {String(i + 1).padStart(2, '0')}
-                          </span>
+            <div className="mt-14 grid gap-8 md:grid-cols-12 md:gap-x-6 md:gap-y-8">
+              {categoryItems.map((category, index) => (
+                <motion.div key={category.id} {...reveal(index * 0.05)} className={categoryLayouts[index] ?? 'md:col-span-4'}>
+                  <Link
+                    to="/explore"
+                    search={{ category: category.slug }}
+                    className="group block"
+                  >
+                    <div className={`relative overflow-hidden bg-[#ddd6cb] ${categoryAspects[index] ?? 'aspect-[4/5]'}`}>
+                      {category.cover_image_url ? (
+                        <img
+                          src={category.cover_image_url}
+                          alt={category.name}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                        />
+                      ) : (
+                        <div className="flex h-full min-h-[280px] items-end p-6">
+                          <span className="font-display text-5xl text-[#121212]/20">{category.name}</span>
                         </div>
-                        <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
-                          <div className="flex items-end justify-between gap-4">
-                            <div>
-                              <h3 className={`font-display font-medium leading-none text-ivory-100 ${isFeature ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'}`}>
-                                {c.name}
-                              </h3>
-                              {c.description && (
-                                <p className="mt-3 max-w-xs text-sm leading-relaxed text-ivory-200/75 line-clamp-2">
-                                  {c.description}
-                                </p>
-                              )}
-                            </div>
-                            <span className="flex h-11 w-11 shrink-0 items-center justify-center border border-ivory-100/30 text-ivory-100 transition-all duration-300 group-hover:border-champagne-400 group-hover:bg-champagne-400 group-hover:text-charcoal-950">
-                              <ArrowUpRight className="h-4 w-4" />
-                            </span>
-                          </div>
-                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#121212]/75 via-[#121212]/10 to-transparent" />
+                      <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#B99A70]">
+                          {String(index + 1).padStart(2, '0')}
+                        </p>
+                        <h3 className="mt-2 font-display text-4xl leading-none">{category.name}</h3>
+                        <p className="mt-3 max-w-sm text-sm leading-6 text-white/75">
+                          {category.description || `Explore the ${category.name.toLowerCase()} work and book a session.`}
+                        </p>
                       </div>
-                    </Link>
-                  </motion.div>
-                );
-              })}
+                    </div>
+                  </Link>
+                </motion.div>
+              ))}
             </div>
           )}
         </div>
       </section>
 
-      {/* 5. FEATURED PHOTOGRAPHY / PORTFOLIO COLLECTIONS */}
-      <section className="bg-charcoal py-24 text-ivory-100 sm:py-32">
-        <div className="container-app">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-            <motion.div {...reveal(0)} className="lg:col-span-5">
-              <div className="flex items-center gap-4">
-                <span className="font-display text-lg italic text-champagne-400">04</span>
-                <span className="h-px w-8 bg-champagne-400/40" />
-                <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-champagne-300">Portfolio Collections</p>
-              </div>
-              <h2 className="display-lg mt-5 text-ivory-100">
-                The work,
-                <span className="block italic font-light text-champagne-300">up close.</span>
-              </h2>
-            </motion.div>
-            <motion.div {...reveal(0.1)} className="lg:col-span-4">
-              <p className="max-w-md text-sm leading-relaxed text-ivory-200/70">
-                A curated selection of recent stories - each frame shaped by light, feeling, and the people in front of the lens.
-              </p>
-            </motion.div>
-            <motion.div {...reveal(0.15)} className="lg:col-span-3 lg:flex lg:justify-end">
-              <Link
-                to="/gallery"
-                className="group inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-ivory-200/75 transition-colors hover:text-champagne-300"
-              >
-                Full portfolio
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </Link>
-            </motion.div>
+      <section className="overflow-hidden bg-[#121212] py-24 sm:py-32">
+        <div className="container-app flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#B99A70]">Featured sessions</p>
+            <h2 className="mt-4 max-w-2xl font-display text-5xl leading-[0.95] tracking-[-0.03em] sm:text-6xl">
+              Work you can book.
+            </h2>
+            <p className="mt-4 max-w-lg text-sm leading-7 text-[#A29E97]">
+              These are the studio&apos;s live sessions — name, speciality, location, and starting price from the booking catalogue.
+            </p>
           </div>
+          <Link to="/packages" className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-white">
+            View all <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <div className="mt-12 flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-4 sm:px-8 lg:px-14">
+          {showcasePackages.length === 0 ? (
+            <p className="text-sm text-[#A29E97]">Packages will appear here once they are published.</p>
+          ) : (
+            showcasePackages.map((pkg) => {
+              const rating = ratingFor(pkg.id);
+              return (
+                <article key={pkg.id} className="w-[78vw] shrink-0 snap-start sm:w-[380px]">
+                  <Link to="/packages/$slug" params={{ slug: pkg.slug }} className="group block">
+                    <div className="overflow-hidden bg-[#1c1c1c]">
+                      {pkg.cover_image_url ? (
+                        <img src={pkg.cover_image_url} alt={pkg.name} loading="lazy" className="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+                      ) : (
+                        <div className="aspect-[3/4]" />
+                      )}
+                    </div>
+                    <div className="mt-5 flex items-start justify-between gap-4">
+                      <div>
+                        <h3 className="font-display text-3xl leading-none">{pkg.name}</h3>
+                        <p className="mt-2 text-[11px] uppercase tracking-[0.18em] text-[#A29E97]">
+                          {pkg.categories?.name || 'Session'} · {location}
+                        </p>
+                      </div>
+                      <ArrowUpRight className="mt-1 h-4 w-4 text-[#B99A70] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </div>
+                    <div className="mt-4 flex items-center justify-between border-t border-white/15 pt-4 text-sm">
+                      <span>{rating ? `${rating.toFixed(1)} rating` : 'New session'}</span>
+                      <span className="font-medium text-[#B99A70]">From {formatPrice(pkg.price_pence)}</span>
+                    </div>
+                  </Link>
+                </article>
+              );
+            })
+          )}
+        </div>
+      </section>
 
-          <div className="mt-14">
+      <section className="bg-[#F4F0E8] py-24 text-[#121212] sm:py-32">
+        <div className="container-app">
+          <div className="flex items-end justify-between gap-6">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#8d7352]">The gallery</p>
+              <h2 className="mt-4 font-display text-5xl leading-[0.95] tracking-[-0.03em] sm:text-6xl">Frames, not thumbnails.</h2>
+            </div>
+            <Link to="/gallery" className="hidden text-[11px] font-semibold uppercase tracking-[0.22em] sm:inline-flex sm:items-center sm:gap-2">
+              Open gallery <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="mt-12">
             {!gallery ? (
               <GallerySkeleton count={6} />
-            ) : portfolioImages.length === 0 ? (
-              <div className="border border-hairline px-6 py-16 text-center">
-                <p className="font-display text-2xl text-ivory-100">Portfolio pieces are on their way.</p>
-                <p className="mt-3 text-sm text-stone">Check back soon for our latest work.</p>
-              </div>
+            ) : gallerySpread.length === 0 ? (
+              <p className="text-sm text-[#6f6b64]">The gallery is being curated.</p>
             ) : (
-              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {portfolioImages.map((img, i) => (
-                  <motion.article
-                    key={img.id}
-                    {...reveal(i * 0.06)}
-                    className={`group ${i === 0 ? 'md:col-span-2 lg:col-span-1 lg:row-span-2' : ''}`}
-                  >
-                    <Link to="/gallery" className="block">
-                      <div className={`relative overflow-hidden bg-charcoal-700 ${i === 0 ? 'aspect-[4/5] lg:aspect-[3/4] lg:h-full' : 'aspect-[4/5]'}`}>
-                        <img
-                          src={img.image_url}
-                          alt={img.title}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
-                        <div className="absolute left-5 top-5">
-                          <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-ivory-100/70">
-                            {String(i + 1).padStart(2, '0')}
-                          </span>
-                        </div>
-                        <div className="absolute inset-x-0 bottom-0 p-6">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-champagne-300/80">
-                            {img.featured ? 'Featured collection' : 'Portfolio'}
-                          </p>
-                          <h3 className="mt-2 font-display text-2xl font-medium text-ivory-100">{img.title}</h3>
-                          {img.caption && (
-                            <p className="mt-2 max-w-xs text-sm leading-relaxed text-ivory-200/65 line-clamp-2">{img.caption}</p>
-                          )}
-                        </div>
-                      </div>
-                    </Link>
-                  </motion.article>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* 6. PACKAGES */}
-      <section className="bg-ink py-24 sm:py-32">
-        <div className="container-app">
-          <div className="flex flex-col gap-8 border-b border-hairline pb-10 sm:flex-row sm:items-end sm:justify-between">
-            <motion.div {...reveal(0)}>
-              <div className="flex items-center gap-4">
-                <span className="font-display text-lg italic text-champagne-400">05</span>
-                <span className="h-px w-8 bg-champagne-400/40" />
-                <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-champagne-300">Packages</p>
-              </div>
-              <h2 className="display-lg mt-5 max-w-2xl text-ivory-100">
-                An experience,
-                <span className="italic font-light text-champagne-300"> beautifully considered.</span>
-              </h2>
-              <p className="mt-5 max-w-xl text-sm leading-relaxed text-ivory-200/68">
-                Transparent pricing, thoughtful sessions, and photographs crafted to last long after the moment has passed.
-              </p>
-            </motion.div>
-            <motion.div {...reveal(0.1)}>
-              <Link
-                to="/packages"
-                className="group inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-ivory-200/75 transition-colors hover:text-champagne-300"
-              >
-                View all packages
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </Link>
-            </motion.div>
-          </div>
-
-          <div className="mt-14">
-            {!packages ? (
-              <PackageGridSkeleton count={3} />
-            ) : displayPackages.length === 0 ? (
-              <div className="border border-hairline px-6 py-16 text-center">
-                <p className="font-display text-2xl text-ivory-100">Packages are being prepared.</p>
-                <p className="mt-3 text-sm text-stone">Get in touch and we’ll help you find the right session.</p>
-                <Link to="/contact" className="mt-6 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne-300">
-                  Contact us <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            ) : (
-              <div className="grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-                {displayPackages.map((pkg, i) => (
-                  <motion.div key={pkg.id} {...reveal(i * 0.08)}>
-                    <PackageCard pkg={pkg} index={i} />
-                  </motion.div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. BOOKING PROCESS */}
-      <section className="bg-[#F5F1E9] py-24 text-charcoal sm:py-32">
-        <div className="container-app">
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
-            <motion.div {...reveal(0)} className="lg:col-span-4">
-              <div className="flex items-center gap-4">
-                <span className="font-display text-lg italic text-champagne-600">06</span>
-                <span className="h-px w-8 bg-champagne-500/40" />
-                <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-champagne-600">The Process</p>
-              </div>
-              <h2 className="mt-5 font-display text-4xl font-medium leading-[1.1] tracking-tight text-charcoal sm:text-5xl">
-                A seamless path
-                <span className="block italic font-light text-champagne-600">to your day.</span>
-              </h2>
-              <p className="mt-6 max-w-sm text-sm leading-relaxed text-muted">
-                From the first hello to the final gallery, every step is designed to feel calm, clear, and considered.
-              </p>
-            </motion.div>
-
-            <div className="lg:col-span-8">
-              <div className="divide-y divide-line border-y divide-line border-line">
-                {steps.map((step, i) => (
-                  <motion.div
-                    key={step.n}
-                    {...reveal(i * 0.07)}
-                    className="grid gap-4 py-8 sm:grid-cols-12 sm:items-start sm:gap-6"
-                  >
-                    <div className="sm:col-span-2">
-                      <span className="font-display text-3xl font-light text-champagne-600/80">{step.n}</span>
-                    </div>
-                    <div className="sm:col-span-4">
-                      <h3 className="font-display text-2xl font-medium text-charcoal">{step.title}</h3>
-                    </div>
-                    <div className="sm:col-span-6">
-                      <p className="max-w-md text-sm leading-relaxed text-muted">{step.text}</p>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 8. TESTIMONIALS */}
-      <section className="bg-ivory-50 py-24 text-charcoal sm:py-32">
-        <div className="container-app">
-          <motion.div {...reveal(0)} className="mx-auto max-w-3xl text-center">
-            <div className="flex items-center justify-center gap-4">
-              <span className="h-px w-8 bg-champagne-500/40" />
-              <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-champagne-600">07 / Kind Words</p>
-              <span className="h-px w-8 bg-champagne-500/40" />
-            </div>
-            <h2 className="mt-6 font-display text-4xl font-medium leading-[1.1] tracking-tight text-charcoal sm:text-5xl">
-              Trusted with moments
-              <span className="block italic font-light text-champagne-600">that matter.</span>
-            </h2>
-          </motion.div>
-
-          <div className="mt-16">
-            {(testimonials ?? []).length === 0 ? (
-              <div className="mx-auto max-w-2xl border border-line bg-white/60 px-6 py-14 text-center">
-                <p className="font-display text-2xl text-charcoal">Stories from our clients will appear here.</p>
-                <p className="mt-3 text-sm text-muted">Every great relationship starts with a first frame.</p>
-              </div>
-            ) : (
-              <div className="grid gap-6 lg:grid-cols-12">
-                {(testimonials ?? []).map((t, i) => {
-                  const feature = i === 0;
-                  return (
-                    <motion.figure
-                      key={t.id}
-                      {...reveal(i * 0.08)}
-                      className={`relative flex h-full flex-col border border-line p-8 sm:p-10 ${
-                        feature ? 'bg-charcoal text-ivory-100 lg:col-span-7' : 'bg-white/70 lg:col-span-5'
-                      } ${!feature && i === 1 ? 'lg:col-span-5' : ''} ${i > 1 ? 'lg:col-span-4' : ''}`}
-                    >
-                      <span
-                        className={`pointer-events-none absolute right-6 top-4 font-display text-7xl leading-none ${
-                          feature ? 'text-champagne-400/20' : 'text-champagne-500/15'
-                        }`}
-                        aria-hidden="true"
-                      >
-                        &ldquo;
-                      </span>
-                      <div className="flex gap-1">
-                        {Array.from({ length: t.rating }).map((_, s) => (
-                          <Star
-                            key={s}
-                            className={`h-3.5 w-3.5 ${
-                              feature ? 'fill-champagne-400 text-champagne-400' : 'fill-champagne-500 text-champagne-500'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                      <blockquote
-                        className={`mt-7 flex-1 font-display leading-[1.25] ${
-                          feature ? 'text-2xl text-ivory-100 sm:text-3xl' : 'text-xl text-charcoal sm:text-2xl'
-                        }`}
-                      >
-                        &ldquo;{t.quote}&rdquo;
-                      </blockquote>
-                      <figcaption className={`mt-8 border-t pt-5 ${feature ? 'border-ivory-100/10' : 'border-line'}`}>
-                        <p className={`text-sm font-semibold ${feature ? 'text-champagne-300' : 'text-charcoal'}`}>{t.author_name}</p>
-                        {t.author_location && (
-                          <p className={`mt-1 text-[11px] uppercase tracking-[0.18em] ${feature ? 'text-ivory-200/55' : 'text-muted'}`}>
-                            {t.author_location}
-                          </p>
-                        )}
-                      </figcaption>
-                    </motion.figure>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ (kept, refined) */}
-      <section className="bg-[#F5F1E9] py-24 text-charcoal sm:py-28">
-        <div className="container-app grid gap-12 lg:grid-cols-12 lg:gap-10">
-          <motion.div {...reveal(0)} className="lg:col-span-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-champagne-600">Questions</p>
-            <h2 className="mt-5 font-display text-4xl font-medium leading-[1.1] tracking-tight text-charcoal sm:text-5xl">
-              A few helpful
-              <span className="block italic font-light text-champagne-600">answers.</span>
-            </h2>
-            <Link
-              to="/faq"
-              className="group mt-8 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-charcoal"
-            >
-              All FAQs
-              <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </Link>
-          </motion.div>
-          <motion.div {...reveal(0.1)} className="lg:col-span-8">
-            <div className="border-t border-line">
-              {faqs.map((f, i) => (
-                <div key={i} className="border-b border-line">
+              <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+                {gallerySpread.map((image, index) => (
                   <button
-                    onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    className="flex min-h-[56px] w-full items-center justify-between gap-6 py-6 text-left"
-                    aria-expanded={openFaq === i}
+                    key={image.id}
+                    type="button"
+                    onClick={() => setLightbox(index)}
+                    className="group relative mb-4 block w-full break-inside-avoid overflow-hidden text-left"
                   >
-                    <span className="font-display text-xl font-medium text-charcoal sm:text-2xl">{f.q}</span>
-                    <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center border transition-all duration-300 ${
-                        openFaq === i ? 'rotate-45 border-champagne-500 bg-champagne-400 text-charcoal' : 'border-line text-muted'
+                    <img
+                      src={image.image_url}
+                      alt={image.title}
+                      loading="lazy"
+                      className={`w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] ${
+                        index % 5 === 0 ? 'aspect-[3/4]' : index % 5 === 1 ? 'aspect-[4/3]' : index % 5 === 2 ? 'aspect-[5/4]' : 'aspect-[4/5]'
                       }`}
-                    >
-                      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                        <path d="M8 3v10M3 8h10" strokeLinecap="round" />
-                      </svg>
+                    />
+                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#121212]/70 to-transparent p-4 text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                      <span className="font-display text-2xl">{image.title}</span>
                     </span>
                   </button>
-                  {openFaq === i && (
-                    <p className="-mt-1 max-w-2xl pb-7 pr-10 text-sm leading-relaxed text-muted">{f.a}</p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </motion.div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+        <Lightbox images={gallerySpread} index={lightbox} onClose={() => setLightbox(null)} onNavigate={setLightbox} />
+      </section>
+
+      <section id="experience" className="bg-[#121212] py-24 sm:py-32">
+        <div className="container-app grid gap-14 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#B99A70]">The booking experience</p>
+            <h2 className="mt-4 font-display text-5xl leading-[0.95] tracking-[-0.03em]">Three quiet steps.</h2>
+            <Link
+              to="/packages"
+              className="mt-8 inline-flex min-h-12 items-center gap-3 bg-[#B99A70] px-7 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#121212] hover:bg-[#d4b48a]"
+            >
+              Book a shoot <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <ol className="divide-y divide-white/15 border-y border-white/15 lg:col-span-8">
+            {[
+              ['01', 'Explore', 'Find a photographer whose work matches your vision.'],
+              ['02', 'Select', 'Choose your preferred package and photoshoot date.'],
+              ['03', 'Confirm', 'Book securely and prepare for your experience.'],
+            ].map(([number, title, text]) => (
+              <li key={number} className="grid gap-3 py-8 sm:grid-cols-12 sm:items-baseline">
+                <span className="font-display text-3xl text-[#B99A70] sm:col-span-2">{number}</span>
+                <h3 className="font-display text-4xl uppercase tracking-[-0.03em] sm:col-span-4">{title}</h3>
+                <p className="text-sm leading-7 text-[#A29E97] sm:col-span-6">{text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* 9. CLOSING CTA */}
-      <section className="relative overflow-hidden bg-ink py-28 sm:py-36">
-        <div className="absolute inset-0">
-          {heroImage ? (
-            <img
-              src={heroImage}
-              alt=""
-              loading="lazy"
-              className="h-full w-full object-cover opacity-25"
-            />
+      <section className="bg-[#F4F0E8] py-24 text-[#121212] sm:py-32">
+        <div className="container-app">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#8d7352]">Packages</p>
+              <h2 className="mt-4 font-display text-5xl leading-[0.95] tracking-[-0.03em] sm:text-6xl">Clear pricing.</h2>
+            </div>
+            <Link to="/packages" className="text-[11px] font-semibold uppercase tracking-[0.22em]">
+              Full collection
+            </Link>
+          </div>
+          {pricingPackages.length === 0 ? (
+            <p className="mt-10 text-sm text-[#6f6b64]">Pricing will be published with the next collection.</p>
           ) : (
-            <div className="h-full w-full bg-[radial-gradient(ellipse_at_center,#2a2420_0%,#101010_70%)]" />
+            <ul className="mt-12 border-t border-[#121212]/15">
+              {pricingPackages.map((pkg) => (
+                <li key={pkg.id} className="grid gap-6 border-b border-[#121212]/15 py-8 lg:grid-cols-12 lg:items-start">
+                  <div className="lg:col-span-4">
+                    <h3 className="font-display text-4xl leading-none">{pkg.name}</h3>
+                    <p className="mt-3 text-sm text-[#6f6b64]">{pkg.categories?.name || pkg.tagline}</p>
+                    <p className="mt-4 font-display text-3xl">{formatPrice(pkg.price_pence)}</p>
+                    <p className="mt-1 text-xs uppercase tracking-[0.16em] text-[#6f6b64]">
+                      {formatDuration(pkg.duration_minutes)} · {pkg.num_edited_photos} edited photos
+                    </p>
+                  </div>
+                  <ul className="space-y-2 text-sm leading-6 text-[#3c3935] lg:col-span-5">
+                    {pkg.inclusions.slice(0, 5).map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                  <div className="lg:col-span-3 lg:text-right">
+                    <Link
+                      to="/book/$slug"
+                      params={{ slug: pkg.slug }}
+                      className="inline-flex min-h-12 items-center justify-center bg-[#121212] px-6 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F4F0E8] hover:bg-[#2a2a2a]"
+                    >
+                      Book this package
+                    </Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/60" />
-        <div className="film-grain absolute inset-0" />
-        <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-champagne-400/40 to-transparent sm:inset-x-16" />
+      </section>
 
-        <div className="container-app relative z-10">
-          <motion.div {...reveal(0)} className="mx-auto max-w-4xl text-center">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-champagne-300">Discover. Capture. Book.</p>
-            <h2 className="mt-8 font-display text-5xl font-medium leading-[0.95] tracking-tight text-ivory-100 sm:text-6xl lg:text-7xl">
-              Let yourself be
-              <span className="block italic font-light text-champagne-300">seen.</span>
-            </h2>
-            <p className="mx-auto mt-8 max-w-xl text-base leading-relaxed text-ivory-200/72">
-              Your story deserves more than a passing moment. Let’s create photographs that feel as timeless as the feeling behind them.
-            </p>
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-              <Link
-                to="/explore"
-                className="group inline-flex min-h-[48px] items-center gap-3 bg-champagne-400 px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-charcoal-950 transition-all duration-300 hover:bg-champagne-300"
-              >
-                Discover Your Shoot
-                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </Link>
-              <Link
-                to="/contact"
-                className="group inline-flex min-h-[48px] items-center gap-3 border border-ivory-100/25 px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-ivory-100 transition-all duration-300 hover:border-champagne-400/60 hover:text-champagne-300"
-              >
-                Get in touch
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </Link>
+      <section className="bg-[#121212] py-24 sm:py-32">
+        <div className="container-app">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#B99A70]">Social proof</p>
+          {!activeQuote ? (
+            <h2 className="mt-6 max-w-3xl font-display text-4xl leading-tight text-[#A29E97]">Client words will appear here once reviews are published.</h2>
+          ) : (
+            <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-end">
+              <blockquote className="lg:col-span-8">
+                <p className="font-display text-[clamp(2rem,4.4vw,4.4rem)] font-medium leading-[1.02] tracking-[-0.03em]">
+                  “{activeQuote.quote}”
+                </p>
+              </blockquote>
+              <div className="lg:col-span-4">
+                <div className="flex gap-1" aria-label={`${activeQuote.rating} out of 5`}>
+                  {Array.from({ length: 5 }).map((_, index) => (
+                    <Star key={index} className={`h-3.5 w-3.5 ${index < activeQuote.rating ? 'fill-[#B99A70] text-[#B99A70]' : 'text-white/20'}`} />
+                  ))}
+                </div>
+                <p className="mt-4 font-display text-2xl">{activeQuote.name}</p>
+                {activeQuote.meta && <p className="mt-1 text-xs uppercase tracking-[0.16em] text-[#A29E97]">{activeQuote.meta}</p>}
+                {quotes.length > 1 && (
+                  <div className="mt-8 flex items-center gap-3">
+                    <button
+                      type="button"
+                      aria-label="Previous review"
+                      onClick={() => setQuoteIndex((index) => (index - 1 + quotes.length) % quotes.length)}
+                      className="inline-flex h-11 w-11 items-center justify-center border border-white/20 hover:border-[#B99A70]"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next review"
+                      onClick={() => setQuoteIndex((index) => (index + 1) % quotes.length)}
+                      className="inline-flex h-11 w-11 items-center justify-center border border-white/20 hover:border-[#B99A70]"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                    <span className="text-[11px] uppercase tracking-[0.18em] text-[#A29E97]">
+                      {String(quoteIndex + 1).padStart(2, '0')} / {String(quotes.length).padStart(2, '0')}
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
+          )}
+        </div>
+      </section>
 
-            <div className="mt-14 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-[11px] uppercase tracking-[0.16em] text-ivory-200/55">
-              {['Secure Stripe payments', 'Free cancellation 14 days', 'Private online gallery'].map((t) => (
-                <span key={t} className="inline-flex items-center gap-2">
-                  <Check className="h-3.5 w-3.5 text-champagne-400" />
-                  {t}
-                </span>
-              ))}
-            </div>
-            {(packages ?? []).length > 0 && (
-              <p className="mt-8 text-xs tracking-[0.14em] text-ivory-200/45">
-                Sessions from {formatPrice(Math.min(...(packages ?? []).map((p) => p.price_pence)))}
-              </p>
-            )}
-          </motion.div>
+      <section className="relative min-h-[80svh] overflow-hidden bg-[#121212]">
+        {closingImage && (
+          <img src={closingImage.image_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-45" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#121212] via-[#121212]/75 to-[#121212]/25" />
+        <div className="container-app relative flex min-h-[80svh] flex-col justify-end py-20">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#B99A70]">The invitation</p>
+          <h2 className="mt-5 max-w-[12ch] font-display text-[clamp(3.4rem,7vw,7rem)] font-medium uppercase leading-[0.86] tracking-[-0.045em]">
+            Let&apos;s create something timeless.
+          </h2>
+          <p className="mt-6 max-w-md font-display text-2xl italic text-[#F4F0E8]">Your story deserves to be captured beautifully.</p>
+          <Link
+            to="/packages"
+            className="mt-10 inline-flex min-h-12 w-fit items-center gap-3 bg-[#F4F0E8] px-8 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#121212] hover:bg-white"
+          >
+            Start your booking <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </section>
     </div>

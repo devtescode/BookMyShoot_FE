@@ -26,6 +26,8 @@ import { useMySpecialRequests, useCustomerSpecialRequestMessages, useCustomerMes
 import { formatDateTime, formatPrice } from '@/lib/format';
 import type { SpecialRequest, SpecialRequestStatus } from '@/lib/types';
 
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 const SHOOT_TYPES = [
   'Portrait session',
   'Couple / engagement',
@@ -192,213 +194,246 @@ export function MySpecialRequestsPage() {
     <motion.div
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28 }}
-      className="mx-auto max-w-7xl space-y-6"
+      transition={{ duration: 0.4, ease: EASE }}
+      className="mx-auto w-full max-w-7xl overflow-x-hidden"
     >
-      <section className="relative overflow-hidden rounded-[30px] border border-charcoal-800/60 bg-charcoal-950 p-6 text-ivory-100 shadow-[0_24px_60px_-30px_rgba(28,25,23,0.75)] sm:p-8">
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -left-20 -top-24 h-72 w-72 rounded-full bg-champagne-400/20 blur-3xl" />
-          <div className="absolute -bottom-28 right-0 h-72 w-72 rounded-full bg-champagne-600/10 blur-3xl" />
-        </div>
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-champagne-300">Special requests</p>
-            <h1 className="mt-3 font-display text-3xl font-semibold leading-tight sm:text-4xl">Every custom idea, in one place.</h1>
-            <p className="mt-3 text-sm leading-relaxed text-ivory-100/70">
-              Track the studio’s response, review your quote, and update or withdraw a request before it is finalised.
-            </p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
-            <div className="rounded-2xl border border-ivory-100/10 bg-ivory-100/5 px-5 py-4 backdrop-blur-sm">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-100/50">Awaiting review</p>
-              <p className="mt-1 font-display text-2xl font-semibold text-champagne-300">{counts.pending}</p>
+      {/* Warm ivory editorial canvas */}
+      <div className="overflow-hidden rounded-[30px] border border-line bg-ivory shadow-card">
+        {/* Editorial header */}
+        <header className="relative overflow-hidden px-6 pb-8 pt-9 sm:px-10 sm:pb-9 sm:pt-11">
+          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-champagne-200/40 blur-3xl" aria-hidden="true" />
+          <div className="relative flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
+            <div className="min-w-0 max-w-2xl">
+              <p className="eyebrow-dark">Special requests</p>
+              <h1 className="mt-4 font-display text-[2.5rem] font-light leading-[0.95] tracking-editorial text-charcoal sm:text-5xl lg:text-6xl">
+                Every custom idea, <span className="font-light italic text-champagne-600">in one place</span>.
+              </h1>
+              <p className="mt-4 text-sm leading-7 text-muted">
+                Track the studio’s response, review your quote, and update or withdraw a request before it is finalised.
+              </p>
             </div>
-            <div className="rounded-2xl border border-ivory-100/10 bg-ivory-100/5 px-5 py-4 backdrop-blur-sm">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-100/50">Quotes ready</p>
-              <p className="mt-1 font-display text-2xl font-semibold text-champagne-300">{counts.quoted}</p>
+            <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:items-end">
+              <div className="border border-line bg-white/70 px-5 py-4">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">Awaiting review</p>
+                <p className="mt-1 font-display text-3xl font-light leading-none text-charcoal">{counts.pending}</p>
+              </div>
+              <div className="border border-champagne-200/70 bg-champagne-50/70 px-5 py-4">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne-800">Quotes ready</p>
+                <p className="mt-1 font-display text-3xl font-light leading-none text-champagne-700">{counts.quoted}</p>
+              </div>
+              <ButtonLink to="/dashboard/special-request" size="sm" className="self-start sm:self-auto">
+                <Plus className="h-4 w-4" aria-hidden="true" /> New request
+              </ButtonLink>
             </div>
           </div>
-        </div>
-      </section>
+        </header>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap gap-2">
-          {FILTERS.map((item) => {
-            const active = filter === item.value;
-            const count = item.value === 'all' ? counts.all : (counts as Record<string, number>)[item.value];
-            return (
-              <button
-                key={item.value}
-                type="button"
-                onClick={() => setFilter(item.value)}
-                className={`rounded-full px-4 py-2 text-[12px] font-medium transition-all ${
-                  active
-                    ? 'bg-charcoal text-ivory-100 shadow-sm'
-                    : 'border border-line bg-white text-charcoal-700 hover:border-champagne-300'
-                }`}
-              >
-                {item.label}
-                {typeof count === 'number' && count > 0 ? <span className="ml-2 opacity-60">{count}</span> : null}
-              </button>
-            );
-          })}
+        {/* Hairline filter tabs */}
+        <div className="border-y border-line px-6 sm:px-10">
+          <nav aria-label="Filter special requests by status" className="flex flex-wrap items-stretch gap-x-5 sm:gap-x-7">
+            {FILTERS.map((item) => {
+              const active = filter === item.value;
+              const count = item.value === 'all' ? counts.all : (counts as Record<string, number>)[item.value];
+              return (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={() => setFilter(item.value)}
+                  aria-pressed={active}
+                  className={`-mb-px flex min-h-11 items-center gap-2 border-b-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 ${
+                    active ? 'border-champagne-400 text-charcoal' : 'border-transparent text-muted hover:text-charcoal'
+                  }`}
+                >
+                  {item.label}
+                  {typeof count === 'number' && count > 0 ? (
+                    <span className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${active ? 'bg-champagne-100 text-champagne-700' : 'bg-ivory-200 text-charcoal-600'}`}>
+                      {count}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </nav>
         </div>
-        <ButtonLink to="/dashboard/special-request" size="sm">
-          <Plus className="h-4 w-4" /> New request
-        </ButtonLink>
+
+        {/* Content */}
+        <div className="space-y-6 px-6 py-7 sm:px-10 sm:py-9">
+          {notice && <Notice tone="success" title="Done" message={notice} onDismiss={() => setNotice('')} />}
+          {error && !editing && <Notice tone="error" title="Something went wrong" message={error} onDismiss={() => setError('')} />}
+
+          {isLoading ? (
+            <TableSkeleton rows={4} />
+          ) : isError ? (
+            <EmptyState
+              title="We couldn’t load your requests"
+              description="Please try again in a moment."
+              action={<Button onClick={() => refresh()}>Try again</Button>}
+            />
+          ) : requests.length === 0 ? (
+            <EmptyState
+              icon={<Sparkles className="h-6 w-6" />}
+              title={filter === 'all' ? 'No special requests yet' : `No ${filter} requests`}
+              description="Have something unique in mind? Send the studio your idea and receive a personalised quote."
+              action={<ButtonLink to="/dashboard/special-request"><Plus className="h-4 w-4" /> Create a special request</ButtonLink>}
+            />
+          ) : (
+            <div className="space-y-5">
+              {requests.map((item, index) => {
+                const status = STATUS_META[item.status];
+                const editable = canManage(item);
+                const unread = unreadSummary?.byRequest?.[item.id] ?? 0;
+                return (
+                  <motion.article
+                    key={item.id}
+                    initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.55, ease: EASE, delay: reduceMotion ? 0 : Math.min(index * 0.05, 0.25) }}
+                    className="group overflow-hidden rounded-2xl border border-line bg-white shadow-card transition-shadow duration-500 hover:shadow-card-hover"
+                  >
+                    {/* Image-led editorial row */}
+                    <div className="grid md:grid-cols-[14rem_minmax(0,1fr)]">
+                      <div className="relative aspect-[16/10] overflow-hidden bg-ivory-100 md:aspect-auto md:min-h-[15rem]">
+                        {item.reference_image_url ? (
+                          <img
+                            src={item.reference_image_url}
+                            alt={`Reference for ${item.shoot_type}`}
+                            loading="lazy"
+                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-ivory-200 to-ivory-300/70">
+                            <ImageIcon className="h-6 w-6 text-champagne-600" strokeWidth={1.25} aria-hidden="true" />
+                            <span className="text-[10px] font-semibold uppercase tracking-wide4 text-muted">Reference</span>
+                          </div>
+                        )}
+                        {/* Status ribbon over the image */}
+                        <span className={`absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold ring-1 backdrop-blur-sm ${status.classes}`}>
+                          <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} aria-hidden="true" />
+                          {status.label}
+                        </span>
+                      </div>
+
+                      <div className="flex min-w-0 flex-col p-5 sm:p-7">
+                        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+                          <div className="min-w-0">
+                            <p className="flex flex-wrap items-center gap-3 text-[10px] font-semibold uppercase tracking-wide4 text-muted">
+                              <span className="text-champagne-600">{String(index + 1).padStart(2, '0')}</span>
+                              <span aria-hidden="true" className="h-px w-6 bg-champagne-400/60" />
+                              <span>Custom shoot · Sent {formatDateTime(item.created_at)}</span>
+                            </p>
+                            <h2 className="mt-3 break-words font-display text-2xl font-light leading-tight tracking-editorial text-charcoal sm:text-[1.75rem]">
+                              {item.shoot_type}
+                            </h2>
+                          </div>
+                          {/* Quoted price prominence */}
+                          <div className="shrink-0 text-right">
+                            {item.quoted_price_pence !== null ? (
+                              <>
+                                <p className="flex items-center justify-end gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-champagne-700">
+                                  <Wallet className="h-3.5 w-3.5" aria-hidden="true" /> Studio quote
+                                </p>
+                                <p className="mt-1.5 font-display text-3xl font-light leading-none text-charcoal">
+                                  {formatPrice(item.quoted_price_pence, item.currency)}
+                                </p>
+                              </>
+                            ) : (
+                              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">Awaiting quote</p>
+                            )}
+                          </div>
+                        </div>
+
+                        <p className="mt-4 break-words text-sm leading-relaxed text-charcoal-700">{item.description}</p>
+
+                        {/* Meta hairline row */}
+                        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-4 text-xs text-charcoal-700">
+                          <span className="inline-flex items-center gap-1.5">
+                            <CalendarDays className="h-3.5 w-3.5 shrink-0 text-champagne-600" aria-hidden="true" />
+                            {item.preferred_date ? formatDateTime(`${item.preferred_date}T00:00:00`) : 'Flexible date'}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <Clock3 className="h-3.5 w-3.5 shrink-0 text-champagne-600" aria-hidden="true" />
+                            {item.preferred_time ? item.preferred_time : 'Flexible time'}
+                          </span>
+                          <span className="inline-flex min-w-0 items-start gap-1.5">
+                            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-champagne-600" aria-hidden="true" />
+                            <span className="min-w-0 break-words">{item.location || 'Location to be arranged'}</span>
+                          </span>
+                        </div>
+
+                        {item.quoted_price_pence !== null && item.admin_note && (
+                          <p className="mt-4 flex items-start gap-2 break-words border-l border-champagne-400/70 pl-4 font-display text-[15px] italic leading-relaxed text-charcoal-700">
+                            <MessageSquareText className="mt-1 h-4 w-4 shrink-0 text-champagne-600" aria-hidden="true" />
+                            <span>{item.admin_note}</span>
+                          </p>
+                        )}
+
+                        {!editable && item.status === 'declined' && (
+                          <p className="mt-4 text-xs leading-relaxed text-muted">
+                            This request was declined. Create a new request if you’d like the studio to reconsider a revised idea.
+                          </p>
+                        )}
+                        {item.status === 'accepted' && (
+                          <div className="mt-4 rounded-xl border border-success/20 bg-success-light/50 px-4 py-3">
+                            <p className="text-sm font-medium text-success-dark">Accepted by the studio</p>
+                            <p className="mt-1 text-xs leading-relaxed text-success-dark/80">
+                              {item.accepted_at ? `Accepted on ${formatDateTime(item.accepted_at)}.` : 'Your request was accepted.'} Contact the studio if you need to change any details.
+                            </p>
+                          </div>
+                        )}
+                        {item.status === 'completed' && (
+                          <div className="mt-4 rounded-xl border border-champagne-200 bg-champagne-50/70 px-4 py-3">
+                            <p className="text-sm font-medium text-champagne-900">Completed</p>
+                            <p className="mt-1 text-xs leading-relaxed text-champagne-800/80">
+                              {item.completed_at ? `Marked completed on ${formatDateTime(item.completed_at)}.` : 'This request has been completed.'}
+                            </p>
+                          </div>
+                        )}
+
+                        {/* Actions — clear conversation entry */}
+                        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5 sm:mt-6">
+                          <Button variant="secondary" size="sm" onClick={() => setChatRequest(item)} ariaLabel={unread > 0 ? `Message studio, ${unread} unread` : 'Message studio'}>
+                            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" /> Message studio
+                            {unread > 0 && (
+                              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-champagne-400 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-ink" aria-hidden="true">
+                                {unread}
+                              </span>
+                            )}
+                          </Button>
+                          <div className="flex flex-wrap gap-2">
+                            <ButtonLink to="/dashboard/special-request" variant="ghost" size="sm">
+                              Send another <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </ButtonLink>
+                            {editable && (
+                              <>
+                                <Button variant="ghost" size="sm" onClick={() => openEdit(item)}>
+                                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit
+                                </Button>
+                                <Button variant="danger" size="sm" onClick={() => { setError(''); setRevokeTarget(item); }}>
+                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Withdraw
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.article>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
-
-      {notice && <Notice tone="success" title="Done" message={notice} onDismiss={() => setNotice('')} />}
-      {error && !editing && <Notice tone="error" title="Something went wrong" message={error} onDismiss={() => setError('')} />}
-
-      {isLoading ? (
-        <TableSkeleton rows={4} />
-      ) : isError ? (
-        <EmptyState
-          title="We couldn’t load your requests"
-          description="Please try again in a moment."
-          action={<Button onClick={() => refresh()}>Try again</Button>}
-        />
-      ) : requests.length === 0 ? (
-        <EmptyState
-          icon={<Sparkles className="h-6 w-6" />}
-          title={filter === 'all' ? 'No special requests yet' : `No ${filter} requests`}
-          description="Have something unique in mind? Send the studio your idea and receive a personalised quote."
-          action={<ButtonLink to="/dashboard/special-request"><Plus className="h-4 w-4" /> Create a special request</ButtonLink>}
-        />
-      ) : (
-        <div className="grid gap-5 xl:grid-cols-2">
-          {requests.map((item, index) => {
-            const status = STATUS_META[item.status];
-            const editable = canManage(item);
-            return (
-              <motion.article
-                key={item.id}
-                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: Math.min(index * 0.04, 0.2) }}
-                className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card"
-              >
-                <div className="flex items-start gap-4 border-b border-line/70 p-5">
-                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-line bg-ivory-100">
-                    {item.reference_image_url ? (
-                      <img src={item.reference_image_url} alt="Reference" className="h-full w-full object-cover" />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-champagne-600">
-                        <ImageIcon className="h-5 w-5" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne-700">Custom shoot</p>
-                        <h2 className="mt-1 font-display text-xl font-semibold text-charcoal">{item.shoot_type}</h2>
-                      </div>
-                      <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium ring-1 ${status.classes}`}>
-                        <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
-                        {status.label}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-xs text-muted">Sent {formatDateTime(item.created_at)}</p>
-                  </div>
-                </div>
-
-                <div className="flex-1 space-y-4 p-5">
-                  <p className="text-sm leading-relaxed text-charcoal-700">{item.description}</p>
-
-                  <div className="grid gap-2 text-xs text-charcoal-700 sm:grid-cols-2">
-                    <span className="inline-flex items-center gap-2 rounded-xl bg-ivory-50 px-3 py-2.5">
-                      <CalendarDays className="h-4 w-4 text-champagne-700" />
-                      {item.preferred_date ? formatDateTime(`${item.preferred_date}T00:00:00`) : 'Flexible date'}
-                    </span>
-                    <span className="inline-flex items-center gap-2 rounded-xl bg-ivory-50 px-3 py-2.5">
-                      <Clock3 className="h-4 w-4 text-champagne-700" />
-                      {item.preferred_time ? item.preferred_time : 'Flexible time'}
-                    </span>
-                    <span className="inline-flex items-center gap-2 rounded-xl bg-ivory-50 px-3 py-2.5 sm:col-span-2">
-                      <MapPin className="h-4 w-4 text-champagne-700" />
-                      {item.location || 'Location to be arranged'}
-                    </span>
-                  </div>
-
-                  {item.quoted_price_pence !== null && (
-                    <div className="rounded-2xl border border-champagne-200/70 bg-gradient-to-br from-champagne-50/80 via-white to-ivory-100 p-4">
-                      <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne-800">
-                        <Wallet className="h-3.5 w-3.5" /> Studio quote
-                      </p>
-                      <p className="mt-2 font-display text-2xl font-semibold text-charcoal">
-                        {formatPrice(item.quoted_price_pence, item.currency)}
-                      </p>
-                      {item.admin_note && (
-                        <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-charcoal-700">
-                          <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-champagne-700" />
-                          {item.admin_note}
-                        </p>
-                      )}
-                    </div>
-                  )}
-
-                  {!editable && item.status === 'declined' && (
-                    <p className="text-xs leading-relaxed text-muted">
-                      This request was declined. Create a new request if you’d like the studio to reconsider a revised idea.
-                    </p>
-                  )}
-                  {item.status === 'accepted' && (
-                    <div className="rounded-2xl border border-success/20 bg-success-light/40 px-4 py-3">
-                      <p className="text-sm font-medium text-success-dark">Accepted by the studio</p>
-                      <p className="mt-1 text-xs leading-relaxed text-success-dark/80">
-                        {item.accepted_at ? `Accepted on ${formatDateTime(item.accepted_at)}.` : 'Your request was accepted.'} Contact the studio if you need to change any details.
-                      </p>
-                    </div>
-                  )}
-                  {item.status === 'completed' && (
-                    <div className="rounded-2xl border border-champagne-200 bg-champagne-50/70 px-4 py-3">
-                      <p className="text-sm font-medium text-champagne-900">Completed</p>
-                      <p className="mt-1 text-xs leading-relaxed text-champagne-800/80">
-                        {item.completed_at ? `Marked completed on ${formatDateTime(item.completed_at)}.` : 'This request has been completed.'}
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line/70 bg-ivory-50/40 px-5 py-4">
-                  <div className="flex flex-wrap gap-2">
-                    <Button variant="ghost" size="sm" onClick={() => setChatRequest(item)}>
-                      <MessageCircle className="h-3.5 w-3.5" /> Message studio
-                      {(unreadSummary?.byRequest?.[item.id] ?? 0) > 0 && (
-                        <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-charcoal px-1.5 py-0.5 text-[10px] font-semibold text-ivory-100">{unreadSummary!.byRequest[item.id]}</span>
-                      )}
-                    </Button>
-                    <ButtonLink to="/dashboard/special-request" variant="ghost" size="sm">
-                      Send another <ArrowRight className="h-3.5 w-3.5" />
-                    </ButtonLink>
-                  </div>
-                  {editable && (
-                    <div className="flex gap-2">
-                      <Button variant="ghost" size="sm" onClick={() => openEdit(item)}>
-                        <Pencil className="h-3.5 w-3.5" /> Edit
-                      </Button>
-                      <Button variant="danger" size="sm" onClick={() => { setError(''); setRevokeTarget(item); }}>
-                        <Trash2 className="h-3.5 w-3.5" /> Withdraw
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </motion.article>
-            );
-          })}
-        </div>
-      )}
 
       <Modal open={Boolean(editing && editForm)} onClose={() => { setEditing(null); setEditForm(null); setError(''); }} title="Edit special request" maxWidth="max-w-2xl">
         {editForm && (
           <div className="space-y-5">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-charcoal-700">Shoot type</label>
+              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-charcoal-700">Shoot type</label>
               <select
                 value={editForm.shoot_type}
                 onChange={(e) => setEditForm({ ...editForm, shoot_type: e.target.value })}
+                aria-label="Shoot type"
                 className="min-h-11 w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-charcoal focus:border-champagne-400 focus:outline-none focus:ring-2 focus:ring-champagne-200"
               >
                 {SHOOT_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
@@ -424,8 +459,8 @@ export function MySpecialRequestsPage() {
                   <p className="text-xs text-muted">A new image will replace the current one.</p>
                 </div>
               )}
-              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ivory-300 bg-ivory-100/60 px-4 py-5 text-sm font-medium text-charcoal hover:border-champagne-400 hover:bg-champagne-50">
-                <ImageIcon className="h-4 w-4 text-champagne-700" />
+              <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ivory-300 bg-ivory-100/60 px-4 py-5 text-sm font-medium text-charcoal transition-colors hover:border-champagne-400 hover:bg-champagne-50">
+                <ImageIcon className="h-4 w-4 text-champagne-700" aria-hidden="true" />
                 {editForm.image ? editForm.image.name : 'Choose a new reference image (optional)'}
                 <input type="file" accept="image/*" className="hidden" onChange={(e) => setEditForm({ ...editForm, image: e.target.files?.[0] ?? null })} />
               </label>
@@ -460,7 +495,7 @@ export function MySpecialRequestsPage() {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-ivory-100 px-3 py-1 ring-1 ring-line">
-                <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
+                <span className="h-1.5 w-1.5 rounded-full bg-green-500" aria-hidden="true" />
                 Conversation with BookMyShoot Studio
               </span>
               <span>Request: <span className="font-medium text-charcoal">{chatRequest.shoot_type}</span></span>

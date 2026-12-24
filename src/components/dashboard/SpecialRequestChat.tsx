@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, CheckCheck, Clock, Loader2, Send, AlertCircle, MessageSquare } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Check, CheckCheck, Clock, Loader2, Send, AlertCircle, MessageSquare, ShieldCheck } from 'lucide-react';
 import { formatDateTime } from '@/lib/format';
 import type { SpecialRequestMessage } from '@/lib/types';
 
@@ -22,16 +23,18 @@ interface Props {
   unreadSummaryKey: unknown[];
 }
 
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 function initials(name: string) {
-  const parts = name.trim().split(/s+/).filter(Boolean);
+  const parts = name.trim().split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || '?';
 }
 
 function StatusTicks({ status }: { status: SpecialRequestMessage['status'] | 'sending' }) {
-  if (status === 'sending') return <span className="inline-flex items-center gap-1 text-[10px] text-ivory-100/60"><Clock className="h-3 w-3" />Sending</span>;
-  if (status === 'sent') return <span className="inline-flex items-center gap-1 text-[10px] text-ivory-100/70"><Check className="h-3 w-3" />Sent</span>;
-  if (status === 'delivered') return <span className="inline-flex items-center gap-1 text-[10px] text-ivory-100/80"><CheckCheck className="h-3 w-3" />Delivered</span>;
-  return <span className="inline-flex items-center gap-1 text-[10px] text-champagne-200"><CheckCheck className="h-3 w-3" />Read</span>;
+  if (status === 'sending') return <span className="inline-flex items-center gap-1 text-[10px] text-muted"><Clock className="h-3 w-3" aria-hidden="true" />Sending</span>;
+  if (status === 'sent') return <span className="inline-flex items-center gap-1 text-[10px] text-muted"><Check className="h-3 w-3" aria-hidden="true" />Sent</span>;
+  if (status === 'delivered') return <span className="inline-flex items-center gap-1 text-[10px] text-muted"><CheckCheck className="h-3 w-3" aria-hidden="true" />Delivered</span>;
+  return <span className="inline-flex items-center gap-1 text-[10px] text-champagne-700"><CheckCheck className="h-3 w-3" aria-hidden="true" />Read</span>;
 }
 
 export function SpecialRequestChat({
@@ -50,19 +53,22 @@ export function SpecialRequestChat({
   unreadSummaryKey,
 }: Props) {
   const queryClient = useQueryClient();
+  const reduce = useReducedMotion();
   const [draft, setDraft] = useState('');
   const [sendError, setSendError] = useState('');
   const [pending, setPending] = useState<Array<{ id: string; message: string; created_at: string }>>([]);
   const listRef = useRef<HTMLDivElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const lastMarkedRef = useRef<string>('');
+  const composerId = useId();
+  const errorId = useId();
 
   const items = useMemo(() => messages ?? [], [messages]);
 
   // Auto-scroll on new messages
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [items.length, pending.length, requestId]);
+    bottomRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'end' });
+  }, [items.length, pending.length, requestId, reduce]);
 
   // Mark read when conversation is open and there are unread incoming messages
   useEffect(() => {
@@ -101,27 +107,51 @@ export function SpecialRequestChat({
     }
   };
 
+  const messageMotion = reduce
+    ? {}
+    : {
+        initial: { opacity: 0, y: 14 },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: 0.45, ease: EASE } as const,
+      };
+
   return (
-    <div className="flex min-h-[420px] flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
-      <div className="flex items-center justify-between gap-3 border-b border-line bg-ivory-50/80 px-4 py-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-champagne-100 text-champagne-800 ring-1 ring-champagne-200 overflow-hidden">
-            {otherAvatarUrl ? <img src={otherAvatarUrl} alt={otherName} className="h-full w-full object-cover" /> : <span className="text-[11px] font-semibold">{initials(otherName)}</span>}
+    <div className="flex min-h-[420px] max-h-[70vh] flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+      {/* Dark editorial header */}
+      <div className="relative flex shrink-0 items-center justify-between gap-3 overflow-hidden bg-charcoal-950 px-4 py-3.5 text-ivory-100 sm:px-5">
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div className="absolute -right-10 -top-12 h-32 w-32 rounded-full bg-champagne-400/15 blur-2xl" />
+        </div>
+        <div className="relative flex min-w-0 items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-champagne-400/15 text-champagne-300 ring-1 ring-champagne-400/40">
+            {otherAvatarUrl ? (
+              <img src={otherAvatarUrl} alt={otherName} className="h-full w-full object-cover" />
+            ) : (
+              <span className="text-[11px] font-semibold tracking-wide" aria-hidden="true">{initials(otherName)}</span>
+            )}
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-charcoal">{otherName}</p>
-            <p className="text-[11px] text-muted">Special request conversation</p>
+            <p className="truncate text-sm font-medium text-ivory-50">{otherName}</p>
+            <p className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-[0.18em] text-ivory-100/50">
+              Special request conversation
+            </p>
           </div>
         </div>
-        <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[10px] font-medium text-muted ring-1 ring-line">
-          <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Private
+        <span className="relative hidden shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-white/5 px-3 py-1 text-[10px] font-medium text-ivory-200/90 sm:inline-flex">
+          <ShieldCheck className="h-3 w-3 text-champagne-300" aria-hidden="true" /> Private
         </span>
       </div>
 
-      <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto bg-[linear-gradient(180deg,#fcfaf7_0%,#ffffff_100%)] px-4 py-4" aria-live="polite">
+      {/* Message list */}
+      <div
+        ref={listRef}
+        className="scrollbar-thin min-w-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden bg-[linear-gradient(180deg,#fcfaf7_0%,#ffffff_100%)] px-4 py-4"
+        aria-live="polite"
+        aria-label={`Conversation with ${otherName}`}
+      >
         {isLoading ? (
           <div className="space-y-3">
-            {[1,2,3].map((i) => (
+            {[1, 2, 3].map((i) => (
               <div key={i} className={`flex ${i % 2 === 0 ? 'justify-end' : 'justify-start'}`}>
                 <div className={`h-16 rounded-2xl bg-ivory-200/80 animate-pulse ${i % 2 === 0 ? 'w-2/3' : 'w-3/4'}`} />
               </div>
@@ -129,16 +159,26 @@ export function SpecialRequestChat({
           </div>
         ) : isError ? (
           <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-error-light text-error-dark"><AlertCircle className="h-5 w-5" /></span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-error-light text-error-dark">
+              <AlertCircle className="h-5 w-5" aria-hidden="true" />
+            </span>
             <div>
-              <p className="text-sm font-medium text-charcoal">Couldn't load messages</p>
+              <p className="text-sm font-medium text-charcoal">Couldn&apos;t load messages</p>
               <p className="mt-1 text-xs text-muted">Check your connection and try again.</p>
             </div>
-            <button type="button" onClick={onRetry} className="rounded-full border border-line bg-white px-4 py-2 text-xs font-medium text-charcoal hover:border-champagne-300">Try again</button>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="min-h-10 rounded-full border border-line bg-white px-4 py-2 text-xs font-medium text-charcoal transition-colors hover:border-champagne-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
+            >
+              Try again
+            </button>
           </div>
         ) : items.length === 0 && pending.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-champagne-50 text-champagne-700 ring-1 ring-champagne-100"><MessageSquare className="h-5 w-5" /></span>
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-champagne-50 text-champagne-700 ring-1 ring-champagne-100">
+              <MessageSquare className="h-5 w-5" aria-hidden="true" />
+            </span>
             <div>
               <p className="text-sm font-medium text-charcoal">No messages yet</p>
               <p className="mt-1 max-w-xs text-xs leading-5 text-muted">Start the conversation. Messages here stay attached to this special request.</p>
@@ -149,75 +189,105 @@ export function SpecialRequestChat({
             {items.map((m) => {
               const mine = m.sender_role === viewerRole;
               return (
-                <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[85%] sm:max-w-[75%] ${mine ? 'items-end' : 'items-start'} flex flex-col gap-1`}>
-                    <p className={`px-1 text-[10px] font-medium uppercase tracking-[0.12em] ${mine ? 'text-champagne-700' : 'text-muted'}`}>
-                      {mine ? 'You' : otherName}
+                <motion.div
+                  key={m.id}
+                  {...messageMotion}
+                  className={`flex min-w-0 ${mine ? 'justify-end' : 'justify-start'}`}
+                >
+                  <div className={`flex min-w-0 max-w-[85%] flex-col gap-1 sm:max-w-[75%] ${mine ? 'items-end' : 'items-start'}`}>
+                    <p className={`px-1 text-[10px] font-medium uppercase tracking-[0.14em] ${mine ? 'text-champagne-700' : 'text-muted'}`}>
+                      {mine ? (viewerRole === 'admin' ? viewerName : 'You') : otherName}
                     </p>
-                    <div className={`rounded-2xl px-4 py-3 shadow-sm ${mine ? 'rounded-br-md bg-charcoal text-ivory-100' : 'rounded-bl-md border border-line bg-white text-charcoal'}`}>
+                    <div
+                      className={`min-w-0 px-4 py-3 shadow-sm ${
+                        mine
+                          ? 'rounded-2xl rounded-br-md bg-charcoal text-ivory-100'
+                          : 'rounded-2xl rounded-bl-md border border-line bg-white text-charcoal'
+                      }`}
+                    >
                       <p className="whitespace-pre-wrap break-words text-[13px] leading-6">{m.message}</p>
                     </div>
-                    <div className={`flex items-center gap-2 px-1 text-[10px] ${mine ? 'text-muted' : 'text-muted'}`}>
+                    <div className="flex max-w-full flex-wrap items-center gap-2 px-1 text-[10px] text-muted">
                       <span>{formatDateTime(m.created_at)}</span>
                       {mine && <StatusTicks status={m.status} />}
                     </div>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
-            {pending.map((m) => (
-              <div key={m.id} className="flex justify-end">
-                <div className="max-w-[85%] sm:max-w-[75%] flex flex-col items-end gap-1">
-                  <p className="px-1 text-[10px] font-medium uppercase tracking-[0.12em] text-champagne-700">You</p>
-                  <div className="rounded-2xl rounded-br-md bg-charcoal/80 text-ivory-100 px-4 py-3 shadow-sm">
-                    <p className="whitespace-pre-wrap break-words text-[13px] leading-6">{m.message}</p>
+            <AnimatePresence initial={false}>
+              {pending.map((m) => (
+                <motion.div
+                  key={m.id}
+                  initial={reduce ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+                  transition={{ duration: reduce ? 0 : 0.35, ease: EASE }}
+                  className="flex min-w-0 justify-end"
+                >
+                  <div className="flex min-w-0 max-w-[85%] flex-col items-end gap-1 sm:max-w-[75%]">
+                    <p className="px-1 text-[10px] font-medium uppercase tracking-[0.14em] text-champagne-700">
+                      {viewerRole === 'admin' ? viewerName : 'You'}
+                    </p>
+                    <div className="min-w-0 rounded-2xl rounded-br-md bg-charcoal/85 px-4 py-3 text-ivory-100 shadow-sm">
+                      <p className="whitespace-pre-wrap break-words text-[13px] leading-6">{m.message}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 px-1 text-[10px] text-muted">
+                      <span>{formatDateTime(m.created_at)}</span>
+                      <span className="inline-flex items-center gap-1 text-[10px] text-muted">
+                        <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> Sending
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2 px-1 text-[10px] text-muted">
-                    <span>{formatDateTime(m.created_at)}</span>
-                    <span className="inline-flex items-center gap-1 text-[10px] text-muted"><Loader2 className="h-3 w-3 animate-spin" />Sending</span>
-                  </div>
-                </div>
-              </div>
-            ))}
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </>
         )}
         <div ref={bottomRef} />
       </div>
 
-      <div className="border-t border-line bg-white p-3 sm:p-4">
-        {sendError && <p className="mb-2 rounded-lg bg-error-light px-3 py-2 text-xs text-error-dark">{sendError}</p>}
-        <div className="flex items-end gap-2">
-          <label className="block flex-1">
-            <span className="sr-only">Type a message</span>
-            <textarea
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  void handleSend();
-                }
-              }}
-              rows={2}
-              maxLength={2000}
-              placeholder={viewerRole === 'admin' ? 'Write a reply to the customer...' : 'Write a message to the studio...'}
-              className="min-h-[52px] w-full resize-none rounded-2xl border border-line bg-ivory-50 px-4 py-3 text-sm text-charcoal placeholder:text-muted/70 focus:border-champagne-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-champagne-200"
-            />
+      {/* Accessible composer */}
+      <div className="shrink-0 border-t border-line bg-white p-3 sm:p-4">
+        {sendError && (
+          <p id={errorId} role="alert" className="mb-2 rounded-xl bg-error-light px-4 py-2.5 text-xs text-error-dark">
+            {sendError}
+          </p>
+        )}
+        <div className="flex items-end gap-2 sm:gap-3">
+          <label htmlFor={composerId} className="sr-only">
+            {viewerRole === 'admin' ? 'Write a reply to the customer' : 'Write a message to the studio'}
           </label>
+          <textarea
+            id={composerId}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                void handleSend();
+              }
+            }}
+            rows={2}
+            maxLength={2000}
+            aria-describedby={sendError ? errorId : undefined}
+            placeholder={viewerRole === 'admin' ? 'Write a reply to the customer...' : 'Write a message to the studio...'}
+            className="min-h-[52px] w-full min-w-0 flex-1 resize-none rounded-2xl border border-line bg-ivory-50 px-4 py-3 text-sm leading-6 text-charcoal placeholder:text-muted/70 transition-[border-color,background-color,box-shadow] duration-200 focus:border-champagne-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-champagne-200"
+          />
           <button
             type="button"
             onClick={() => void handleSend()}
             disabled={sendMutation.isPending || !draft.trim()}
-            className="inline-flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-2xl bg-charcoal text-ivory-100 transition-colors hover:bg-charcoal-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-2xl bg-champagne-400 text-ink transition-[background-color,transform] duration-200 hover:bg-champagne-300 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-600 disabled:cursor-not-allowed disabled:bg-champagne-200 disabled:text-charcoal-400"
             aria-label="Send message"
             title="Send message"
           >
-            {sendMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
+            {sendMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Send className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
-        <div className="mt-2 flex items-center justify-between gap-3 px-1">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
           <p className="text-[10px] text-muted">Enter to send · Shift + Enter for a new line</p>
-          <p className="text-[10px] text-muted">{draft.length}/2000</p>
+          <p className="text-[10px] text-muted" aria-hidden="true">{draft.length}/2000</p>
         </div>
       </div>
     </div>
