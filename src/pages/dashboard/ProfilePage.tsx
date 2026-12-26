@@ -336,7 +336,7 @@ export function ProfilePage() {
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-3">
           {isDirty && (
-            <span className="inline-flex items-center gap-2 rounded-full border border-champagne-300 bg-champagne-50 px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne-700">
+            <span className="inline-flex items-center gap-2 rounded-full border border-champagne-300 bg-champagne-50 px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-champagne-700">
               <span className="h-1.5 w-1.5 rounded-full bg-champagne-400" aria-hidden="true" />
               Unsaved
             </span>
@@ -396,14 +396,14 @@ export function ProfilePage() {
 
           <div className="flex flex-wrap items-center gap-3 sm:flex-col sm:items-end sm:gap-3">
             <span
-              className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] ring-1 ${
+              className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] ring-1 ${
                 isActive ? 'bg-success/15 text-success ring-success/40' : 'bg-error/15 text-error ring-error/40'
               }`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${isActive ? 'bg-success' : 'bg-error'}`} aria-hidden="true" />
               {isActive ? 'Active account' : 'Suspended'}
             </span>
-            <p className="text-[10px] uppercase tracking-[0.2em] text-ivory-400/85">
+            <p className="text-xs uppercase tracking-[0.2em] text-ivory-400/85">
               {memberSince ? `Member since ${memberSince}` : 'Private studio member'}
             </p>
           </div>
@@ -434,7 +434,7 @@ export function ProfilePage() {
                     <record.icon className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <dt className="text-[10px] font-medium uppercase tracking-[0.18em] text-muted">{record.label}</dt>
+                    <dt className="text-xs font-medium uppercase tracking-[0.18em] text-muted">{record.label}</dt>
                     <dd className="mt-1 break-words text-sm font-medium leading-snug text-charcoal">{record.value}</dd>
                   </div>
                 </div>
@@ -541,7 +541,7 @@ export function ProfilePage() {
                           <p className="truncate text-sm font-medium text-charcoal">{avatarFile.name}</p>
                           <p className="mt-0.5 text-xs text-muted">{(avatarFile.size / 1024 / 1024).toFixed(2)} MB · New photo will replace your current one when you save.</p>
                         </div>
-                        <span className="shrink-0 rounded-full bg-champagne-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-champagne-700">Ready to save</span>
+                        <span className="shrink-0 rounded-full bg-champagne-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-champagne-700">Ready to save</span>
                       </div>
                     ) : removeAvatar ? (
                       <p className="text-sm text-muted">Your current photo will be removed when you save changes.</p>

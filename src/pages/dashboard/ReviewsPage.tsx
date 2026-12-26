@@ -76,7 +76,7 @@ export function ReviewsPage() {
               Your words, kept here — and shared once the studio has had a look.
             </p>
           </div>
-          <div className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-line bg-white px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wide4 text-charcoal-700 shadow-card sm:self-auto">
+          <div className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-line bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wide4 text-charcoal-700 shadow-card sm:self-auto">
             <Star className="h-3.5 w-3.5 fill-champagne-400 text-champagne-400" aria-hidden="true" />
             {reviewList.length > 0
               ? `${average.toFixed(1)} avg · ${reviewList.length} ${reviewList.length === 1 ? 'review' : 'reviews'}`
@@ -89,7 +89,7 @@ export function ReviewsPage() {
           <div className="border-y border-champagne-400/40 bg-champagne-50/70 px-5 py-6 sm:px-8 sm:py-7 lg:px-11">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-wide4 text-champagne-700">
+                <p className="text-xs font-semibold uppercase tracking-wide4 text-champagne-700">
                   Awaiting your words
                 </p>
                 <p className="mt-2.5 font-display text-2xl font-light leading-tight tracking-editorial text-charcoal sm:text-[1.75rem]">
@@ -143,14 +143,14 @@ export function ReviewsPage() {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-3">
                         <span
-                          className="text-[10px] font-semibold tracking-wide4 text-champagne-600"
+                          className="text-xs font-semibold tracking-wide4 text-champagne-600"
                           aria-hidden="true"
                         >
                           {String(i + 1).padStart(2, '0')}
                         </span>
                         <span className="h-px w-6 bg-champagne-400/60" aria-hidden="true" />
                         <Stars rating={r.rating} />
-                        <span className="text-[11px] font-semibold tabular-nums tracking-wide2 text-charcoal-700">
+                        <span className="text-xs font-semibold tabular-nums tracking-wide2 text-charcoal-700">
                           {r.rating}/5
                         </span>
                       </div>
@@ -161,7 +161,7 @@ export function ReviewsPage() {
                       )}
                     </div>
                     <span
-                      className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${
+                      className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] ${
                         r.approved
                           ? 'border-success/20 bg-success-light text-success-dark'
                           : 'border-amber-200/70 bg-amber-50 text-amber-700'
@@ -179,7 +179,7 @@ export function ReviewsPage() {
                     &ldquo;{r.body}&rdquo;
                   </p>
 
-                  <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-semibold uppercase tracking-wide4 text-muted">
+                  <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold uppercase tracking-wide4 text-muted">
                     {r.packages?.name && (
                       <>
                         <span className="text-charcoal-700">{r.packages.name}</span>
@@ -191,7 +191,7 @@ export function ReviewsPage() {
 
                   {r.admin_reply && (
                     <div className="mt-6 max-w-2xl border-l-2 border-champagne-400 bg-white/70 px-5 py-4">
-                      <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wide4 text-champagne-700">
+                      <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide4 text-champagne-700">
                         <MessageSquareReply className="h-3.5 w-3.5" aria-hidden="true" />
                         Studio reply
                       </p>
@@ -210,13 +210,13 @@ export function ReviewsPage() {
       <Modal open={writing} onClose={() => setWriting(false)} title="Write a review" maxWidth="max-w-xl">
         <div className="space-y-6">
           {targetBookingDetail?.packages?.name && (
-            <p className="text-[10px] font-semibold uppercase tracking-wide4 text-muted">
+            <p className="text-xs font-semibold uppercase tracking-wide4 text-muted">
               For <span className="text-charcoal-700">{targetBookingDetail.packages.name}</span>
             </p>
           )}
 
           <div>
-            <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-charcoal-700">
+            <p className="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-charcoal-700">
               Your rating
             </p>
             <div
@@ -241,7 +241,7 @@ export function ReviewsPage() {
                 </button>
               ))}
             </div>
-            <p aria-live="polite" className="mt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+            <p aria-live="polite" className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
               {rating} of 5 stars
             </p>
           </div>
@@ -276,7 +276,7 @@ export function ReviewsPage() {
             <div className="mt-3 rounded-xl border border-line bg-white p-5 shadow-card">
               <div className="flex items-center gap-3">
                 <Stars rating={rating} />
-                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted tabular-nums">
+                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted tabular-nums">
                   {rating}/5
                 </span>
               </div>

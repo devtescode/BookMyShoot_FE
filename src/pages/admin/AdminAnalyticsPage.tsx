@@ -37,7 +37,7 @@ function TrendChip({ metric, current, previous, format }: { metric: string; curr
   return (
     <span
       title={`Last month: ${format(previous)} · This month: ${format(current)}`}
-      className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${tone}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-semibold tabular-nums ${tone}`}
     >
       {delta === 0 ? (
         <Minus className="h-3 w-3" aria-hidden="true" />
@@ -164,7 +164,7 @@ export function AdminAnalyticsPage() {
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-charcoal">Analytics</h1>
         <p className="mt-1 text-[13px] text-muted">All figures are live, derived from actual bookings and payments.</p>
       </div>
-      <p className="text-[11px] font-medium uppercase tracking-wide2 text-muted">Live figures</p>
+      <p className="text-xs font-medium uppercase tracking-wide2 text-muted">Live figures</p>
     </header>
   );
 
@@ -207,7 +207,7 @@ export function AdminAnalyticsPage() {
               {s.chip}
             </div>
             <p className="mt-4 text-2xl font-semibold leading-none tracking-tight text-charcoal tabular-nums">{s.value}</p>
-            <p className="mt-2.5 text-[11px] font-medium uppercase tracking-wide2 text-muted">{s.label}</p>
+            <p className="mt-2.5 text-xs font-medium uppercase tracking-wide2 text-muted">{s.label}</p>
             <p className="mt-1 text-[12px] text-muted">{s.note}</p>
           </div>
         ))}
@@ -219,7 +219,7 @@ export function AdminAnalyticsPage() {
             <BarChart3 className="h-4 w-4 shrink-0 text-champagne-600" aria-hidden="true" />
             <h2 className="truncate text-[13px] font-semibold tracking-tight text-charcoal">Booking trends</h2>
           </div>
-          <span className="shrink-0 text-[11px] font-medium uppercase tracking-wide2 text-muted">Last 6 months</span>
+          <span className="shrink-0 text-xs font-medium uppercase tracking-wide2 text-muted">Last 6 months</span>
         </div>
         <div className="px-4 pb-4 pt-4 sm:px-5">
           <p className="mb-4 text-[12px] text-muted">
@@ -233,7 +233,7 @@ export function AdminAnalyticsPage() {
             </div>
             {monthlyBookings.map((m) => (
               <div key={m.label} className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
-                <span className="text-[10px] font-semibold tabular-nums text-charcoal-700">
+                <span className="text-xs font-semibold tabular-nums text-charcoal-700">
                   {m.count > 0 ? m.count : ''}
                 </span>
                 <div
@@ -246,7 +246,7 @@ export function AdminAnalyticsPage() {
           </div>
           <div className="mt-2 flex gap-2 border-t border-line pt-2 sm:gap-3">
             {monthlyBookings.map((m) => (
-              <span key={m.label} className="min-w-0 flex-1 text-center text-[11px] text-muted">
+              <span key={m.label} className="min-w-0 flex-1 text-center text-xs text-muted">
                 {m.label}
               </span>
             ))}
@@ -258,7 +258,7 @@ export function AdminAnalyticsPage() {
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5">
           <h2 className="text-[13px] font-semibold tracking-tight text-charcoal">Popular packages</h2>
           {popularPackages.length > 0 && (
-            <span className="shrink-0 text-[11px] font-medium uppercase tracking-wide2 text-muted tabular-nums">
+            <span className="shrink-0 text-xs font-medium uppercase tracking-wide2 text-muted tabular-nums">
               Top {popularPackages.length}
             </span>
           )}
@@ -266,7 +266,7 @@ export function AdminAnalyticsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[13px]">
             <thead>
-              <tr className="border-b border-line text-[11px] uppercase tracking-wide2 text-muted">
+              <tr className="border-b border-line text-xs uppercase tracking-wide2 text-muted">
                 <th className="px-4 py-2.5 font-medium sm:px-5">Package</th>
                 <th className="px-4 py-2.5 text-right font-medium sm:px-5">Bookings</th>
                 <th className="px-4 py-2.5 text-right font-medium sm:px-5">Revenue</th>
@@ -305,7 +305,7 @@ export function AdminAnalyticsPage() {
       <section className="min-w-0 rounded-xl border border-line bg-white shadow-[0_1px_2px_rgba(16,16,16,0.05)]">
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5">
           <h2 className="text-[13px] font-semibold tracking-tight text-charcoal">Booking status distribution</h2>
-          <span className="shrink-0 text-[11px] font-medium uppercase tracking-wide2 text-muted tabular-nums">
+          <span className="shrink-0 text-xs font-medium uppercase tracking-wide2 text-muted tabular-nums">
             {all.length} total
           </span>
         </div>

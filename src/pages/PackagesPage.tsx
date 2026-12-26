@@ -33,7 +33,7 @@ export function PackagesPage() {
         description="Choose a package that fits your moment. From intimate portraits to joyful celebrations, every session includes a calm experience and beautifully edited images."
         image={items[0]?.cover_image_url ?? undefined}
       >
-        <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-hairline pt-6 text-[11px] uppercase tracking-wide2 text-ivory-200/75">
+        <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-hairline pt-6 text-xs uppercase tracking-wide2 text-ivory-200/75">
           <span className="inline-flex items-center gap-2">
             <Star className="h-3.5 w-3.5 text-champagne-300" />
             Hand-edited photos
@@ -101,7 +101,7 @@ export function PackagesPage() {
                         )}
                       </div>
                       {featured.featured && (
-                        <span className="absolute left-5 top-5 border border-champagne-300/60 bg-ink/70 px-3 py-1.5 text-[9px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
+                        <span className="absolute left-5 top-5 border border-champagne-300/60 bg-ink/70 px-3 py-1.5 text-[10px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
                           Featured session
                         </span>
                       )}
@@ -127,14 +127,14 @@ export function PackagesPage() {
                           <p className="font-display text-4xl font-light tracking-tightest text-charcoal sm:text-5xl">
                             {formatPrice(featured.price_pence)}
                           </p>
-                          <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-wide2 text-muted">
+                          <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wide2 text-muted">
                             <span>{formatDuration(featured.duration_minutes)}</span>
                             <span aria-hidden="true" className="h-1 w-1 rounded-full bg-champagne-500" />
                             <span>{featured.num_edited_photos} edited photos</span>
                           </div>
                         </div>
                         <div className="mt-7 flex items-center justify-between gap-4 border-t border-line pt-5">
-                          <span className="text-[10px] font-medium uppercase tracking-wide4 text-charcoal-700 transition-colors duration-500 group-hover:text-champagne-600">
+                          <span className="text-xs font-medium uppercase tracking-wide4 text-charcoal-700 transition-colors duration-500 group-hover:text-champagne-600">
                             View this session
                           </span>
                           <span
@@ -187,7 +187,7 @@ export function PackagesPage() {
                             </div>
                           )}
                           {pkg.featured && (
-                            <span className="absolute left-4 top-4 border border-champagne-300/60 bg-ink/70 px-2.5 py-1.5 text-[9px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
+                            <span className="absolute left-4 top-4 border border-champagne-300/60 bg-ink/70 px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
                               Featured
                             </span>
                           )}
@@ -201,14 +201,14 @@ export function PackagesPage() {
                             <p className="font-display text-3xl font-light tracking-tightest text-charcoal">
                               {formatPrice(pkg.price_pence)}
                             </p>
-                            <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-wide2 text-muted">
+                            <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wide2 text-muted">
                               <span>{formatDuration(pkg.duration_minutes)}</span>
                               <span aria-hidden="true" className="h-1 w-1 rounded-full bg-champagne-500" />
                               <span>{pkg.num_edited_photos} edited photos</span>
                             </div>
                           </div>
 
-                          <div className="mt-4 inline-flex items-center gap-2 text-[10px] font-medium uppercase tracking-wide4 text-charcoal-700 transition-colors duration-500 group-hover:text-champagne-600">
+                          <div className="mt-4 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wide4 text-charcoal-700 transition-colors duration-500 group-hover:text-champagne-600">
                             Discover the session
                             <ArrowRight className={`h-3.5 w-3.5 ${reduce ? '' : 'transition-transform duration-500 group-hover:translate-x-0.5'}`} />
                           </div>
@@ -251,7 +251,7 @@ export function PackagesPage() {
             </div>
           </motion.div>
 
-          <div className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-hairline pt-6 text-[10px] uppercase tracking-wide4 text-stone">
+          <div className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-hairline pt-6 text-xs uppercase tracking-wide4 text-stone">
             <span className="inline-flex items-center gap-2">
               <Star className="h-3.5 w-3.5 text-champagne-300" />
               Hand-edited photos

@@ -33,13 +33,13 @@ const shootTypes = [
 ];
 
 /** Uppercase editorial form label — hairline forms, warm ivory surface. */
-const labelClass = 'mb-2.5 block text-[10px] font-semibold uppercase tracking-[0.2em] text-charcoal-700';
+const labelClass = 'mb-2.5 block text-xs font-semibold uppercase tracking-[0.2em] text-charcoal-700';
 const inputClass =
   'min-h-11 w-full rounded-[2px] border border-line bg-ivory-50 px-4 py-3 text-sm text-charcoal placeholder:text-muted/60 transition-[border-color,background-color,box-shadow] duration-200 focus:border-champagne-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-champagne-400/25';
 
 function SectionIndex({ index }: { index: string }) {
   return (
-    <span className="w-6 shrink-0 pt-0.5 text-[10px] font-semibold tracking-[0.2em] text-champagne-600" aria-hidden="true">
+    <span className="w-6 shrink-0 pt-0.5 text-xs font-semibold tracking-[0.2em] text-champagne-600" aria-hidden="true">
       {index}
     </span>
   );
@@ -109,7 +109,7 @@ export function SpecialRequestPage() {
             <span className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-champagne-400 text-ink ring-8 ring-champagne-400/15">
               <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
             </span>
-            <p className="relative mt-6 text-[10px] font-semibold uppercase tracking-[0.32em] text-champagne-400">Request received</p>
+            <p className="relative mt-6 text-xs font-semibold uppercase tracking-[0.32em] text-champagne-400">Request received</p>
             <h1 className="relative mx-auto mt-4 max-w-xl font-display text-3xl font-light leading-tight tracking-editorial text-ivory-50 sm:text-4xl">
               Your custom shoot request <span className="font-light italic text-champagne-300">is in</span>.
             </h1>
@@ -153,7 +153,7 @@ export function SpecialRequestPage() {
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Back to services
             </Link>
-            <span className="mt-6 inline-flex items-center gap-2 border border-champagne-400/40 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.32em] text-champagne-400">
+            <span className="mt-6 inline-flex items-center gap-2 border border-champagne-400/40 px-4 py-2 text-xs font-medium uppercase tracking-[0.32em] text-champagne-400">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Custom shoot request
             </span>
             <h1 className="display-lg mt-6 max-w-3xl text-balance text-ivory-50">
@@ -167,12 +167,12 @@ export function SpecialRequestPage() {
           <div className="grid grid-cols-2 gap-px bg-hairline lg:min-w-[300px]">
             <div className="bg-charcoal-950/80 px-5 py-5 backdrop-blur-sm">
               <ShieldCheck className="h-4 w-4 text-champagne-400" aria-hidden="true" />
-              <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-100/50">Review</p>
+              <p className="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-100/50">Review</p>
               <p className="mt-1.5 font-display text-lg font-light leading-snug text-ivory-50">Reviewed by admin</p>
             </div>
             <div className="bg-charcoal-950/80 px-5 py-5 backdrop-blur-sm">
               <Send className="h-4 w-4 text-champagne-400" aria-hidden="true" />
-              <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-100/50">Reply</p>
+              <p className="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-100/50">Reply</p>
               <p className="mt-1.5 font-display text-lg font-light leading-snug text-ivory-50">Quote in your dashboard</p>
             </div>
           </div>
@@ -235,7 +235,7 @@ export function SpecialRequestPage() {
                 <p className={labelClass}>When &amp; where</p>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="preferred-date" className="mb-2.5 block text-[10px] font-semibold uppercase tracking-[0.2em] text-charcoal-700">
+                    <label htmlFor="preferred-date" className="mb-2.5 block text-xs font-semibold uppercase tracking-[0.2em] text-charcoal-700">
                       Preferred date <span className="font-normal normal-case tracking-normal text-muted">(optional)</span>
                     </label>
                     <div className="relative">
@@ -245,7 +245,7 @@ export function SpecialRequestPage() {
                   </div>
 
                   <div>
-                    <label htmlFor="preferred-time" className="mb-2.5 block text-[10px] font-semibold uppercase tracking-[0.2em] text-charcoal-700">
+                    <label htmlFor="preferred-time" className="mb-2.5 block text-xs font-semibold uppercase tracking-[0.2em] text-charcoal-700">
                       Preferred time <span className="font-normal normal-case tracking-normal text-muted">(optional)</span>
                     </label>
                     <div className="relative">
@@ -255,7 +255,7 @@ export function SpecialRequestPage() {
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label htmlFor="location" className="mb-2.5 block text-[10px] font-semibold uppercase tracking-[0.2em] text-charcoal-700">
+                    <label htmlFor="location" className="mb-2.5 block text-xs font-semibold uppercase tracking-[0.2em] text-charcoal-700">
                       Location <span className="font-normal normal-case tracking-normal text-muted">(optional)</span>
                     </label>
                     <div className="relative">
@@ -312,7 +312,7 @@ export function SpecialRequestPage() {
                       <>
                         <img src={preview} alt="Reference preview" className="h-full w-full object-cover" />
                         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-charcoal-950/70 to-transparent p-3">
-                          <p className="text-[11px] font-medium text-white">Click to change</p>
+                          <p className="text-xs font-medium text-white">Click to change</p>
                         </div>
                       </>
                     ) : (

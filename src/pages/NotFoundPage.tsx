@@ -79,7 +79,7 @@ export function NotFoundPage() {
             </ButtonLink>
           </div>
 
-          <p className="mt-12 text-[11px] uppercase tracking-[0.24em] text-stone/80">
+          <p className="mt-12 text-xs uppercase tracking-[0.24em] text-stone/80">
             BookMyShoot &middot; Manchester
           </p>
         </motion.div>

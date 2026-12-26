@@ -43,7 +43,7 @@ export function FavouritesPage() {
             </div>
             <p
               aria-live="polite"
-              className="shrink-0 text-[10px] font-semibold uppercase tracking-wide4 text-champagne-400 sm:pb-2"
+              className="shrink-0 text-xs font-semibold uppercase tracking-wide4 text-champagne-400 sm:pb-2"
             >
               {isLoading ? 'Loading' : `${list.length} saved`}
             </p>
@@ -91,19 +91,19 @@ export function FavouritesPage() {
                     ) : (
                       <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-ivory-100 to-ivory-300/70">
                         <Camera className="h-7 w-7 text-champagne-600" strokeWidth={1.25} aria-hidden="true" />
-                        <span className="text-[10px] font-semibold uppercase tracking-wide4 text-muted">Photoshoot</span>
+                        <span className="text-xs font-semibold uppercase tracking-wide4 text-muted">Photoshoot</span>
                       </div>
                     )}
                     <span
                       aria-hidden="true"
-                      className="absolute left-4 top-4 inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-white/30 bg-charcoal-950/50 px-2 text-[10px] font-semibold tracking-[0.18em] text-ivory-50 backdrop-blur-sm"
+                      className="absolute left-4 top-4 inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-white/30 bg-charcoal-950/50 px-2 text-xs font-semibold tracking-[0.18em] text-ivory-50 backdrop-blur-sm"
                     >
                       {String(i + 1).padStart(2, '0')}
                     </span>
                   </Link>
 
                   <div className="flex flex-1 flex-col p-5 sm:p-6">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide4 text-muted">
+                    <p className="text-xs font-semibold uppercase tracking-wide4 text-muted">
                       {formatDuration(f.packages?.duration_minutes ?? 0)} · {f.packages?.num_edited_photos} edited photos
                     </p>
                     <h2 className="mt-3 font-display text-2xl font-light leading-tight tracking-editorial text-charcoal">
@@ -118,7 +118,7 @@ export function FavouritesPage() {
 
                     {/* Transparent pricing */}
                     <div className="mt-auto pt-6">
-                      <p className="text-[10px] font-semibold uppercase tracking-wide4 text-muted">Price</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide4 text-muted">Price</p>
                       <p className="mt-2 font-display text-[2rem] font-light leading-none tracking-tight text-charcoal tabular-nums">
                         {formatPrice(f.packages?.price_pence ?? 0)}
                       </p>

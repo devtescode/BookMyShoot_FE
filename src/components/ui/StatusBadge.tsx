@@ -1,7 +1,7 @@
 import type { BookingStatus, PaymentStatus } from '@/lib/types';
 
 const badgeBase =
-  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] whitespace-nowrap before:content-[''] before:h-1.5 before:w-1.5 before:rounded-full before:bg-current before:opacity-70";
+  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium uppercase tracking-[0.14em] whitespace-nowrap before:content-[''] before:h-1.5 before:w-1.5 before:rounded-full before:bg-current before:opacity-70";
 
 const fallbackStyle = 'border-line bg-ivory-200 text-charcoal-700';
 

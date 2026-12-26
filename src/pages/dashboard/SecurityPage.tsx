@@ -83,7 +83,7 @@ export function SecurityPage() {
           <ShieldCheck className="h-5 w-5" aria-hidden="true" strokeWidth={1.6} />
         </span>
         <div className="min-w-0">
-          <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-success-dark">Protected</p>
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-success-dark">Protected</p>
           <h2 id="protection-heading" className="mt-1.5 text-sm font-medium text-charcoal">
             Your account is protected
           </h2>
@@ -131,7 +131,7 @@ export function SecurityPage() {
 
           {/* Clear, live password requirements */}
           <div className="mt-6 border border-line bg-ivory-50 px-5 py-4 sm:px-6 sm:py-5">
-            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted">Password requirements</p>
+            <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted">Password requirements</p>
             <ul className="mt-3.5 grid gap-2.5 sm:grid-cols-2">
               {requirements.map((r) => (
                 <li key={r.label} className="flex items-center gap-2.5 text-[13px]">
@@ -145,7 +145,7 @@ export function SecurityPage() {
                   </span>
                   <span className={`min-w-0 ${r.ok ? 'text-charcoal' : 'text-muted'}`}>{r.label}</span>
                   <span
-                    className={`ml-auto shrink-0 text-[9px] font-semibold uppercase tracking-[0.16em] ${
+                    className={`ml-auto shrink-0 text-[10px] font-semibold uppercase tracking-[0.16em] ${
                       r.tag === 'Required' ? 'text-champagne-700' : 'text-muted/70'
                     }`}
                   >
@@ -179,7 +179,7 @@ export function SecurityPage() {
           <History className="h-5 w-5" aria-hidden="true" strokeWidth={1.6} />
         </span>
         <div className="min-w-0">
-          <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted">Session</p>
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted">Session</p>
           <h2 id="session-heading" className="mt-1.5 text-sm font-medium text-charcoal">
             Active session
           </h2>

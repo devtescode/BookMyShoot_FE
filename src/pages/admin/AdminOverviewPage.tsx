@@ -50,7 +50,7 @@ function TrendChip({ metric, current, previous, format }: { metric: string; curr
   return (
     <span
       title={`Last month: ${format(previous)} · This month: ${format(current)}`}
-      className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${tone}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-semibold tabular-nums ${tone}`}
     >
       {delta === 0 ? (
         <Minus className="h-3 w-3" aria-hidden="true" />
@@ -187,7 +187,7 @@ export function AdminOverviewPage() {
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-charcoal">Overview</h1>
           <p className="mt-1 text-[13px] text-muted">Business performance at a glance.</p>
         </div>
-        <p className="text-[11px] font-medium uppercase tracking-wide2 text-muted">Live figures</p>
+        <p className="text-xs font-medium uppercase tracking-wide2 text-muted">Live figures</p>
       </header>
 
       {loading ? (
@@ -211,7 +211,7 @@ export function AdminOverviewPage() {
                 )}
               </div>
               <p className="mt-4 text-2xl font-semibold leading-none tracking-tight text-charcoal tabular-nums">{s.value}</p>
-              <p className="mt-2.5 text-[11px] font-medium uppercase tracking-wide2 text-muted">{s.label}</p>
+              <p className="mt-2.5 text-xs font-medium uppercase tracking-wide2 text-muted">{s.label}</p>
               {s.note && <p className="mt-1 text-[12px] text-muted">{s.note}</p>}
             </motion.div>
           ))}
@@ -225,7 +225,7 @@ export function AdminOverviewPage() {
               <TrendingUp className="h-4 w-4 shrink-0 text-champagne-600" aria-hidden="true" />
               <h2 className="truncate text-[13px] font-semibold tracking-tight text-charcoal">Monthly revenue</h2>
             </div>
-            <span className="shrink-0 text-[11px] font-medium uppercase tracking-wide2 text-muted">Last 6 months</span>
+            <span className="shrink-0 text-xs font-medium uppercase tracking-wide2 text-muted">Last 6 months</span>
           </div>
           <div className="px-4 pb-4 pt-5 sm:px-5">
             <div className="relative flex h-40 items-end gap-2 sm:gap-3">
@@ -236,7 +236,7 @@ export function AdminOverviewPage() {
               </div>
               {monthly.map((m) => (
                 <div key={m.label} className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
-                  <span className="hidden whitespace-nowrap text-[10px] font-semibold tabular-nums text-charcoal-700 sm:block">
+                  <span className="hidden whitespace-nowrap text-xs font-semibold tabular-nums text-charcoal-700 sm:block">
                     {m.total > 0 ? formatPrice(m.total) : ''}
                   </span>
                   <div
@@ -249,7 +249,7 @@ export function AdminOverviewPage() {
             </div>
             <div className="mt-2 flex gap-2 border-t border-line pt-2 sm:gap-3">
               {monthly.map((m) => (
-                <span key={m.label} className="min-w-0 flex-1 text-center text-[11px] text-muted">
+                <span key={m.label} className="min-w-0 flex-1 text-center text-xs text-muted">
                   {m.label}
                 </span>
               ))}
@@ -260,7 +260,7 @@ export function AdminOverviewPage() {
         <section className="min-w-0 rounded-xl border border-line bg-white shadow-[0_1px_2px_rgba(16,16,16,0.05)]">
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5">
             <h2 className="text-[13px] font-semibold tracking-tight text-charcoal">Booking status distribution</h2>
-            <span className="shrink-0 text-[11px] font-medium uppercase tracking-wide2 text-muted tabular-nums">
+            <span className="shrink-0 text-xs font-medium uppercase tracking-wide2 text-muted tabular-nums">
               {all.length} total
             </span>
           </div>
@@ -303,7 +303,7 @@ export function AdminOverviewPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
               <thead>
-                <tr className="border-b border-line text-[11px] uppercase tracking-wide2 text-muted">
+                <tr className="border-b border-line text-xs uppercase tracking-wide2 text-muted">
                   <th className="px-4 py-2.5 font-medium sm:px-5">Reference</th>
                   <th className="px-4 py-2.5 font-medium sm:px-5">Customer</th>
                   <th className="hidden px-4 py-2.5 font-medium md:table-cell sm:px-5">Package</th>
@@ -354,7 +354,7 @@ export function AdminOverviewPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
               <thead>
-                <tr className="border-b border-line text-[11px] uppercase tracking-wide2 text-muted">
+                <tr className="border-b border-line text-xs uppercase tracking-wide2 text-muted">
                   <th className="px-4 py-2.5 font-medium sm:px-5">Booking</th>
                   <th className="hidden px-4 py-2.5 font-medium sm:table-cell sm:px-5">Date</th>
                   <th className="px-4 py-2.5 text-right font-medium sm:px-5">Amount</th>

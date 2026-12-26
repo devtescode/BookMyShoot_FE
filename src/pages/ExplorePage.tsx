@@ -25,7 +25,7 @@ function readInitialParam(name: string): string {
 function AvailabilityTag({ available, dark = false }: { available: boolean; dark?: boolean }) {
   return (
     <span
-      className={`inline-flex items-center gap-2 text-[10px] font-medium uppercase tracking-wide2 ${
+      className={`inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wide2 ${
         dark ? 'text-ivory-200/80' : 'text-charcoal-700'
       }`}
     >
@@ -67,11 +67,11 @@ function FeaturedSpread({ pkg, reduce }: { pkg: Package; reduce: boolean }) {
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-charcoal-950/55 via-transparent to-transparent"
         />
         <div className="absolute left-5 top-5 flex flex-wrap items-center gap-2">
-          <span className="border border-champagne-300/40 bg-charcoal-950/55 px-3 py-1.5 text-[9px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
+          <span className="border border-champagne-300/40 bg-charcoal-950/55 px-3 py-1.5 text-[10px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
             {pkg.featured ? "Editor's pick" : 'In focus'}
           </span>
         </div>
-        <p className="absolute bottom-5 left-5 text-[10px] uppercase tracking-wide4 text-ivory-100/75">
+        <p className="absolute bottom-5 left-5 text-xs uppercase tracking-wide4 text-ivory-100/75">
           01 / Featured session
         </p>
       </div>
@@ -103,7 +103,7 @@ function FeaturedSpread({ pkg, reduce }: { pkg: Package; reduce: boolean }) {
               {pkg.inclusions.slice(0, 3).map((item) => (
                 <li
                   key={item}
-                  className="inline-flex items-center gap-2 text-[11px] text-ivory-200/75"
+                  className="inline-flex items-center gap-2 text-xs text-ivory-200/75"
                 >
                   <Check className="h-3.5 w-3.5 shrink-0 text-champagne-400" aria-hidden="true" />
                   {item}
@@ -116,11 +116,11 @@ function FeaturedSpread({ pkg, reduce }: { pkg: Package; reduce: boolean }) {
         <div className="mt-8 border-t border-hairline pt-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] uppercase tracking-wide4 text-stone">Session price</p>
+              <p className="text-xs uppercase tracking-wide4 text-stone">Session price</p>
               <p className="mt-1.5 font-display text-4xl font-medium tracking-tight text-ivory-100">
                 {formatPrice(pkg.price_pence)}
               </p>
-              <p className="mt-1 text-[11px] text-stone">
+              <p className="mt-1 text-xs text-stone">
                 Total price · {formatDuration(pkg.duration_minutes)} · {pkg.num_edited_photos} edited
                 photos
               </p>
@@ -128,7 +128,7 @@ function FeaturedSpread({ pkg, reduce }: { pkg: Package; reduce: boolean }) {
             <Link
               to="/packages/$slug"
               params={{ slug: pkg.slug }}
-              className="inline-flex min-h-10 items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide2 text-champagne-300 transition-colors hover:text-champagne-200"
+              className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium uppercase tracking-wide2 text-champagne-300 transition-colors hover:text-champagne-200"
             >
               Full details <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -139,12 +139,12 @@ function FeaturedSpread({ pkg, reduce }: { pkg: Package; reduce: boolean }) {
               <Link
                 to="/book/$slug"
                 params={{ slug: pkg.slug }}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-champagne-400 px-7 text-[11px] font-semibold uppercase tracking-wide2 text-charcoal transition-colors duration-300 hover:bg-champagne-300"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-champagne-400 px-7 text-xs font-semibold uppercase tracking-wide2 text-charcoal transition-colors duration-300 hover:bg-champagne-300"
               >
                 Book this session <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             ) : (
-              <span className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-hairline px-7 text-[11px] font-medium uppercase tracking-wide2 text-stone">
+              <span className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-hairline px-7 text-xs font-medium uppercase tracking-wide2 text-stone">
                 Temporarily unavailable
               </span>
             )}
@@ -207,11 +207,11 @@ function EditorialEntry({
           className="pointer-events-none absolute inset-0 bg-editorial-fade opacity-30 transition-opacity duration-700 group-hover:opacity-10"
         />
         <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2">
-          <span className="border border-ivory-100/25 bg-charcoal-950/55 px-2.5 py-1.5 text-[9px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
+          <span className="border border-ivory-100/25 bg-charcoal-950/55 px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
             {String(index + 2).padStart(2, '0')}
           </span>
           {pkg.featured && (
-            <span className="border border-champagne-300/40 bg-charcoal-950/55 px-2.5 py-1.5 text-[9px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
+            <span className="border border-champagne-300/40 bg-charcoal-950/55 px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
               Featured
             </span>
           )}
@@ -237,7 +237,7 @@ function EditorialEntry({
         )}
         <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted">{pkg.description}</p>
 
-        <div className="mb-6 mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] uppercase tracking-wide2 text-charcoal-600">
+        <div className="mb-6 mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs uppercase tracking-wide2 text-charcoal-600">
           <span className="inline-flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5 text-champagne-600" aria-hidden="true" />
             {formatDuration(pkg.duration_minutes)}
@@ -250,7 +250,7 @@ function EditorialEntry({
 
         <div className="mt-auto flex flex-wrap items-end justify-between gap-4 border-t border-line pt-5">
           <div>
-            <p className="text-[10px] uppercase tracking-wide4 text-muted">Total price</p>
+            <p className="text-xs uppercase tracking-wide4 text-muted">Total price</p>
             <p className="mt-1 font-display text-3xl font-medium tracking-tight text-charcoal">
               {formatPrice(pkg.price_pence)}
             </p>
@@ -259,7 +259,7 @@ function EditorialEntry({
             <Link
               to="/packages/$slug"
               params={{ slug: pkg.slug }}
-              className="inline-flex min-h-10 items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide2 text-charcoal-700 transition-colors hover:text-champagne-600"
+              className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium uppercase tracking-wide2 text-charcoal-700 transition-colors hover:text-champagne-600"
             >
               Details <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
@@ -267,12 +267,12 @@ function EditorialEntry({
               <Link
                 to="/book/$slug"
                 params={{ slug: pkg.slug }}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-charcoal px-5 text-[11px] font-medium uppercase tracking-wide2 text-ivory-100 transition-colors duration-300 hover:bg-champagne-400 hover:text-charcoal"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-charcoal px-5 text-xs font-medium uppercase tracking-wide2 text-ivory-100 transition-colors duration-300 hover:bg-champagne-400 hover:text-charcoal"
               >
                 Book <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             ) : (
-              <span className="inline-flex min-h-11 items-center rounded-full border border-line px-5 text-[11px] font-medium uppercase tracking-wide2 text-muted">
+              <span className="inline-flex min-h-11 items-center rounded-full border border-line px-5 text-xs font-medium uppercase tracking-wide2 text-muted">
                 Unavailable
               </span>
             )}
@@ -369,7 +369,7 @@ export function ExplorePage() {
       <div className="min-w-0 flex-1 sm:max-w-[13rem]">
         <label
           htmlFor="explore-min-price"
-          className="mb-2 block text-[10px] font-medium uppercase tracking-wide4 text-muted"
+          className="mb-2 block text-xs font-medium uppercase tracking-wide4 text-muted"
         >
           Min price (GBP)
         </label>
@@ -389,7 +389,7 @@ export function ExplorePage() {
       <div className="min-w-0 flex-1 sm:max-w-[13rem]">
         <label
           htmlFor="explore-max-price"
-          className="mb-2 block text-[10px] font-medium uppercase tracking-wide4 text-muted"
+          className="mb-2 block text-xs font-medium uppercase tracking-wide4 text-muted"
         >
           Max price (GBP)
         </label>
@@ -524,7 +524,7 @@ export function ExplorePage() {
           </div>
 
           <div className="mt-7 border-t border-line pt-6">
-            <p className="mb-3 text-[10px] font-medium uppercase tracking-wide4 text-muted">
+            <p className="mb-3 text-xs font-medium uppercase tracking-wide4 text-muted">
               Category
             </p>
             {categoriesLoading ? (

@@ -67,7 +67,7 @@ export function GalleryPage() {
       >
         <div className="mt-8 flex items-center gap-4 text-ivory-200/70">
           <span aria-hidden="true" className="h-px w-10 bg-champagne-400/70" />
-          <p className="text-[10px] font-semibold uppercase tracking-[0.28em]">
+          <p className="text-xs font-semibold uppercase tracking-[0.28em]">
             {isLoading ? 'Curating the collection' : `${filtered.length} ${filtered.length === 1 ? 'frame' : 'frames'}`}
           </p>
         </div>
@@ -94,7 +94,7 @@ export function GalleryPage() {
               <button
                 type="button"
                 onClick={() => setActiveCategory('all')}
-                className={`min-h-[40px] border px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.22em] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne-400/60 ${
+                className={`min-h-[40px] border px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.22em] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne-400/60 ${
                   activeCategory === 'all'
                     ? 'border-champagne-400/70 bg-champagne-400/10 text-champagne-300'
                     : 'border-hairline bg-transparent text-stone hover:border-champagne-400/40 hover:text-ivory-100'
@@ -108,7 +108,7 @@ export function GalleryPage() {
                   type="button"
                   key={cat.key}
                   onClick={() => setActiveCategory(cat.key)}
-                  className={`min-h-[40px] border px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.22em] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne-400/60 ${
+                  className={`min-h-[40px] border px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.22em] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne-400/60 ${
                     activeCategory === cat.key
                       ? 'border-champagne-400/70 bg-champagne-400/10 text-champagne-300'
                       : 'border-hairline bg-transparent text-stone hover:border-champagne-400/40 hover:text-ivory-100'
@@ -153,7 +153,7 @@ export function GalleryPage() {
                       />
                     </div>
                     <div className="pointer-events-none absolute left-4 top-4 z-10 flex items-center gap-3 sm:left-6 sm:top-6">
-                      <span className="bg-charcoal-950/55 px-3 py-2 text-[9px] font-semibold uppercase tracking-[0.24em] text-ivory-100/90 ring-1 ring-hairline backdrop-blur-sm">
+                      <span className="bg-charcoal-950/55 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-ivory-100/90 ring-1 ring-hairline backdrop-blur-sm">
                         Featured frame
                       </span>
                     </div>
@@ -198,7 +198,7 @@ export function GalleryPage() {
                             eager={actualIndex < 4}
                           />
                           <div className="pointer-events-none absolute right-3 top-3 z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
-                            <span className="bg-charcoal-950/45 px-2.5 py-1.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-ivory-100/85 ring-1 ring-hairline backdrop-blur-sm">
+                            <span className="bg-charcoal-950/45 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-ivory-100/85 ring-1 ring-hairline backdrop-blur-sm">
                               {String(actualIndex + 1).padStart(2, '0')}
                             </span>
                           </div>
@@ -215,7 +215,7 @@ export function GalleryPage() {
               >
                 <div className="flex items-center gap-4">
                   <span aria-hidden="true" className="h-px w-8 bg-champagne-400/60" />
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.24em]">
                     The BookMyShoot collection
                   </p>
                 </div>

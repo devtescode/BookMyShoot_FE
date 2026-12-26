@@ -96,7 +96,7 @@ export function PoliciesPage() {
                   >
                     <div className="min-w-0">
                       <div className="flex items-start gap-4 lg:block">
-                        <span className="mt-1 block font-sans text-[11px] font-medium tracking-[0.2em] text-champagne-600">
+                        <span className="mt-1 block font-sans text-xs font-medium tracking-[0.2em] text-champagne-600">
                           {number}
                         </span>
                         <h2 className="font-display text-3xl font-light leading-tight tracking-tight text-charcoal sm:text-[2rem] lg:mt-5">
@@ -109,7 +109,7 @@ export function PoliciesPage() {
                       <div className="space-y-5 text-[15px] leading-relaxed text-charcoal-700">
                         {s.title === 'Cancellation & Refunds' && settings?.cancellation_policy && (
                           <p className="border-l border-champagne-400/60 bg-ivory-50 px-5 py-4 text-[15px] italic leading-relaxed text-charcoal-800">
-                            <span className="mr-2 font-sans text-[10px] font-medium uppercase tracking-[0.18em] not-italic text-champagne-600">
+                            <span className="mr-2 font-sans text-xs font-medium uppercase tracking-[0.18em] not-italic text-champagne-600">
                               Studio policy
                             </span>
                             {settings.cancellation_policy}

@@ -115,7 +115,7 @@ export function ContactPage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
-                  <p className="font-sans text-[10px] uppercase tracking-wide4 text-champagne-300">The studio</p>
+                  <p className="font-sans text-xs uppercase tracking-wide4 text-champagne-300">The studio</p>
                   <p className="mt-3 max-w-xs font-display text-2xl font-light leading-snug text-ivory sm:text-3xl">
                     Every story deserves
                     <span className="italic"> to be seen.</span>
@@ -133,7 +133,7 @@ export function ContactPage() {
                       <d.icon className="h-4 w-4" strokeWidth={1.5} />
                     </span>
                     <div className="min-w-0">
-                      <p className="font-sans text-[10px] uppercase tracking-wide4 text-muted">{d.label}</p>
+                      <p className="font-sans text-xs uppercase tracking-wide4 text-muted">{d.label}</p>
                       <p className="mt-2 text-[15px] leading-relaxed text-charcoal break-words">{d.value}</p>
                     </div>
                   </div>
@@ -142,7 +142,7 @@ export function ContactPage() {
 
               <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
                 <div>
-                  <p className="font-sans text-[10px] uppercase tracking-wide4 text-muted">Follow along</p>
+                  <p className="font-sans text-xs uppercase tracking-wide4 text-muted">Follow along</p>
                   <div className="mt-4 flex gap-3">
                     {settings?.instagram_url && (
                       <a
@@ -199,7 +199,7 @@ export function ContactPage() {
                   <span className="flex h-14 w-14 items-center justify-center border border-champagne-400/40 text-champagne-600">
                     <CheckCircle2 className="h-6 w-6" strokeWidth={1.5} />
                   </span>
-                  <p className="mt-8 font-sans text-[10px] uppercase tracking-wide4 text-champagne-600">Message received</p>
+                  <p className="mt-8 font-sans text-xs uppercase tracking-wide4 text-champagne-600">Message received</p>
                   <h2 className="mt-4 font-display text-4xl font-light leading-tight text-charcoal sm:text-5xl">
                     Thank you, {form.name.split(' ')[0]}.
                   </h2>
@@ -212,7 +212,7 @@ export function ContactPage() {
                       setForm(emptyForm);
                       setSent(false);
                     }}
-                    className="mt-8 inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-wide3 text-charcoal transition-colors duration-300 hover:text-champagne-600"
+                    className="mt-8 inline-flex items-center gap-2 font-sans text-xs uppercase tracking-wide3 text-charcoal transition-colors duration-300 hover:text-champagne-600"
                   >
                     Send another message
                     <ArrowUpRight className="h-4 w-4" />
@@ -221,7 +221,7 @@ export function ContactPage() {
               ) : (
                 <div className="bg-ivory-50 px-6 py-10 sm:px-10 sm:py-12 lg:px-12">
                   <div className="max-w-2xl">
-                    <p className="font-sans text-[10px] uppercase tracking-wide4 text-champagne-600">Send a message</p>
+                    <p className="font-sans text-xs uppercase tracking-wide4 text-champagne-600">Send a message</p>
                     <h2 className="mt-4 font-display text-3xl font-light leading-tight text-charcoal sm:text-4xl">
                       Tell me about your
                       <span className="italic text-champagne-600"> occasion.</span>
@@ -234,7 +234,7 @@ export function ContactPage() {
                   <form onSubmit={submit} className="mt-10 space-y-8">
                     <div className="grid gap-8 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="contact-name" className="mb-2 block font-sans text-[10px] uppercase tracking-wide4 text-charcoal">
+                        <label htmlFor="contact-name" className="mb-2 block font-sans text-xs uppercase tracking-wide4 text-charcoal">
                           Your name
                         </label>
                         <Input
@@ -250,7 +250,7 @@ export function ContactPage() {
                         />
                       </div>
                       <div>
-                        <label htmlFor="contact-email" className="mb-2 block font-sans text-[10px] uppercase tracking-wide4 text-charcoal">
+                        <label htmlFor="contact-email" className="mb-2 block font-sans text-xs uppercase tracking-wide4 text-charcoal">
                           Email address
                         </label>
                         <Input
@@ -269,7 +269,7 @@ export function ContactPage() {
                     </div>
 
                     <div>
-                      <label htmlFor="contact-subject" className="mb-2 block font-sans text-[10px] uppercase tracking-wide4 text-charcoal">
+                      <label htmlFor="contact-subject" className="mb-2 block font-sans text-xs uppercase tracking-wide4 text-charcoal">
                         Subject
                       </label>
                       <Input
@@ -285,7 +285,7 @@ export function ContactPage() {
                     </div>
 
                     <div>
-                      <label htmlFor="contact-message" className="mb-2 block font-sans text-[10px] uppercase tracking-wide4 text-charcoal">
+                      <label htmlFor="contact-message" className="mb-2 block font-sans text-xs uppercase tracking-wide4 text-charcoal">
                         Message
                       </label>
                       <Textarea

@@ -22,7 +22,7 @@ const variantClasses: Record<Variant, string> = {
 };
 
 const sizeClasses: Record<Size, string> = {
-  sm: 'min-h-10 px-5 py-2 text-[11px]',
+  sm: 'min-h-10 px-5 py-2 text-xs',
   md: 'min-h-11 px-7 py-3 text-xs',
   lg: 'min-h-12 px-9 py-3.5 text-[13px]',
 };
@@ -117,7 +117,7 @@ type FieldProps = {
 };
 
 const fieldLabelClasses =
-  'mb-2 block text-[11px] font-medium uppercase tracking-[0.14em] text-charcoal-700';
+  'mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-charcoal-700';
 const fieldBaseClasses = [
   'w-full rounded-[2px] border bg-ivory-50 text-sm text-charcoal placeholder:text-muted/60',
   'transition-[border-color,background-color,box-shadow] duration-200 ease-out',

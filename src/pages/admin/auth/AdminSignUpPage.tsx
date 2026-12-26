@@ -89,13 +89,13 @@ export function AdminSignUpPage() {
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-charcoal">BookMyShoot</p>
-              <p className="truncate text-[10px] font-medium uppercase tracking-[0.18em] text-muted">
+              <p className="truncate text-xs font-medium uppercase tracking-[0.18em] text-muted">
                 Admin Console
               </p>
             </div>
           </Link>
 
-          <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne-600">
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-champagne-600">
             <Shield className="h-3.5 w-3.5" aria-hidden="true" />
             Admin setup
           </p>
@@ -137,7 +137,7 @@ export function AdminSignUpPage() {
               </div>
               <Link
                 to="/admin/signin"
-                className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-charcoal px-6 text-[11px] font-medium uppercase tracking-[0.16em] text-ivory-100 transition-colors duration-300 hover:bg-charcoal-700 sm:w-auto"
+                className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-charcoal px-6 text-xs font-medium uppercase tracking-[0.16em] text-ivory-100 transition-colors duration-300 hover:bg-charcoal-700 sm:w-auto"
               >
                 Go to admin sign in
               </Link>

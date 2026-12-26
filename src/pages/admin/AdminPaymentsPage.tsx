@@ -48,6 +48,8 @@ export function AdminPaymentsPage() {
       setRefundTarget(null); setDetail(null);
       queryClient.invalidateQueries({ queryKey: ['admin-payments'] });
       queryClient.invalidateQueries({ queryKey: ['admin-bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['customer-payments'] });
+      queryClient.invalidateQueries({ queryKey: ['customer-bookings'] });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not record the refund. Try again.');
     } finally { setRefunding(false); }
@@ -112,7 +114,7 @@ export function AdminPaymentsPage() {
           </div>
         )}
       </Modal>
-      <ConfirmDialog open={Boolean(refundTarget)} onClose={() => setRefundTarget(null)} onConfirm={processRefund} title="Process refund?" message={`A refund of ${formatPrice(refundTarget?.amount_pence ?? 0)} will be recorded. The booking will be marked refunded.`} confirmLabel="Refund" destructive loading={refunding} />
+      <ConfirmDialog open={Boolean(refundTarget)} onClose={() => setRefundTarget(null)} onConfirm={processRefund} title="Process refund?" message={`A refund of ${formatPrice(refundTarget?.amount_pence ?? 0)} will be issued through Stripe. The booking will be marked refunded.`} confirmLabel="Refund via Stripe" destructive loading={refunding} />
       {error && <p className="rounded-xl bg-error-light px-4 py-3 text-sm text-error-dark">{error}</p>}
     </div>
   );

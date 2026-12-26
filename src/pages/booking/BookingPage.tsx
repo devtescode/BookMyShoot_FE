@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -16,6 +16,7 @@ import {
 import { usePackageDetail, usePackages } from '@/lib/publicQueries';
 import { useCustomerBookings } from '@/lib/dashboardQueries';
 import { apiClient } from '@/lib/api';
+import { redirectToCheckout, startBookingCheckout } from '@/lib/payments';
 import { useAuthStore } from '@/stores/authStore';
 import { useBookingStore } from '@/stores/bookingStore';
 import {
@@ -84,7 +85,7 @@ function SummaryRow({
     <div className="flex items-start gap-3">
       <Icon className="mt-0.5 h-4 w-4 shrink-0 text-champagne-400" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <dt className="text-[10px] font-medium uppercase tracking-[0.2em] text-stone">{label}</dt>
+        <dt className="text-xs font-medium uppercase tracking-[0.2em] text-stone">{label}</dt>
         <dd className="mt-1 break-words text-sm text-ivory-100">{value}</dd>
       </div>
     </div>
@@ -103,6 +104,9 @@ export function BookingPage() {
   const [step, setStep] = useState(draft.packageId === params.slug ? 2 : 1);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  // Keep the created booking so a checkout failure can be retried without creating a duplicate booking.
+  const [createdBooking, setCreatedBooking] = useState<{ id: string; booking_reference: string } | null>(null);
+  const submittingRef = useRef(false);
 
   const { data: myBookings } = useCustomerBookings(customer?.id);
 
@@ -142,33 +146,49 @@ export function BookingPage() {
 
   const canProceedDetails = draft.location.trim().length >= 3;
 
+  const redirectToStripe = async (bookingId: string) => {
+    const checkout = await startBookingCheckout(bookingId);
+    if (checkout.already_paid || !checkout.url) {
+      draft.reset();
+      navigate({ to: '/dashboard/bookings' });
+      return;
+    }
+    draft.reset();
+    redirectToCheckout(checkout.url);
+  };
+
   const submitBooking = async () => {
-    if (!customer || !pkg || !draft.date || !draft.startTime) return;
+    if (!customer || !pkg || !draft.date || !draft.startTime || submittingRef.current) return;
+    submittingRef.current = true;
     setSubmitting(true);
     setSubmitError('');
     try {
-      const end = addMinutes(draft.startTime, pkg.duration_minutes);
-      const booking = await apiClient.post<{ id: string; booking_reference: string }>('/bookings', {
-        package_id: pkg.id,
-        booking_reference: generateBookingReference(),
-        booking_date: draft.date,
-        start_time: draft.startTime,
-        end_time: end,
-        location: draft.location.trim(),
-        customer_notes: draft.notes.trim() || null,
-        amount_pence: pkg.price_pence,
-        currency: 'GBP',
-      });
-
-      draft.reset();
-      navigate({ to: '/dashboard/bookings', search: { created: booking.booking_reference } });
+      let bookingId = createdBooking?.id;
+      if (!bookingId) {
+        const end = addMinutes(draft.startTime, pkg.duration_minutes);
+        const booking = await apiClient.post<{ id: string; booking_reference: string }>('/bookings', {
+          package_id: pkg.id,
+          booking_reference: generateBookingReference(),
+          booking_date: draft.date,
+          start_time: draft.startTime,
+          end_time: end,
+          location: draft.location.trim(),
+          customer_notes: draft.notes.trim() || null,
+          amount_pence: pkg.price_pence,
+          currency: 'GBP',
+        });
+        bookingId = booking.id;
+        setCreatedBooking({ id: booking.id, booking_reference: booking.booking_reference });
+      }
+      await redirectToStripe(bookingId);
     } catch (err) {
       setSubmitError(
         err instanceof Error
           ? err.message
-          : 'Could not complete the booking. Please try again.'
+          : 'Could not start secure payment. Please try again.'
       );
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -239,7 +259,7 @@ export function BookingPage() {
           <Link
             to="/dashboard/services/$slug"
             params={{ slug: pkg.slug }}
-            className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-ivory-200/70 transition-colors hover:text-champagne-300"
+            className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-ivory-200/70 transition-colors hover:text-champagne-300"
           >
             <ArrowLeft className="h-4 w-4" /> Back to package
           </Link>
@@ -272,7 +292,7 @@ export function BookingPage() {
                   <li key={label} className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
                     <span
                       aria-current={current ? 'step' : undefined}
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition-colors ${
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors ${
                         current
                           ? 'bg-champagne-400 text-ink'
                           : done
@@ -283,7 +303,7 @@ export function BookingPage() {
                       {done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : `0${n}`}
                     </span>
                     <span
-                      className={`hidden text-[11px] font-medium uppercase tracking-[0.18em] sm:block ${
+                      className={`hidden text-xs font-medium uppercase tracking-[0.18em] sm:block ${
                         current ? 'text-ivory-100' : done ? 'text-champagne-300' : 'text-stone'
                       }`}
                     >
@@ -299,7 +319,7 @@ export function BookingPage() {
                 );
               })}
             </ol>
-            <p className="mt-4 text-[10px] font-medium uppercase tracking-[0.24em] text-champagne-300 sm:hidden">
+            <p className="mt-4 text-xs font-medium uppercase tracking-[0.24em] text-champagne-300 sm:hidden">
               Step 0{step} / 04 · {stepDefs[step - 1]}
             </p>
           </nav>
@@ -418,7 +438,7 @@ export function BookingPage() {
 
                     {draft.date && (
                       <div className="mt-8">
-                        <h3 className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-charcoal-700">
+                        <h3 className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-charcoal-700">
                           <Clock className="h-4 w-4 text-champagne-600" aria-hidden="true" />
                           Available start times
                         </h3>
@@ -503,7 +523,7 @@ export function BookingPage() {
                     <StepHeader
                       n={4}
                       title="Review & confirm"
-                      description="One last look — your slot is reserved the moment you confirm."
+                      description="One last look — your slot is held while you complete secure payment with Stripe."
                     />
 
                     <dl className="mt-8 divide-y divide-line border-y border-line">
@@ -515,7 +535,7 @@ export function BookingPage() {
                         ['Notes', draft.notes || '—'],
                       ].map(([label, value]) => (
                         <div key={label} className="flex items-start justify-between gap-6 py-4">
-                          <dt className="shrink-0 text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
+                          <dt className="shrink-0 text-xs font-medium uppercase tracking-[0.14em] text-muted">
                             {label}
                           </dt>
                           <dd className="min-w-0 break-words text-right text-sm font-medium text-charcoal">
@@ -542,7 +562,7 @@ export function BookingPage() {
                           <dd className="text-sm font-medium text-charcoal">None</dd>
                         </div>
                         <div className="flex items-baseline justify-between gap-4 border-t border-line pt-4">
-                          <dt className="text-[11px] font-medium uppercase tracking-[0.14em] text-charcoal-700">
+                          <dt className="text-xs font-medium uppercase tracking-[0.14em] text-charcoal-700">
                             Total due
                           </dt>
                           <dd className="font-display text-3xl font-medium text-charcoal">
@@ -558,13 +578,19 @@ export function BookingPage() {
 
                     <p className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-muted">
                       <StickyNote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-champagne-600" />
-                      Payment is taken after the booking is created — your slot is reserved the
-                      moment you confirm.
+                      You'll be redirected to Stripe to pay securely. Your slot is held during
+                      checkout and confirmed once payment is received.
                     </p>
                     {submitError && (
-                      <p className="mt-4 rounded-xl bg-error-light px-4 py-3 text-sm text-error-dark" role="alert">
-                        {submitError}
-                      </p>
+                      <div className="mt-4 rounded-xl bg-error-light px-4 py-3 text-sm text-error-dark" role="alert">
+                        <p>{submitError}</p>
+                        {createdBooking && (
+                          <p className="mt-1 text-xs">
+                            Booking {createdBooking.booking_reference} is saved as awaiting payment —
+                            press the button again to retry payment without creating a duplicate booking.
+                          </p>
+                        )}
+                      </div>
                     )}
 
                     <div className="mt-10 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
@@ -577,7 +603,7 @@ export function BookingPage() {
                         size="lg"
                         className="w-full sm:w-auto sm:min-w-64"
                       >
-                        <CreditCard className="h-4 w-4" /> Confirm booking
+                        <CreditCard className="h-4 w-4" /> Continue to payment
                       </Button>
                     </div>
                   </div>
@@ -614,7 +640,7 @@ export function BookingPage() {
                 </div>
 
                 <div className="p-5">
-                  <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-stone">
+                  <p className="text-xs font-medium uppercase tracking-[0.24em] text-stone">
                     Step 0{step} / 04 · {stepDefs[step - 1]}
                   </p>
 
@@ -647,10 +673,10 @@ export function BookingPage() {
 
                   <div className="mt-5 flex items-end justify-between gap-3 border-t border-hairline pt-5">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-stone">
+                      <p className="text-xs font-medium uppercase tracking-[0.24em] text-stone">
                         Total
                       </p>
-                      <p className="mt-1 text-[11px] text-stone/80">Full amount · GBP</p>
+                      <p className="mt-1 text-xs text-stone/80">Full amount · GBP</p>
                     </div>
                     <p className="shrink-0 font-display text-4xl font-medium text-ivory-100">
                       {formatPrice(pkg.price_pence)}
@@ -659,7 +685,7 @@ export function BookingPage() {
 
                   {pkg.inclusions.length > 0 && (
                     <div className="mt-5 border-t border-hairline pt-5">
-                      <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-stone">
+                      <p className="text-xs font-medium uppercase tracking-[0.24em] text-stone">
                         Inclusions
                       </p>
                       <ul className="mt-3 space-y-2">
@@ -675,10 +701,10 @@ export function BookingPage() {
 
                   <div className="mt-5 space-y-2 border-t border-hairline pt-5">
                     {[
-                      'Your slot is reserved the moment you confirm.',
+                      'Your slot is held during Stripe checkout.',
                       'Total shown is the full amount — all prices in GBP.',
                     ].map((note) => (
-                      <p key={note} className="flex items-start gap-2.5 text-[11px] leading-relaxed text-stone">
+                      <p key={note} className="flex items-start gap-2.5 text-xs leading-relaxed text-stone">
                         <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-champagne-400" aria-hidden="true" />
                         <span className="min-w-0">{note}</span>
                       </p>
@@ -696,7 +722,7 @@ export function BookingPage() {
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-ink/95 backdrop-blur-md lg:hidden">
           <div className="flex items-center justify-between gap-4 px-5 py-3">
             <div className="min-w-0">
-              <p className="truncate text-[10px] font-medium uppercase tracking-[0.2em] text-stone">
+              <p className="truncate text-xs font-medium uppercase tracking-[0.2em] text-stone">
                 {pkg.name}
               </p>
               <p className="font-display text-2xl font-medium text-ivory-100">
@@ -715,7 +741,7 @@ export function BookingPage() {
             )}
             {step === 4 && (
               <Button size="sm" onClick={submitBooking} loading={submitting}>
-                Confirm booking
+                Pay securely
               </Button>
             )}
           </div>

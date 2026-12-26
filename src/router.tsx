@@ -2,13 +2,13 @@
   createRouter,
   createRoute,
   createRootRoute,
-  Outlet,
 } from '@tanstack/react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { RequireAuth, RequireAdminAuth } from '@/components/layout/RequireAuth';
+import { PageTransition } from '@/components/PageTransition';
 
 import { HomePage } from '@/pages/HomePage';
 import { ExplorePage } from '@/pages/ExplorePage';
@@ -59,7 +59,7 @@ const queryClient = new QueryClient({
 });
 
 const rootRoute = createRootRoute({
-  component: () => <Outlet />,
+  component: PageTransition,
   notFoundComponent: NotFoundPage,
 });
 

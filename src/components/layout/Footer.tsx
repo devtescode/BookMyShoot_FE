@@ -153,7 +153,7 @@ export function Footer() {
                   <MapPin className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-medium uppercase tracking-wide2 text-stone/70">Location</p>
+                  <p className="text-xs font-medium uppercase tracking-wide2 text-stone/70">Location</p>
                   <p className="mt-1.5 break-words text-ivory-200/85">
                     {settings?.business_location ?? 'Manchester, United Kingdom'}
                   </p>
@@ -164,7 +164,7 @@ export function Footer() {
                   <Mail className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-medium uppercase tracking-wide2 text-stone/70">Enquiries</p>
+                  <p className="text-xs font-medium uppercase tracking-wide2 text-stone/70">Enquiries</p>
                   <p className="mt-1.5 break-words text-ivory-200/85">
                     {settings?.business_email ?? 'hello@bookmyshoot.co.uk'}
                   </p>
@@ -175,7 +175,7 @@ export function Footer() {
                   <Phone className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-medium uppercase tracking-wide2 text-stone/70">Telephone</p>
+                  <p className="text-xs font-medium uppercase tracking-wide2 text-stone/70">Telephone</p>
                   <p className="mt-1.5 break-words text-ivory-200/85">
                     {settings?.contact_phone ?? '+44 161 000 0000'}
                   </p>

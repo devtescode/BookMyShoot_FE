@@ -36,14 +36,14 @@ export function AdminAuthPanel({ title, subtitle }: { title: string; subtitle: s
             <p className="truncate text-sm font-semibold tracking-[0.01em] text-ivory-100">
               BookMyShoot
             </p>
-            <p className="truncate text-[10px] font-medium uppercase tracking-[0.22em] text-ivory-200/45">
+            <p className="truncate text-xs font-medium uppercase tracking-[0.22em] text-ivory-200/45">
               Admin Console
             </p>
           </div>
         </Link>
 
         <div className="max-w-sm">
-          <span className="inline-flex items-center gap-2 rounded-full border border-champagne-400/30 bg-champagne-400/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne-300">
+          <span className="inline-flex items-center gap-2 rounded-full border border-champagne-400/30 bg-champagne-400/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-champagne-300">
             <Shield className="h-3.5 w-3.5" aria-hidden="true" />
             Restricted access
           </span>
@@ -57,7 +57,7 @@ export function AdminAuthPanel({ title, subtitle }: { title: string; subtitle: s
                 key={item}
                 className="flex items-baseline gap-4 border-b border-hairline py-3 last:border-b-0"
               >
-                <span className="text-[10px] font-semibold tracking-[0.18em] text-champagne-400">
+                <span className="text-xs font-semibold tracking-[0.18em] text-champagne-400">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <span className="text-[13px] text-ivory-200/75">{item}</span>
@@ -66,7 +66,7 @@ export function AdminAuthPanel({ title, subtitle }: { title: string; subtitle: s
           </ul>
         </div>
 
-        <div className="flex items-center gap-2.5 text-[11px] text-ivory-200/40">
+        <div className="flex items-center gap-2.5 text-xs text-ivory-200/40">
           <Lock className="h-3.5 w-3.5 shrink-0 text-champagne-400/70" aria-hidden="true" />
           <span>Secure access — restricted to studio administrators</span>
         </div>
@@ -126,13 +126,13 @@ export function AdminSignInPage() {
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-charcoal">BookMyShoot</p>
-              <p className="truncate text-[10px] font-medium uppercase tracking-[0.18em] text-muted">
+              <p className="truncate text-xs font-medium uppercase tracking-[0.18em] text-muted">
                 Admin Console
               </p>
             </div>
           </Link>
 
-          <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne-600">
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-champagne-600">
             <Shield className="h-3.5 w-3.5" aria-hidden="true" />
             Admin portal
           </p>

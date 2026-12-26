@@ -60,7 +60,7 @@ export function AuthVisual({ title, subtitle }: { title: string; subtitle: strin
           >
             The Art of <span className="italic text-champagne-300">Being Seen</span>
           </motion.p>
-          <p className="mt-3 text-[10px] font-medium uppercase tracking-wide4 text-ivory-200/60">
+          <p className="mt-3 text-xs font-medium uppercase tracking-wide4 text-ivory-200/60">
             {title}
           </p>
         </div>
@@ -105,14 +105,14 @@ export function AuthVisual({ title, subtitle }: { title: string; subtitle: strin
             <ul className="flex flex-col gap-3 border-t border-hairline pt-6">
               {PERKS.map((p, i) => (
                 <li key={p} className="flex items-baseline gap-4 text-[13px] text-ivory-200/85">
-                  <span className="text-[10px] font-medium tracking-wide4 text-champagne-400">
+                  <span className="text-xs font-medium tracking-wide4 text-champagne-400">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   {p}
                 </li>
               ))}
             </ul>
-            <p className="text-[10px] font-medium uppercase tracking-wide4 text-ivory-200/45">
+            <p className="text-xs font-medium uppercase tracking-wide4 text-ivory-200/45">
               Manchester, United Kingdom — Discover. Capture. Book.
             </p>
           </div>

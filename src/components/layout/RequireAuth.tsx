@@ -13,7 +13,7 @@ function AuthLoadingState({ label = 'Preparing your studio' }: { label?: string 
   return (
     <div className="flex min-h-[60vh] items-center justify-center px-6 py-16">
       <div className="flex w-full max-w-sm flex-col items-center text-center">
-        <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-champagne-600">BookMyShoot</p>
+        <p className="text-xs font-medium uppercase tracking-[0.28em] text-champagne-600">BookMyShoot</p>
         <div className="mt-5 h-px w-10 bg-champagne-400/60" aria-hidden="true" />
         <p className="mt-6 font-display text-3xl font-semibold tracking-tight text-charcoal">{label}</p>
         <p className="mt-3 text-sm leading-relaxed text-muted">Just a moment while we confirm your account.</p>
@@ -45,7 +45,7 @@ function AuthPromptShell({
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(199,167,122,0.10),transparent_55%)]" aria-hidden="true" />
       <div className="relative w-full max-w-lg">
         <div className="mb-8 text-center">
-          <p className="text-[10px] font-medium uppercase tracking-[0.3em] text-champagne-600">{eyebrow}</p>
+          <p className="text-xs font-medium uppercase tracking-[0.3em] text-champagne-600">{eyebrow}</p>
           <div className="mx-auto mt-4 h-px w-10 bg-champagne-400/60" aria-hidden="true" />
         </div>
         <EmptyState icon={icon} title={title} description={description} action={action} />

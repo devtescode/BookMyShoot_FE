@@ -74,7 +74,7 @@ export function ForgotPasswordPage() {
               </p>
               <Link
                 to="/signin"
-                className="mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-ink px-8 text-[11px] font-medium uppercase tracking-[0.16em] text-ivory-100 transition-colors duration-300 hover:bg-charcoal-700"
+                className="mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-ink px-8 text-xs font-medium uppercase tracking-[0.16em] text-ivory-100 transition-colors duration-300 hover:bg-charcoal-700"
               >
                 Back to sign in
               </Link>

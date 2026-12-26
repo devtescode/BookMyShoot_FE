@@ -111,7 +111,7 @@ function Avatar({
 }) {
   const [broken, setBroken] = useState(false);
   const showImage = Boolean(src) && !broken;
-  const sizeClass = size === 'sm' ? 'h-9 w-9 text-[11px]' : 'h-11 w-11 text-sm';
+  const sizeClass = size === 'sm' ? 'h-9 w-9 text-xs' : 'h-11 w-11 text-sm';
   useEffect(() => {
     setBroken(false);
   }, [src]);
@@ -214,13 +214,13 @@ export function DashboardLayout() {
           </span>
           <div className="min-w-0">
             <p className="font-display text-[1.35rem] font-semibold leading-none tracking-tight text-ivory-50">BookMyShoot</p>
-            <p className="mt-1.5 text-[10px] uppercase tracking-[0.28em] text-ivory-400/80">Your private studio</p>
+            <p className="mt-1.5 text-xs uppercase tracking-[0.28em] text-ivory-400/80">Your private studio</p>
           </div>
         </Link>
       </div>
 
       <nav className="relative flex-1 overflow-y-auto px-4 py-6 scrollbar-thin" aria-label="Dashboard navigation">
-        <p className="px-3 pb-3 text-[10px] font-medium uppercase tracking-[0.24em] text-ivory-500/90">Your space</p>
+        <p className="px-3 pb-3 text-xs font-medium uppercase tracking-[0.24em] text-ivory-500/90">Your space</p>
         <ul className="space-y-0.5">
           {navItems.map((item) => {
             const active = isActive(item.to, 'exact' in item ? item.exact : false);
@@ -255,14 +255,14 @@ export function DashboardLayout() {
                   </span>
                   {item.label === 'Notifications' && unread > 0 && (
                     <span
-                      className="inline-flex min-w-5 items-center justify-center rounded-full bg-champagne-400 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-charcoal-950"
+                      className="inline-flex min-w-5 items-center justify-center rounded-full bg-champagne-400 px-1.5 py-0.5 text-xs font-semibold leading-none text-charcoal-950"
                       aria-label={`${unread} unread notification${unread === 1 ? '' : 's'}`}
                     >
                       {unread > 99 ? '99+' : unread}
                     </span>
                   )}
                   {item.to === '/dashboard/special-requests' && (messageUnread?.total ?? 0) > 0 && (
-                    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-champagne-400 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-charcoal-950">
+                    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-champagne-400 px-1.5 py-0.5 text-xs font-semibold leading-none text-charcoal-950">
                       {(messageUnread?.total ?? 0) > 99 ? '99+' : (messageUnread?.total ?? 0)}
                     </span>
                   )}
@@ -273,7 +273,7 @@ export function DashboardLayout() {
         </ul>
 
         <div className="mt-8 border-t border-white/[0.08] pt-5">
-          <p className="px-3 pb-3 text-[10px] font-medium uppercase tracking-[0.24em] text-ivory-500/90">Session</p>
+          <p className="px-3 pb-3 text-xs font-medium uppercase tracking-[0.24em] text-ivory-500/90">Session</p>
           <button
             onClick={handleSignOut}
             className="group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium text-ivory-300/90 transition-all duration-200 hover:bg-white/[0.04] hover:text-ivory-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
@@ -289,7 +289,7 @@ export function DashboardLayout() {
           <Avatar src={customer?.avatar_url} alt={avatarAlt} initials={initials} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-ivory-50">{fullName}</p>
-            <p className="truncate text-[11px] tracking-wide text-ivory-400/80">{customer?.email ?? 'Signed in'}</p>
+            <p className="truncate text-xs tracking-wide text-ivory-400/80">{customer?.email ?? 'Signed in'}</p>
           </div>
         </div>
       </div>
@@ -363,7 +363,7 @@ export function DashboardLayout() {
               <div className="flex min-w-0 items-center gap-3">
                 {/* <span className="hidden h-px w-6 bg-champagne-400/70 sm:block" aria-hidden="true" /> */}
                 <div className="min-w-0">
-                  <p className="hidden text-[10px] font-medium uppercase tracking-[0.26em] text-muted sm:block">
+                  <p className="hidden text-xs font-medium uppercase tracking-[0.26em] text-muted sm:block">
                     Welcome back, {firstName}
                   </p>
                   {/* <div className="flex min-w-0 items-baseline gap-3">
@@ -384,7 +384,7 @@ export function DashboardLayout() {
               >
                 <Bell className="h-[18px] w-[18px]" aria-hidden="true" strokeWidth={1.6} />
                 {unread > 0 && (
-                  <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-champagne-400 px-1 text-[9px] font-bold leading-none text-charcoal-950 ring-2 ring-ivory-50">
+                  <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-champagne-400 px-1 text-[10px] font-bold leading-none text-charcoal-950 ring-2 ring-ivory-50">
                     {unread > 9 ? '9+' : unread}
                   </span>
                 )}
@@ -392,7 +392,7 @@ export function DashboardLayout() {
 
               <Link
                 to="/dashboard/services"
-                className="group inline-flex h-11 items-center gap-2.5 rounded-full bg-ink px-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory-100 transition-all duration-200 hover:bg-charcoal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 sm:px-5"
+                className="group inline-flex h-11 items-center gap-2.5 rounded-full bg-ink px-4 text-xs font-semibold uppercase tracking-[0.16em] text-ivory-100 transition-all duration-200 hover:bg-charcoal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 sm:px-5"
                 aria-label="Book a photoshoot"
               >
                 <Camera className="h-4 w-4 shrink-0 text-champagne-400 transition-transform duration-200 group-hover:scale-105" aria-hidden="true" strokeWidth={1.6} />
@@ -431,7 +431,7 @@ export function DashboardLayout() {
                       aria-label="Account menu"
                     >
                       <div className="border-b border-line/80 px-3 py-3.5">
-                        <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted">Signed in</p>
+                        <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted">Signed in</p>
                         <p className="mt-1.5 truncate text-sm font-semibold text-charcoal">{fullName}</p>
                         <p className="truncate text-xs text-muted">{customer?.email}</p>
                       </div>
@@ -454,7 +454,7 @@ export function DashboardLayout() {
                           <Bell className="h-4 w-4 text-muted" aria-hidden="true" />
                           Notifications
                           {unread > 0 && (
-                            <span className="ml-auto rounded-full bg-champagne-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-champagne-700">
+                            <span className="ml-auto rounded-full bg-champagne-100 px-2 py-0.5 text-xs font-semibold tracking-wide text-champagne-700">
                               {unread} new
                             </span>
                           )}

@@ -37,7 +37,7 @@ export function PackageCard({ pkg, index = 0, to = '/packages/$slug' }: PackageC
           className="pointer-events-none absolute inset-0 bg-editorial-fade opacity-55 transition-opacity duration-700 group-hover:opacity-25"
         />
         {pkg.featured && (
-          <span className="absolute left-4 top-4 border border-champagne-300/40 bg-charcoal-950/50 px-2.5 py-1.5 text-[9px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
+          <span className="absolute left-4 top-4 border border-champagne-300/40 bg-charcoal-950/50 px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
             Featured
           </span>
         )}
@@ -58,7 +58,7 @@ export function PackageCard({ pkg, index = 0, to = '/packages/$slug' }: PackageC
           <p className="font-display text-2xl font-medium tracking-tight text-ivory-100">
             {formatPrice(pkg.price_pence)}
           </p>
-          <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-wide2 text-stone">
+          <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wide2 text-stone">
             <span>{formatDuration(pkg.duration_minutes)}</span>
             <span aria-hidden="true" className="h-1 w-1 rounded-full bg-champagne-400" />
             <span>{pkg.num_edited_photos} edited photos</span>
@@ -66,7 +66,7 @@ export function PackageCard({ pkg, index = 0, to = '/packages/$slug' }: PackageC
         </div>
 
         <div className="mt-5 flex items-center justify-between border-t border-hairline pt-4">
-          <span className="text-[10px] font-medium uppercase tracking-wide4 text-stone transition-colors duration-500 group-hover:text-champagne-300">
+          <span className="text-xs font-medium uppercase tracking-wide4 text-stone transition-colors duration-500 group-hover:text-champagne-300">
             View package
           </span>
           <span

@@ -101,7 +101,7 @@ export function AdminGalleryPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-8">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-champagne-700">Portfolio</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-champagne-700">Portfolio</p>
         <h1 className="mt-2 font-display text-3xl font-semibold text-charcoal">Gallery</h1>
         <p className="mt-1 text-sm text-muted">{counts} photos in your portfolio. Upload work and tag each image with a category (e.g. Wedding, Newborn, Portrait).</p>
       </div>

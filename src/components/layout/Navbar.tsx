@@ -95,7 +95,7 @@ export function Navbar() {
               <Link
                 key={link.to}
                 to={link.to}
-                className="group relative flex min-h-11 items-center text-[10px] font-medium uppercase tracking-wide3 text-ivory-100/75 transition-colors duration-300 hover:text-champagne-300 xl:text-[11px]"
+                className="group relative flex min-h-11 items-center text-xs font-medium uppercase tracking-wide3 text-ivory-100/75 transition-colors duration-300 hover:text-champagne-300 xl:text-xs"
                 activeProps={{ className: '!text-champagne-300' }}
               >
                 {link.label}
@@ -113,7 +113,7 @@ export function Navbar() {
                   aria-label="Account menu"
                   className="flex min-h-11 items-center gap-2.5 text-xs font-medium text-ivory-100/90 transition-colors duration-300 hover:text-champagne-300"
                 >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-champagne-400/70 bg-charcoal-700 text-[11px] font-semibold tracking-wide2 text-champagne-300">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-champagne-400/70 bg-charcoal-700 text-xs font-semibold tracking-wide2 text-champagne-300">
                     {initials || 'C'}
                   </span>
                   <span className="hidden xl:block">{customer.first_name}</span>
@@ -153,14 +153,14 @@ export function Navbar() {
             ) : (
               <Link
                 to="/signin"
-                className="flex min-h-10 items-center border border-ivory-100/25 px-4 text-[10px] font-medium uppercase tracking-wide2 text-ivory-100/90 transition-colors duration-300 hover:border-champagne-400/70 hover:text-champagne-300 xl:px-5 xl:text-[11px]"
+                className="flex min-h-10 items-center border border-ivory-100/25 px-4 text-xs font-medium uppercase tracking-wide2 text-ivory-100/90 transition-colors duration-300 hover:border-champagne-400/70 hover:text-champagne-300 xl:px-5 xl:text-xs"
               >
                 Sign In
               </Link>
             )}
             <Link
               to="/packages"
-              className="flex min-h-10 items-center bg-[#B99A70] px-5 text-[10px] font-semibold uppercase tracking-wide2 text-[#121212] transition-colors duration-300 hover:bg-[#d4b48a] xl:px-6 xl:text-[11px]"
+              className="flex min-h-10 items-center bg-[#B99A70] px-5 text-xs font-semibold uppercase tracking-wide2 text-[#121212] transition-colors duration-300 hover:bg-[#d4b48a] xl:px-6 xl:text-xs"
             >
               Book a Shoot
             </Link>
@@ -241,7 +241,7 @@ export function Navbar() {
                       className="group flex min-h-[68px] items-baseline gap-4 border-b border-hairline py-3 font-display text-4xl font-light leading-none tracking-editorial text-ivory-100 transition-colors duration-300 hover:text-champagne-300 data-[status=active]:border-champagne-400/60 sm:text-[2.75rem]"
                       activeProps={{ className: '!text-champagne-300' }}
                     >
-                      <span className="font-sans text-[10px] font-medium tracking-wide3 text-champagne-400/70">
+                      <span className="font-sans text-xs font-medium tracking-wide3 text-champagne-400/70">
                         {String(i + 1).padStart(2, '0')}
                       </span>
                       <span className="min-w-0">{link.label}</span>
@@ -265,13 +265,13 @@ export function Navbar() {
                     <Link
                       to="/dashboard"
                       onClick={() => setDrawerOpen(false)}
-                      className="flex min-h-12 items-center justify-center rounded-full border border-champagne-300/40 bg-champagne-400 px-6 text-[11px] font-semibold uppercase tracking-wide2 text-ink transition-colors hover:bg-champagne-300"
+                      className="flex min-h-12 items-center justify-center rounded-full border border-champagne-300/40 bg-champagne-400 px-6 text-xs font-semibold uppercase tracking-wide2 text-ink transition-colors hover:bg-champagne-300"
                     >
                       My Dashboard
                     </Link>
                     <button
                       onClick={handleSignOut}
-                      className="flex min-h-12 w-full items-center justify-center rounded-full border border-hairline px-6 text-[11px] font-medium uppercase tracking-wide2 text-ivory-100 transition-colors hover:border-champagne-400/70 hover:text-champagne-300"
+                      className="flex min-h-12 w-full items-center justify-center rounded-full border border-hairline px-6 text-xs font-medium uppercase tracking-wide2 text-ivory-100 transition-colors hover:border-champagne-400/70 hover:text-champagne-300"
                     >
                       Sign Out
                     </button>
@@ -281,14 +281,14 @@ export function Navbar() {
                     <Link
                       to="/packages"
                       onClick={() => setDrawerOpen(false)}
-                      className="flex min-h-12 items-center justify-center bg-[#B99A70] px-6 text-[11px] font-semibold uppercase tracking-wide2 text-[#121212] transition-colors hover:bg-[#d4b48a]"
+                      className="flex min-h-12 items-center justify-center bg-[#B99A70] px-6 text-xs font-semibold uppercase tracking-wide2 text-[#121212] transition-colors hover:bg-[#d4b48a]"
                     >
                       Book a Shoot
                     </Link>
                     <Link
                       to="/signin"
                       onClick={() => setDrawerOpen(false)}
-                      className="flex min-h-12 items-center justify-center rounded-full border border-hairline px-6 text-[11px] font-medium uppercase tracking-wide2 text-ivory-100 transition-colors hover:border-champagne-400/70 hover:text-champagne-300"
+                      className="flex min-h-12 items-center justify-center rounded-full border border-hairline px-6 text-xs font-medium uppercase tracking-wide2 text-ivory-100 transition-colors hover:border-champagne-400/70 hover:text-champagne-300"
                     >
                       Sign In
                     </Link>

@@ -105,7 +105,7 @@ export function NotificationsPage() {
               type="button"
               onClick={markAllRead}
               disabled={busyAll}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-ink bg-ink px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory-100 transition-colors duration-300 hover:bg-charcoal-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 disabled:cursor-not-allowed disabled:opacity-60 sm:self-auto"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-ink bg-ink px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory-100 transition-colors duration-300 hover:bg-charcoal-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 disabled:cursor-not-allowed disabled:opacity-60 sm:self-auto"
             >
               <CheckCheck className="h-4 w-4 text-champagne-300" aria-hidden="true" />
               {busyAll ? 'Marking…' : 'Mark all read'}
@@ -126,7 +126,7 @@ export function NotificationsPage() {
                     type="button"
                     onClick={() => setFilter(v)}
                     aria-pressed={active}
-                    className={`relative -mb-px flex min-h-12 items-center gap-2 border-b-2 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 ${
+                    className={`relative -mb-px flex min-h-12 items-center gap-2 border-b-2 text-xs font-semibold uppercase tracking-[0.18em] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 ${
                       active
                         ? 'border-champagne-400 text-charcoal'
                         : 'border-transparent text-muted hover:text-charcoal'
@@ -142,7 +142,7 @@ export function NotificationsPage() {
             </nav>
             <p
               aria-live="polite"
-              className="hidden shrink-0 text-[10px] font-semibold uppercase tracking-wide4 text-muted sm:block"
+              className="hidden shrink-0 text-xs font-semibold uppercase tracking-wide4 text-muted sm:block"
             >
               {visible.length} {visible.length === 1 ? 'item' : 'items'}
             </p>
@@ -222,7 +222,7 @@ export function NotificationsPage() {
                             </p>
                           </div>
                           <span
-                            className={`inline-flex items-center border px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] ${cfg.badge}`}
+                            className={`inline-flex items-center border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] ${cfg.badge}`}
                           >
                             {cfg.label}
                           </span>
@@ -238,7 +238,7 @@ export function NotificationsPage() {
                               onClick={() => {
                                 if (unreadItem) void markOneRead(n.id);
                               }}
-                              className="group inline-flex min-h-10 items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-charcoal transition-colors hover:text-champagne-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
+                              className="group inline-flex min-h-10 items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-charcoal transition-colors hover:text-champagne-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
                             >
                               <span className="border-b border-charcoal/30 pb-0.5 transition-colors group-hover:border-champagne-500">
                                 Open conversation
@@ -254,7 +254,7 @@ export function NotificationsPage() {
                               type="button"
                               onClick={() => markOneRead(n.id)}
                               disabled={busy}
-                              className="inline-flex min-h-10 items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted transition-colors hover:text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 disabled:opacity-60"
+                              className="inline-flex min-h-10 items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted transition-colors hover:text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 disabled:opacity-60"
                             >
                               <Check className="h-3.5 w-3.5" aria-hidden="true" />
                               {busy ? 'Saving…' : 'Mark read'}
@@ -265,11 +265,11 @@ export function NotificationsPage() {
                     </div>
 
                     <div className="flex shrink-0 items-center justify-between gap-4 border-t border-line pt-3 lg:w-40 lg:flex-col lg:items-end lg:justify-start lg:border-t-0 lg:pt-1">
-                      <p className="text-[11px] uppercase tracking-[0.14em] text-muted tabular-nums">
+                      <p className="text-xs uppercase tracking-[0.14em] text-muted tabular-nums">
                         {formatDateTime(n.created_at)}
                       </p>
                       <span
-                        className={`text-[10px] font-semibold uppercase tracking-[0.2em] ${
+                        className={`text-xs font-semibold uppercase tracking-[0.2em] ${
                           unreadItem ? 'text-champagne-700' : 'text-muted/70'
                         }`}
                       >

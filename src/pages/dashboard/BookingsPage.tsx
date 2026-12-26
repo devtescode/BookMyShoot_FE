@@ -1,74 +1,175 @@
-﻿import { useMemo, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { motion, useReducedMotion } from 'framer-motion';
-import { Search, CalendarSearch, MapPin, Clock, CheckCircle2, Camera, ArrowRight } from 'lucide-react';
+import { Camera, Search } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCustomerBookings, useMySpecialRequests } from '@/lib/dashboardQueries';
 import { useAuthStore } from '@/stores/authStore';
 import { useBookingStore } from '@/stores/bookingStore';
 import { apiClient } from '@/lib/api';
+import { redirectToCheckout, startBookingCheckout, verifyBookingPayment } from '@/lib/payments';
 import { formatPrice, formatDate, formatTime } from '@/lib/format';
 import type { Booking, BookingStatus } from '@/lib/types';
 import { BookingStatusBadge } from '@/components/ui/StatusBadge';
 import { TableSkeleton, EmptyState } from '@/components/ui/Feedback';
 import { ConfirmDialog } from '@/components/ui/Modal';
-import { Button } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
 
 const TABS: { key: 'all' | BookingStatus; label: string }[] = [
   { key: 'all', label: 'All' },
+  { key: 'awaiting_payment', label: 'Awaiting payment' },
   { key: 'pending', label: 'Pending' },
   { key: 'confirmed', label: 'Confirmed' },
   { key: 'completed', label: 'Completed' },
   { key: 'cancelled', label: 'Cancelled' },
 ];
 
-function dateParts(iso: string) {
-  const d = new Date(`${iso}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return { day: '--', month: '', weekday: '', year: '' };
-  return {
-    day: String(d.getDate()).padStart(2, '0'),
-    month: d.toLocaleDateString('en-GB', { month: 'short' }),
-    weekday: d.toLocaleDateString('en-GB', { weekday: 'short' }),
-    year: String(d.getFullYear()),
-  };
+const PAGE_SIZE = 5;
+const ACTIVE = ['pending', 'awaiting_payment', 'confirmed'];
+const field =
+  'min-h-11 rounded-full border border-line bg-white px-4 text-base text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-400 sm:text-sm';
+
+// Local calendar date (toISOString() is UTC and can be a day off).
+function localToday() {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 export function BookingsPage() {
   const customer = useAuthStore((s) => s.customer);
-  const { data: bookings, isLoading } = useCustomerBookings(customer?.id);
+  const { data: bookings, isLoading, isError, refetch } = useCustomerBookings(customer?.id);
   const { data: specialRequests } = useMySpecialRequests(customer?.id);
   const setPackage = useBookingStore((s) => s.setPackage);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const reduceMotion = useReducedMotion();
   const [tab, setTab] = useState<'all' | BookingStatus>('all');
   const [search, setSearch] = useState('');
   const [dateFilter, setDateFilter] = useState('');
   const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
   const [cancelling, setCancelling] = useState(false);
-  const [cancelError, setCancelError] = useState('');
+  const [notice, setNotice] = useState<{ tone: 'success' | 'info' | 'error'; text: string } | null>(null);
+  const [verifying, setVerifying] = useState(false);
+  const [payingId, setPayingId] = useState<string | null>(null);
+  const [payError, setPayError] = useState<{ id: string; text: string } | null>(null);
+  const [view, setView] = useState<'upcoming' | 'past'>('upcoming');
+  const [page, setPage] = useState(1);
+  const listTop = useRef<HTMLDivElement>(null);
+  const returnHandled = useRef(false);
 
-  const filtered = useMemo(() => {
-    let list = [...(bookings ?? [])];
-    if (tab !== 'all') list = list.filter((b) => b.booking_status === tab);
-    const q = search.trim().toLowerCase();
-    if (q) list = list.filter((b) => b.booking_reference.toLowerCase().includes(q));
-    if (dateFilter) list = list.filter((b) => b.booking_date === dateFilter);
-    return list;
-  }, [bookings, tab, search, dateFilter]);
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: ['customer-bookings', customer?.id] });
+    queryClient.invalidateQueries({ queryKey: ['customer-payments', customer?.id] });
+  };
+
+  // Handle return from Stripe Checkout: always verify server-side before showing success.
+  useEffect(() => {
+    if (returnHandled.current) return;
+    returnHandled.current = true;
+    const params = new URLSearchParams(window.location.search);
+    const payment = params.get('payment');
+    const sessionId = params.get('session_id');
+    const created = params.get('created');
+    const clearQuery = () => window.history.replaceState({}, '', '/dashboard/bookings');
+
+    if (payment === 'success' && sessionId) {
+      setVerifying(true);
+      verifyBookingPayment(sessionId)
+        .then((result) => {
+          if (result.paid) {
+            refresh();
+            setNotice({ tone: 'success', text: 'Payment verified. Your booking is confirmed.' });
+          } else {
+            setNotice({ tone: 'error', text: 'We could not confirm this payment yet. Check your bookings or contact the studio.' });
+          }
+        })
+        .catch((err) => {
+          setNotice({ tone: 'error', text: err instanceof Error ? err.message : 'Could not verify your payment.' });
+        })
+        .finally(() => {
+          setVerifying(false);
+          clearQuery();
+        });
+    } else if (payment === 'cancelled') {
+      setNotice({ tone: 'info', text: 'Payment was cancelled. Your booking is saved, and you can pay at any time.' });
+      clearQuery();
+    } else if (created) {
+      setNotice({ tone: 'info', text: `Booking ${created} created. Complete payment to confirm your slot.` });
+      clearQuery();
+    }
+  }, [customer?.id, queryClient]);
+
+  const today = localToday();
+  const all = bookings ?? [];
+  const q = search.trim().toLowerCase();
+  const filtered = all.filter(
+    (b) =>
+      (tab === 'all' || b.booking_status === tab) &&
+      (!q || b.booking_reference.toLowerCase().includes(q)) &&
+      (!dateFilter || b.booking_date === dateFilter),
+  );
+  const isUpcoming = (b: Booking) => ACTIVE.includes(b.booking_status) && b.booking_date >= today;
+  const lists = {
+    upcoming: filtered.filter(isUpcoming).sort((a, b) => a.booking_date.localeCompare(b.booking_date)),
+    past: filtered.filter((b) => !isUpcoming(b)).sort((a, b) => b.booking_date.localeCompare(a.booking_date)),
+  };
+  const list = lists[view];
+  const other = view === 'upcoming' ? 'past' : 'upcoming';
+  const pageCount = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  const current = Math.min(page, pageCount);
+  const start = (current - 1) * PAGE_SIZE;
+  const visible = list.slice(start, start + PAGE_SIZE);
+
+  const goToPage = (n: number) => {
+    setPage(n);
+    listTop.current?.scrollIntoView({ block: 'start' });
+  };
+
+  const showView = (v: 'upcoming' | 'past') => {
+    setView(v);
+    setPage(1);
+  };
+
+  const clearFilters = () => {
+    setTab('all');
+    setSearch('');
+    setDateFilter('');
+    setPage(1);
+  };
 
   const cancelBooking = async () => {
     if (!cancelTarget) return;
     setCancelling(true);
-    setCancelError('');
+    setNotice(null);
     try {
       await apiClient.patch(`/bookings/${cancelTarget.id}/cancel`, {});
-      setCancelTarget(null);
-      queryClient.invalidateQueries({ queryKey: ['customer-bookings', customer?.id] });
+      setNotice({ tone: 'success', text: `Booking ${cancelTarget.booking_reference} was cancelled.` });
+      refresh();
     } catch {
-      setCancelError('This booking can no longer be cancelled online. Please contact the studio for help.');
+      setNotice({ tone: 'error', text: 'This booking can no longer be cancelled online. Please contact the studio.' });
     } finally {
       setCancelling(false);
+      setCancelTarget(null);
+      window.scrollTo({ top: 0 });
+    }
+  };
+
+  const payBooking = async (booking: Booking) => {
+    if (payingId) return;
+    setPayingId(booking.id);
+    setPayError(null);
+    setNotice(null);
+    try {
+      const checkout = await startBookingCheckout(booking.id);
+      if (checkout.already_paid || !checkout.url) {
+        refresh();
+        setNotice({ tone: 'info', text: 'This booking has already been paid.' });
+        return;
+      }
+      redirectToCheckout(checkout.url);
+    } catch (err) {
+      setPayError({ id: booking.id, text: err instanceof Error ? err.message : 'Could not start payment. Please try again.' });
+    } finally {
+      setPayingId(null);
     }
   };
 
@@ -79,326 +180,217 @@ export function BookingsPage() {
     }
   };
 
+  const noticeStyles = {
+    success: 'border-success/30 bg-success-light text-success-dark',
+    info: 'border-champagne-300 bg-champagne-50 text-charcoal',
+    error: 'border-error/20 bg-error-light text-error-dark',
+  };
+
   return (
-    <motion.div
-      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28 }}
-      className="mx-auto w-full max-w-6xl"
-    >
-      <div className="overflow-hidden rounded-[28px] border border-line bg-ivory">
-        {/* Editorial page heading */}
-        <header className="flex flex-col gap-5 px-5 pb-7 pt-8 sm:flex-row sm:items-end sm:justify-between sm:px-8 sm:pb-8 sm:pt-10 lg:px-11">
-          <div className="min-w-0">
-            <p className="eyebrow-dark">My bookings</p>
-            <h1 className="mt-4 font-display text-[2.5rem] font-light leading-[0.95] tracking-editorial text-charcoal sm:text-5xl lg:text-6xl">
-              Every session,{' '}
-              <span className="italic font-light text-champagne-600">in one place</span>.
-            </h1>
-          </div>
-          <p
-            aria-live="polite"
-            className="shrink-0 pb-1 text-[10px] font-semibold uppercase tracking-wide4 text-muted"
-          >
-            {isLoading
-              ? 'Loading'
-              : `${filtered.length} ${filtered.length === 1 ? 'booking' : 'bookings'}`}
-          </p>
-        </header>
+    <div className="mx-auto w-full max-w-4xl space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="font-display text-4xl font-light text-charcoal sm:text-5xl">My bookings</h1>
+        <ButtonLink to="/packages" size="sm">Book a shoot</ButtonLink>
+      </header>
 
-        {/* Refined hairline filter bar */}
-        <div className="border-y border-line">
-          <div className="flex flex-col lg:flex-row">
-            <nav
-              aria-label="Filter bookings by status"
-              className="flex flex-wrap items-stretch gap-x-6 border-b border-line px-5 sm:px-8 lg:border-b-0 lg:border-r lg:px-8"
+      {verifying && <p role="status" className="text-sm text-muted">Verifying your payment with Stripe…</p>}
+      {notice && (
+        <p role={notice.tone === 'error' ? 'alert' : 'status'} className={`rounded-xl border px-4 py-3 text-sm ${noticeStyles[notice.tone]}`}>
+          {notice.text}
+        </p>
+      )}
+
+      <div ref={listTop} className="scroll-mt-6 space-y-3">
+        <div className="grid grid-cols-2 gap-1 rounded-full bg-ivory-200 p-1">
+          {(['upcoming', 'past'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => showView(v)}
+              className={`min-h-11 rounded-full text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-400 ${view === v ? 'bg-ink text-ivory-100' : 'text-charcoal hover:bg-white'}`}
             >
-              {TABS.map((t) => (
-                <button
-                  key={t.key}
-                  onClick={() => setTab(t.key)}
-                  aria-pressed={tab === t.key}
-                  className={`relative -mb-px flex min-h-12 items-center border-b-2 px-0.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 ${
-                    tab === t.key
-                      ? 'border-champagne-400 text-charcoal'
-                      : 'border-transparent text-muted hover:text-charcoal'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </nav>
-
-            <div className="flex flex-1 flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-7 sm:px-8">
-              <div className="relative min-w-0 flex-1">
-                <Search
-                  className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-                  aria-hidden="true"
-                />
-                <label htmlFor="booking-search" className="sr-only">
-                  Search by booking reference
-                </label>
-                <input
-                  id="booking-search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search by booking reference..."
-                  className="min-h-11 w-full border-0 border-b border-line bg-transparent py-2.5 pl-7 pr-3 text-[13px] text-charcoal placeholder:text-muted/70 focus:border-champagne-500 focus:outline-none"
-                />
-              </div>
-              <input
-                type="date"
-                value={dateFilter}
-                onChange={(e) => setDateFilter(e.target.value)}
-                className="min-h-11 w-full shrink-0 border-0 border-b border-line bg-transparent py-2.5 text-[13px] text-charcoal focus:border-champagne-500 focus:outline-none sm:w-48"
-                aria-label="Filter by date"
-              />
-            </div>
-          </div>
+              {v === 'upcoming' ? 'Upcoming' : 'Past and cancelled'} ({lists[v].length})
+            </button>
+          ))}
         </div>
-
-        <div className="px-5 py-7 sm:px-8 sm:py-8 lg:px-11">
-          {isLoading ? (
-            <TableSkeleton rows={4} />
-          ) : filtered.length === 0 ? (
-            <EmptyState
-              icon={<CalendarSearch className="h-6 w-6" />}
-              title="No bookings found"
-              description="Try a different tab or clear your filters."
-            />
-          ) : (
-            <div className="space-y-5">
-              {filtered.map((b, i) => {
-                const date = dateParts(b.booking_date);
-                return (
-                  <motion.article
-                    key={b.id}
-                    initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: reduceMotion ? 0 : 0.55,
-                      ease: [0.22, 1, 0.36, 1],
-                      delay: reduceMotion ? 0 : Math.min(i * 0.05, 0.25),
-                    }}
-                    className="group overflow-hidden rounded-2xl border border-line bg-white shadow-card transition-shadow duration-500 hover:shadow-card-hover"
-                  >
-                    <div className="grid md:grid-cols-[15rem_minmax(0,1fr)]">
-                      {/* Package cover photograph */}
-                      <div className="relative aspect-[16/10] overflow-hidden bg-ivory-200 md:aspect-auto md:min-h-[17.5rem]">
-                        {b.packages?.cover_image_url ? (
-                          <img
-                            src={b.packages.cover_image_url}
-                            alt={b.packages?.name ?? 'Package'}
-                            loading="lazy"
-                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-ivory-200 to-ivory-300/70">
-                            <Camera className="h-6 w-6 text-champagne-600" strokeWidth={1.25} aria-hidden="true" />
-                            <span className="text-[10px] font-semibold uppercase tracking-wide4 text-muted">
-                              Photoshoot
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Editorial detail spread */}
-                      <div className="flex min-w-0 flex-col p-5 sm:p-7">
-                        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-                          <div className="min-w-0">
-                            <p className="flex flex-wrap items-center gap-3 text-[10px] font-semibold uppercase tracking-wide4 text-muted">
-                              <span className="text-champagne-600">
-                                {String(i + 1).padStart(2, '0')}
-                              </span>
-                              <span aria-hidden="true" className="h-px w-6 bg-champagne-400/60" />
-                              <span className="min-w-0 break-all">Ref {b.booking_reference}</span>
-                            </p>
-                            <h2 className="mt-3 font-display text-2xl font-light leading-tight tracking-editorial text-charcoal sm:text-[1.75rem]">
-                              {b.packages?.name ?? 'Photoshoot'}
-                            </h2>
-                          </div>
-                          <BookingStatusBadge status={b.booking_status} />
-                        </div>
-
-                        {/* Date in large display serif */}
-                        <div className="mt-5 flex flex-wrap items-end gap-x-7 gap-y-4 border-t border-line pt-5">
-                          <div className="flex items-baseline gap-3">
-                            <span className="font-display text-6xl font-light leading-[0.8] tracking-tightest text-charcoal sm:text-7xl">
-                              {date.day}
-                            </span>
-                            <div className="pb-1">
-                              <p className="font-display text-2xl font-light leading-none text-charcoal-700">
-                                {date.month}
-                              </p>
-                              <p className="mt-2 text-[10px] font-semibold uppercase tracking-wide4 text-champagne-600">
-                                {date.weekday} · {date.year}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pb-1 text-[13px] text-muted">
-                            <span className="inline-flex items-center gap-1.5">
-                              <Clock className="h-3.5 w-3.5 shrink-0 text-champagne-600" aria-hidden="true" />
-                              {formatTime(b.start_time)} – {formatTime(b.end_time)}
-                            </span>
-                            <span className="inline-flex min-w-0 items-start gap-1.5">
-                              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-champagne-600" aria-hidden="true" />
-                              <span className="min-w-0 break-words">{b.location}</span>
-                            </span>
-                          </div>
-                        </div>
-
-                        {b.customer_notes && (
-                          <p className="mt-5 break-words border-l border-champagne-400/70 pl-4 font-display text-[15px] italic leading-relaxed text-charcoal-700">
-                            &ldquo;{b.customer_notes}&rdquo;
-                          </p>
-                        )}
-
-                        {/* Price + actions */}
-                        <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-line pt-5 sm:mt-7">
-                          <div>
-                            <p className="text-[10px] font-semibold uppercase tracking-wide4 text-muted">Total</p>
-                            <p className="mt-2 font-display text-3xl font-light leading-none text-charcoal">
-                              {formatPrice(b.amount_pence, b.currency)}
-                            </p>
-                          </div>
-                          <div className="flex flex-wrap gap-2.5">
-                            {['pending', 'awaiting_payment', 'confirmed'].includes(b.booking_status) &&
-                              b.booking_date >= new Date().toISOString().slice(0, 10) && (
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => setCancelTarget(b)}
-                                  className="text-error hover:bg-error-light hover:text-error-dark"
-                                >
-                                  Cancel
-                                </Button>
-                              )}
-                            {['completed', 'cancelled'].includes(b.booking_status) && b.packages?.slug && (
-                              <Button variant="secondary" size="sm" onClick={() => rebook(b)}>
-                                Book again <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.article>
-                );
-              })}
-            </div>
-          )}
-
-          {(specialRequests ?? []).length > 0 && (
-            <div className="mt-10 border-t border-line pt-8">
-              <div>
-                <p className="eyebrow-dark">Bespoke</p>
-                <h2 className="mt-3 font-display text-2xl font-light leading-tight tracking-editorial text-charcoal sm:text-3xl">
-                  Special shoot <span className="italic font-light text-champagne-600">requests</span>
-                </h2>
-                <p className="mt-2 text-sm text-muted">Custom requests you sent and quotes from the studio.</p>
-              </div>
-              <div className="mt-6 grid gap-4">
-                {(specialRequests ?? []).map((r) => (
-                  <div key={r.id} className="overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-                      <div className="flex min-w-0 gap-4">
-                        {r.reference_image_url ? (
-                          <img
-                            src={r.reference_image_url}
-                            alt={r.shoot_type}
-                            className="h-20 w-20 shrink-0 rounded-xl object-cover ring-1 ring-line sm:h-24 sm:w-24"
-                          />
-                        ) : null}
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2.5">
-                            <h3 className="font-display text-xl font-light tracking-editorial text-charcoal">
-                              {r.shoot_type}
-                            </h3>
-                            <span
-                              className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] ${
-                                r.status === 'quoted'
-                                  ? 'bg-blue-50 text-blue-700'
-                                  : r.status === 'accepted'
-                                    ? 'bg-success-light text-success-dark'
-                                    : r.status === 'declined'
-                                      ? 'bg-error-light text-error-dark'
-                                      : r.status === 'closed'
-                                        ? 'bg-ivory-200 text-charcoal-700'
-                                        : 'bg-amber-50 text-amber-700'
-                              }`}
-                            >
-                              {r.status}
-                            </span>
-                          </div>
-                          <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-muted">{r.description}</p>
-                          {r.admin_note && (
-                            <p className="mt-2.5 text-[13px] leading-relaxed text-charcoal-700">
-                              <span className="font-semibold">Studio reply:</span> {r.admin_note}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="shrink-0 border-t border-line pt-4 sm:border-0 sm:pt-0 sm:text-right">
-                        {r.quoted_price_pence != null ? (
-                          <p className="font-display text-2xl font-light leading-none text-charcoal">
-                            {formatPrice(r.quoted_price_pence, r.currency)}
-                          </p>
-                        ) : (
-                          <p className="text-sm text-muted">Awaiting quote</p>
-                        )}
-                        <p className="mt-2 text-xs uppercase tracking-[0.16em] text-muted">
-                          {r.preferred_date ? formatDate(r.preferred_date) : 'No date requested'}
-                        </p>
-                      </div>
-                    </div>
-                    {r.status === 'accepted' && (
-                      <div className="mt-4 flex items-start gap-3 rounded-xl border border-success/20 bg-success-light/50 p-3">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success-dark" />
-                        <div>
-                          <p className="text-[13px] font-semibold text-success-dark">Your request was accepted</p>
-                          <p className="mt-0.5 text-xs leading-5 text-charcoal-700">
-                            The studio has approved your custom shoot.{' '}
-                            {r.admin_note
-                              ? 'See the studio reply above for next steps.'
-                              : 'They will be in touch to arrange the booking.'}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {cancelError && (
-            <p
-              className="mt-6 break-words rounded-xl border border-error/20 bg-error-light px-4 py-3 text-sm text-error-dark"
-              role="alert"
-            >
-              {cancelError}
-            </p>
-          )}
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <label className="relative flex-1">
+            <span className="sr-only">Search by booking reference</span>
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+            <input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Booking reference" className={`${field} w-full pl-11`} />
+          </label>
+          <select aria-label="Filter by status" value={tab} onChange={(e) => { setTab(e.target.value as 'all' | BookingStatus); setPage(1); }} className={field}>
+            {TABS.map((t) => (
+              <option key={t.key} value={t.key}>{t.key === 'all' ? 'All statuses' : t.label}</option>
+            ))}
+          </select>
+          <input type="date" aria-label="Filter by date" value={dateFilter} onChange={(e) => { setDateFilter(e.target.value); setPage(1); }} className={field} />
         </div>
-
-        <ConfirmDialog
-          open={Boolean(cancelTarget)}
-          onClose={() => {
-            setCancelTarget(null);
-            setCancelError('');
-          }}
-          onConfirm={cancelBooking}
-          title="Cancel this booking?"
-          message={
-            cancelTarget
-              ? `Booking ${cancelTarget.booking_reference} on ${formatDate(cancelTarget.booking_date)} will be cancelled. Refund eligibility depends on the cancellation policy.`
-              : ''
-          }
-          confirmLabel="Cancel booking"
-          destructive
-          loading={cancelling}
-        />
+        {(specialRequests?.length ?? 0) > 0 && (
+          <a href="#special-requests" className="inline-block text-sm text-champagne-700 underline underline-offset-4">
+            See your {specialRequests?.length} special {specialRequests?.length === 1 ? 'request' : 'requests'}
+          </a>
+        )}
       </div>
-    </motion.div>
+
+      {isLoading ? (
+        <TableSkeleton rows={4} />
+      ) : isError ? (
+        <div role="alert" className="py-8 text-center">
+          <p className="mb-4 text-charcoal">We couldn’t load your bookings.</p>
+          <Button size="sm" onClick={() => refetch()}>Try again</Button>
+        </div>
+      ) : all.length === 0 ? (
+        <EmptyState title="No bookings yet" description="Sessions you book will appear here." />
+      ) : list.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-line py-12 text-center">
+          <p className="mb-4 text-charcoal">
+            {view === 'upcoming' ? 'No upcoming bookings' : 'No past bookings'}
+            {tab !== 'all' || q || dateFilter ? ' match these filters.' : '.'}
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            {lists[other].length > 0 && (
+              <Button size="sm" onClick={() => showView(other)}>
+                Show {lists[other].length} {other === 'past' ? 'past' : 'upcoming'}
+              </Button>
+            )}
+            {(tab !== 'all' || q || dateFilter) && (
+              <Button size="sm" variant="secondary" onClick={clearFilters}>Clear filters</Button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <>
+            <ul className="space-y-4">
+              {visible.map((b) => (
+                <li key={b.id} className="flex flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-card sm:flex-row">
+                  <div className="relative h-44 shrink-0 bg-ivory-200 sm:h-auto sm:w-52">
+                    {b.packages?.cover_image_url ? (
+                      <img src={b.packages.cover_image_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                    ) : (
+                      <Camera className="absolute inset-0 m-auto h-6 w-6 text-champagne-600" aria-hidden="true" />
+                    )}
+                    <p className="absolute left-3 top-3 rounded-2xl bg-white px-3 py-2 text-center text-charcoal shadow-card">
+                      <span className="block font-display text-3xl leading-none">{Number(b.booking_date.slice(8, 10))}</span>
+                      <span className="text-xs">
+                        {new Date(`${b.booking_date}T00:00:00`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="min-w-0 flex-1 p-5 sm:p-6">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <h3 className="font-display text-2xl font-light leading-tight text-charcoal">{b.packages?.name ?? 'Photoshoot'}</h3>
+                      <BookingStatusBadge status={b.booking_status} />
+                    </div>
+                    <p className="mt-2 text-base font-medium text-charcoal">
+                      {formatDate(b.booking_date)}, {formatTime(b.start_time)} to {formatTime(b.end_time)}
+                    </p>
+                    <p className="mt-1 break-words text-sm text-muted">{b.location}</p>
+                    <p className="mt-1 break-all text-xs text-muted">Reference {b.booking_reference}</p>
+                    {b.customer_notes && <p className="mt-2 break-words text-sm italic text-muted">“{b.customer_notes}”</p>}
+
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      <p className="mr-auto font-display text-2xl text-charcoal">{formatPrice(b.amount_pence, b.currency)}</p>
+                      {['pending', 'awaiting_payment'].includes(b.booking_status) && b.payment_status !== 'paid' && (
+                        <Button size="sm" onClick={() => payBooking(b)} loading={payingId === b.id}>
+                          Complete payment
+                        </Button>
+                      )}
+                      {ACTIVE.includes(b.booking_status) && b.booking_date >= today && (
+                        <Button variant="ghost" size="sm" onClick={() => setCancelTarget(b)} className="text-error hover:bg-error-light">
+                          Cancel booking
+                        </Button>
+                      )}
+                      {['completed', 'cancelled'].includes(b.booking_status) && b.packages?.slug && (
+                        <Button variant="secondary" size="sm" onClick={() => rebook(b)}>Book again</Button>
+                      )}
+                    </div>
+                    {payError?.id === b.id && <p role="alert" className="mt-2 text-sm text-error-dark">{payError.text}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+          <nav aria-label="Booking pages" className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted" aria-live="polite">
+              {start + 1} to {start + visible.length} of {list.length}
+            </p>
+            {pageCount > 1 && (
+              <div className="flex flex-wrap items-center gap-1">
+                <button type="button" disabled={current === 1} onClick={() => goToPage(current - 1)} className={`${field} disabled:opacity-40`}>
+                  Previous
+                </button>
+                {Array.from({ length: pageCount }, (_, i) => i + 1)
+                  .filter((n) => n === 1 || n === pageCount || Math.abs(n - current) <= 1)
+                  .map((n, i, shown) => (
+                    <span key={n} className="flex items-center gap-1">
+                      {i > 0 && n - shown[i - 1] > 1 && <span className="px-1 text-muted">…</span>}
+                      <button
+                        type="button"
+                        aria-label={`Page ${n}`}
+                        aria-current={n === current ? 'page' : undefined}
+                        onClick={() => goToPage(n)}
+                        className={`h-11 w-11 rounded-full text-sm ${n === current ? 'bg-ink text-ivory-100' : 'text-charcoal hover:bg-ivory-200'}`}
+                      >
+                        {n}
+                      </button>
+                    </span>
+                  ))}
+                <button type="button" disabled={current === pageCount} onClick={() => goToPage(current + 1)} className={`${field} disabled:opacity-40`}>
+                  Next
+                </button>
+              </div>
+            )}
+          </nav>
+        </>
+      )}
+
+      {(specialRequests?.length ?? 0) > 0 && (
+        <section id="special-requests" className="scroll-mt-6">
+          <h2 className="border-b border-charcoal pb-3 font-display text-2xl font-light text-charcoal">Special requests</h2>
+          <ul>
+            {specialRequests?.map((r) => (
+              <li key={r.id} className="flex gap-4 border-b border-line py-5">
+                {r.reference_image_url && (
+                  <img src={r.reference_image_url} alt={`Reference for ${r.shoot_type}`} className="h-20 w-20 shrink-0 rounded-xl object-cover" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <h3 className="font-display text-xl text-charcoal">{r.shoot_type}</h3>
+                    <p className="font-display text-xl text-charcoal">
+                      {r.quoted_price_pence != null ? formatPrice(r.quoted_price_pence, r.currency) : 'Awaiting quote'}
+                    </p>
+                  </div>
+                  <p className="text-sm capitalize text-champagne-700">{r.status.replace(/_/g, ' ')}</p>
+                  <p className="text-sm text-muted">{r.preferred_date ? formatDate(r.preferred_date) : 'No date requested'}</p>
+                  <p className="mt-2 line-clamp-2 text-sm text-muted">{r.description}</p>
+                  {r.admin_note && <p className="mt-2 text-sm text-charcoal">Studio reply: {r.admin_note}</p>}
+                  {r.status === 'accepted' && !r.admin_note && (
+                    <p className="mt-2 text-sm text-success-dark">Accepted. The studio will be in touch to arrange the booking.</p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(cancelTarget)}
+        onClose={() => setCancelTarget(null)}
+        onConfirm={cancelBooking}
+        title="Cancel this booking?"
+        message={
+          cancelTarget
+            ? `Booking ${cancelTarget.booking_reference} on ${formatDate(cancelTarget.booking_date)} will be cancelled. Refund eligibility depends on the cancellation policy.`
+            : ''
+        }
+        confirmLabel="Cancel booking"
+        destructive
+        loading={cancelling}
+      />
+    </div>
   );
 }

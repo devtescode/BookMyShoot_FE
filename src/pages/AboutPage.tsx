@@ -104,10 +104,10 @@ export function AboutPage() {
             transition={{ duration: 0.8, delay: 0.4 }}
             className="mt-14 flex items-center gap-4 border-t border-hairline pt-6"
           >
-            <span className="font-sans text-[10px] uppercase tracking-wide4 text-stone">Manchester, UK</span>
+            <span className="font-sans text-xs uppercase tracking-wide4 text-stone">Manchester, UK</span>
             <span className="h-px w-10 bg-champagne-400/60" aria-hidden="true" />
-            <span className="font-sans text-[10px] uppercase tracking-wide4 text-stone">Est. 2012</span>
-            <span className="ml-auto hidden items-center gap-2 font-sans text-[10px] uppercase tracking-wide4 text-stone sm:flex">
+            <span className="font-sans text-xs uppercase tracking-wide4 text-stone">Est. 2012</span>
+            <span className="ml-auto hidden items-center gap-2 font-sans text-xs uppercase tracking-wide4 text-stone sm:flex">
               Scroll
               <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
@@ -147,7 +147,7 @@ export function AboutPage() {
                 {stats.map((stat) => (
                   <div key={stat.label} className="min-w-0">
                     <p className="font-display text-3xl font-light text-champagne-600 sm:text-4xl">{stat.value}</p>
-                    <p className="mt-2 text-[10px] uppercase tracking-wide3 text-muted">{stat.label}</p>
+                    <p className="mt-2 text-xs uppercase tracking-wide3 text-muted">{stat.label}</p>
                   </div>
                 ))}
               </div>
@@ -164,7 +164,7 @@ export function AboutPage() {
                       loading="lazy"
                     />
                   </div>
-                  <figcaption className="mt-3 flex items-center gap-3 text-[10px] uppercase tracking-wide3 text-muted">
+                  <figcaption className="mt-3 flex items-center gap-3 text-xs uppercase tracking-wide3 text-muted">
                     <span className="h-px w-6 bg-champagne-400" aria-hidden="true" />
                     Portrait / Manchester
                   </figcaption>
@@ -179,7 +179,7 @@ export function AboutPage() {
                       loading="lazy"
                     />
                   </div>
-                  <figcaption className="mt-3 flex items-center gap-3 text-[10px] uppercase tracking-wide3 text-muted">
+                  <figcaption className="mt-3 flex items-center gap-3 text-xs uppercase tracking-wide3 text-muted">
                     <span className="h-px w-6 bg-champagne-400" aria-hidden="true" />
                     The detail
                   </figcaption>

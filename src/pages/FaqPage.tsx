@@ -89,7 +89,7 @@ export function FaqPage() {
                       aria-controls={`faq-panel-${i}`}
                       id={`faq-trigger-${i}`}
                     >
-                      <span className="mt-1 w-7 shrink-0 font-sans text-[11px] font-medium tracking-[0.18em] text-champagne-600">
+                      <span className="mt-1 w-7 shrink-0 font-sans text-xs font-medium tracking-[0.18em] text-champagne-600">
                         {number}
                       </span>
                       <span className="min-w-0 flex-1 font-display text-[1.35rem] leading-snug text-charcoal transition-colors duration-300 group-hover:text-charcoal-700 sm:text-2xl">

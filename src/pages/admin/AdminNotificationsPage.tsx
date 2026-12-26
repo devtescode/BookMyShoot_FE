@@ -153,7 +153,7 @@ export function AdminNotificationsPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne-700">Customer messaging</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-champagne-700">Customer messaging</p>
           <h1 className="mt-2 font-display text-3xl font-semibold text-charcoal">Notifications</h1>
           <p className="mt-1 text-sm text-muted">Send, edit, and remove in-app announcements for your customers.</p>
         </div>
@@ -169,7 +169,7 @@ export function AdminNotificationsPage() {
       <div className="rounded-[24px] border border-line bg-white p-6 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne-700">Message inbox</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-champagne-700">Message inbox</p>
             <h2 className="mt-2 font-display text-xl font-semibold text-charcoal">Customer message alerts</h2>
             <p className="mt-1 text-sm text-muted">Open a notification to jump to the exact special request conversation.</p>
           </div>
@@ -184,14 +184,14 @@ export function AdminNotificationsPage() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-medium text-charcoal">{n.title}</p>
-                    {!n.is_read && <span className="rounded-full bg-champagne-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide2 text-champagne-800">New</span>}
+                    {!n.is_read && <span className="rounded-full bg-champagne-100 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide2 text-champagne-800">New</span>}
                   </div>
                   <p className="mt-1 text-xs text-muted">{n.body}</p>
-                  <p className="mt-1 text-[11px] text-muted">{formatDateTime(n.created_at)}</p>
+                  <p className="mt-1 text-xs text-muted">{formatDateTime(n.created_at)}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  {n.link && <a href={n.link} onClick={async () => { if (!n.is_read) { await apiClient.patch(`/admin/message-notifications/${n.id}/read`, {}); queryClient.invalidateQueries({ queryKey: ['admin-inbox-notifications'] }); } }} className="rounded-full bg-charcoal px-3 py-1.5 text-[11px] font-medium text-ivory-100">Open</a>}
-                  {!n.is_read && <button type="button" onClick={async () => { await apiClient.patch(`/admin/message-notifications/${n.id}/read`, {}); queryClient.invalidateQueries({ queryKey: ['admin-inbox-notifications'] }); }} className="rounded-full border border-line px-3 py-1.5 text-[11px] font-medium text-charcoal">Mark read</button>}
+                  {n.link && <a href={n.link} onClick={async () => { if (!n.is_read) { await apiClient.patch(`/admin/message-notifications/${n.id}/read`, {}); queryClient.invalidateQueries({ queryKey: ['admin-inbox-notifications'] }); } }} className="rounded-full bg-charcoal px-3 py-1.5 text-xs font-medium text-ivory-100">Open</a>}
+                  {!n.is_read && <button type="button" onClick={async () => { await apiClient.patch(`/admin/message-notifications/${n.id}/read`, {}); queryClient.invalidateQueries({ queryKey: ['admin-inbox-notifications'] }); }} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-charcoal">Mark read</button>}
                 </div>
               </div>
             ))
@@ -203,7 +203,7 @@ export function AdminNotificationsPage() {
         <form onSubmit={submit} className="space-y-5 rounded-[24px] border border-line bg-white p-6 shadow-card sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne-700">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-champagne-700">
                 {editingId ? 'Edit announcement' : 'Compose'}
               </p>
               <h2 className="mt-2 font-display text-xl font-semibold text-charcoal">
@@ -382,7 +382,7 @@ export function AdminNotificationsPage() {
 
         <aside className="space-y-5">
           <div className="rounded-[24px] border border-line bg-white p-6 shadow-card">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne-700">Live preview</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-champagne-700">Live preview</p>
             <p className="mt-2 text-sm text-muted">This is how it will look in the customer dashboard.</p>
             <div className="mt-5 rounded-2xl border border-line bg-ivory-50/50 p-4">
               <div className="flex items-start gap-3">
@@ -392,7 +392,7 @@ export function AdminNotificationsPage() {
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-charcoal">{title.trim() || 'Notification title'}</p>
                   <p className="mt-1 text-sm leading-6 text-muted">{body.trim() || 'Your message will appear here.'}</p>
-                  <p className="mt-2 text-[11px] text-muted">Just now</p>
+                  <p className="mt-2 text-xs text-muted">Just now</p>
                 </div>
               </div>
             </div>
@@ -402,7 +402,7 @@ export function AdminNotificationsPage() {
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-display text-lg font-semibold text-charcoal">Sent announcements</h2>
               {announcements && announcements.length > 0 && (
-                <span className="rounded-full bg-ivory-200 px-2 py-0.5 text-[11px] font-medium text-charcoal-700">
+                <span className="rounded-full bg-ivory-200 px-2 py-0.5 text-xs font-medium text-charcoal-700">
                   {announcements.length}
                 </span>
               )}
@@ -428,7 +428,7 @@ export function AdminNotificationsPage() {
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium text-charcoal">{n.title}</p>
                           <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-muted">{n.body}</p>
-                          <p className="mt-1 text-[11px] text-muted">
+                          <p className="mt-1 text-xs text-muted">
                             {n.audience === 'all' ? 'Everyone' : `${n.recipient_count} selected`} · {n.recipient_count} sent · {formatDateTime(n.created_at)}
                           </p>
                         </div>
@@ -437,14 +437,14 @@ export function AdminNotificationsPage() {
                         <button
                           type="button"
                           onClick={() => startEdit(n)}
-                          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium text-charcoal transition-colors hover:bg-ivory-200"
+                          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-charcoal transition-colors hover:bg-ivory-200"
                         >
                           <Pencil className="h-3 w-3" /> Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => remove(n)}
-                          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium text-muted transition-colors hover:bg-error-light hover:text-error"
+                          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:bg-error-light hover:text-error"
                         >
                           <Trash2 className="h-3 w-3" /> Delete
                         </button>

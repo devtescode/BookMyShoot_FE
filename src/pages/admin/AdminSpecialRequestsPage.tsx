@@ -237,7 +237,7 @@ export function AdminSpecialRequestsPage() {
     <motion.div initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne-700">Custom bookings</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-champagne-700">Custom bookings</p>
           <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-charcoal sm:text-3xl">Special shoot requests</h1>
           <p className="mt-1.5 text-sm text-muted">Review custom shoot requests, send a quote, and let customers know when they're accepted.</p>
         </div>
@@ -273,7 +273,7 @@ export function AdminSpecialRequestsPage() {
             <button
               key={v}
               onClick={() => setFilter(v)}
-              className={`rounded-full px-3.5 py-2 text-[11px] font-semibold uppercase tracking-wide2 transition-all ${filter === v ? 'bg-charcoal text-ivory-100 shadow-sm' : 'border border-line bg-ivory-50 text-charcoal-700 hover:border-champagne-300 hover:bg-white'}`}
+              className={`rounded-full px-3.5 py-2 text-xs font-semibold uppercase tracking-wide2 transition-all ${filter === v ? 'bg-charcoal text-ivory-100 shadow-sm' : 'border border-line bg-ivory-50 text-charcoal-700 hover:border-champagne-300 hover:bg-white'}`}
             >
               {v === 'all' ? 'All' : STATUS_OPTIONS.find((s) => s.value === v)?.label}
             </button>
@@ -325,7 +325,7 @@ export function AdminSpecialRequestsPage() {
                         <p className="mt-1 text-xs text-muted">{customerName(r)} · {formatDateTime(r.created_at)}</p>
                       </div>
                     </div>
-                    <span className={`inline-flex rounded-full px-3 py-1 text-[11px] font-semibold capitalize ring-1 ${statusClasses[r.status]}`}>{r.status}</span>
+                    <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ring-1 ${statusClasses[r.status]}`}>{r.status}</span>
                   </div>
                   <p className="mt-3 line-clamp-2 text-sm leading-6 text-muted">{r.description}</p>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -343,7 +343,7 @@ export function AdminSpecialRequestsPage() {
                         onClick={() => accept(r)}
                         title={r.status === 'accepted' ? 'Resend acceptance notice' : 'Accept and notify customer'}
                         aria-label={r.status === 'accepted' ? 'Resend acceptance notice' : 'Accept and notify customer'}
-                        className="inline-flex h-7 items-center gap-1 rounded-full border border-success/20 bg-success-light/70 px-2.5 text-[10px] font-semibold uppercase tracking-wide2 text-success-dark transition-colors hover:bg-success-light disabled:opacity-60"
+                        className="inline-flex h-7 items-center gap-1 rounded-full border border-success/20 bg-success-light/70 px-2.5 text-xs font-semibold uppercase tracking-wide2 text-success-dark transition-colors hover:bg-success-light disabled:opacity-60"
                       >
                         <CheckCircle2 className="h-3 w-3" />
                         {acceptingId === r.id ? '...' : 'Accept'}
@@ -354,7 +354,7 @@ export function AdminSpecialRequestsPage() {
                         onClick={() => setCompleteTarget(r)}
                         title="Mark as completed"
                         aria-label="Mark as completed"
-                        className="inline-flex h-7 items-center gap-1 rounded-full border border-champagne-200 bg-champagne-50 px-2.5 text-[10px] font-semibold uppercase tracking-wide2 text-champagne-800 transition-colors hover:bg-champagne-100 disabled:opacity-50"
+                        className="inline-flex h-7 items-center gap-1 rounded-full border border-champagne-200 bg-champagne-50 px-2.5 text-xs font-semibold uppercase tracking-wide2 text-champagne-800 transition-colors hover:bg-champagne-100 disabled:opacity-50"
                       >
                         <BadgeCheck className="h-3 w-3" />
                         Done
@@ -365,7 +365,7 @@ export function AdminSpecialRequestsPage() {
                         onClick={() => setDeclineTarget(r)}
                         title="Decline and notify customer"
                         aria-label="Decline and notify customer"
-                        className="inline-flex h-7 items-center gap-1 rounded-full border border-error/20 bg-error-light/60 px-2.5 text-[10px] font-semibold uppercase tracking-wide2 text-error-dark transition-colors hover:bg-error-light disabled:opacity-50"
+                        className="inline-flex h-7 items-center gap-1 rounded-full border border-error/20 bg-error-light/60 px-2.5 text-xs font-semibold uppercase tracking-wide2 text-error-dark transition-colors hover:bg-error-light disabled:opacity-50"
                       >
                         <CircleX className="h-3 w-3" />
                         Decline
@@ -388,14 +388,14 @@ export function AdminSpecialRequestsPage() {
               <div className="space-y-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne-700">Request details</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-champagne-700">Request details</p>
                     <h2 className="mt-2 font-display text-xl font-semibold text-charcoal">{selected.shoot_type}</h2>
                     <p className="mt-1 truncate text-sm text-muted">{customerName(selected)} · {selected.customers?.email}</p>
                   </div>
                   <button onClick={() => setSelected(null)} className="shrink-0 rounded-full p-2 text-muted hover:bg-ivory-100 hover:text-charcoal" aria-label="Close details"><X className="h-4 w-4" /></button>
                 </div>
 
-                <span className={`inline-flex rounded-full px-3 py-1 text-[11px] font-semibold capitalize ring-1 ${statusClasses[selected.status]}`}>{selected.status}</span>
+                <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ring-1 ${statusClasses[selected.status]}`}>{selected.status}</span>
 
                 {selected.reference_image_url && (
                   <a href={selected.reference_image_url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-line bg-ivory-100">
@@ -411,7 +411,7 @@ export function AdminSpecialRequestsPage() {
                 <div className="rounded-xl border border-line bg-white p-4">
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Customer profile</p>
-                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold ${hasProfile(selected) ? 'bg-success-light text-success-dark' : 'bg-ivory-200 text-charcoal-600'}`}>
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${hasProfile(selected) ? 'bg-success-light text-success-dark' : 'bg-ivory-200 text-charcoal-600'}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${hasProfile(selected) ? 'bg-green-500' : 'bg-charcoal-300'}`} />
                       {hasProfile(selected) ? 'Profile added' : 'No profile details'}
                     </span>
@@ -454,7 +454,7 @@ export function AdminSpecialRequestsPage() {
                         onClick={() => accept(selected)}
                         disabled={acceptingId === selected.id}
                         title={selected.status === 'accepted' ? 'Resend acceptance notice' : 'Accept and notify customer'}
-                        className="inline-flex h-8 items-center gap-1 rounded-full border border-success/20 bg-success-light/70 px-3 text-[10px] font-semibold uppercase tracking-wide2 text-success-dark hover:bg-success-light disabled:opacity-60"
+                        className="inline-flex h-8 items-center gap-1 rounded-full border border-success/20 bg-success-light/70 px-3 text-xs font-semibold uppercase tracking-wide2 text-success-dark hover:bg-success-light disabled:opacity-60"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         {acceptingId === selected.id ? '...' : selected.status === 'accepted' ? 'Resend' : 'Accept'}
@@ -464,7 +464,7 @@ export function AdminSpecialRequestsPage() {
                         onClick={() => setCompleteTarget(selected)}
                         disabled={completingId === selected.id || selected.status === 'completed'}
                         title="Mark as completed"
-                        className="inline-flex h-8 items-center gap-1 rounded-full border border-champagne-200 bg-champagne-50 px-3 text-[10px] font-semibold uppercase tracking-wide2 text-champagne-800 hover:bg-champagne-100 disabled:opacity-50"
+                        className="inline-flex h-8 items-center gap-1 rounded-full border border-champagne-200 bg-champagne-50 px-3 text-xs font-semibold uppercase tracking-wide2 text-champagne-800 hover:bg-champagne-100 disabled:opacity-50"
                       >
                         <BadgeCheck className="h-3.5 w-3.5" />
                         {selected.status === 'completed' ? 'Completed' : 'Complete'}
@@ -474,7 +474,7 @@ export function AdminSpecialRequestsPage() {
                         onClick={() => setDeclineTarget(selected)}
                         disabled={decliningId === selected.id || selected.status === 'declined'}
                         title="Decline and notify customer"
-                        className="inline-flex h-8 items-center gap-1 rounded-full border border-error/20 bg-error-light/60 px-3 text-[10px] font-semibold uppercase tracking-wide2 text-error-dark hover:bg-error-light disabled:opacity-50"
+                        className="inline-flex h-8 items-center gap-1 rounded-full border border-error/20 bg-error-light/60 px-3 text-xs font-semibold uppercase tracking-wide2 text-error-dark hover:bg-error-light disabled:opacity-50"
                       >
                         <CircleX className="h-3.5 w-3.5" />
                         Decline
@@ -486,11 +486,11 @@ export function AdminSpecialRequestsPage() {
                 <div className="border-t border-line pt-5">
                   <div className="mb-4 flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne-700">Conversation</p>
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-champagne-700">Conversation</p>
                       <p className="mt-1 text-xs text-muted">Message the customer about this request. They see replies in their dashboard.</p>
                     </div>
                     {(unreadSummary?.byRequest?.[selected.id] ?? 0) > 0 && (
-                      <span className="inline-flex items-center rounded-full bg-charcoal px-2.5 py-1 text-[10px] font-semibold text-ivory-100">
+                      <span className="inline-flex items-center rounded-full bg-charcoal px-2.5 py-1 text-xs font-semibold text-ivory-100">
                         {unreadSummary!.byRequest[selected.id]} unread
                       </span>
                     )}
@@ -513,7 +513,7 @@ export function AdminSpecialRequestsPage() {
                 </div>
 
                 <div className="border-t border-line pt-5">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne-700">Or send an update / quote</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-champagne-700">Or send an update / quote</p>
                   <div className="mt-4 space-y-4">
                     <div>
                       <label className="mb-2 block text-sm font-medium text-charcoal">Quoted price (GBP)</label>

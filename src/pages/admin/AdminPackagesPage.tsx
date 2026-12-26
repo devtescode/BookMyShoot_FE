@@ -157,7 +157,7 @@ export function AdminPackagesPage() {
   const formFields = (f: FormState, set: (patch: Partial<FormState>) => void) => (
     <div className="space-y-6">
       <div className="rounded-2xl border border-line bg-ivory-50/60 p-4 sm:p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne-700">Shoot details</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-700">Shoot details</p>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
           <div>
             <Select label="Shoot type" value={f.shoot_type} onChange={(e) => set({ shoot_type: e.target.value })}>
@@ -185,11 +185,11 @@ export function AdminPackagesPage() {
       </div>
 
       <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne-700">Pricing & session</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-700">Pricing & session</p>
         <div className="mt-4 grid gap-5 sm:grid-cols-3">
           <div>
             <Input label="Price (GBP)" type="number" min={0} step="0.01" value={f.price_pounds} onChange={(e) => set({ price_pounds: e.target.value })} placeholder="0.00" />
-            <p className="mt-1.5 text-[11px] text-muted">Amount customers pay for this shoot.</p>
+            <p className="mt-1.5 text-xs text-muted">Amount customers pay for this shoot.</p>
           </div>
           <Input label="Duration (minutes)" type="number" min={15} value={f.duration_minutes} onChange={(e) => set({ duration_minutes: e.target.value })} />
           <Input label="Edited photos" type="number" min={1} value={f.num_edited_photos} onChange={(e) => set({ num_edited_photos: e.target.value })} />
@@ -200,7 +200,7 @@ export function AdminPackagesPage() {
       </div>
 
       <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne-700">Cover image</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-700">Cover image</p>
         <p className="mt-1 text-xs text-muted">This photo is shown on the packages/services cards.</p>
         <div className="mt-4">
           {f.cover_image_url ? (
@@ -229,7 +229,7 @@ export function AdminPackagesPage() {
       </div>
 
       <div className="rounded-2xl border border-line bg-ivory-50/60 p-4 sm:p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne-700">Display settings</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-700">Display settings</p>
         <p className="mt-1 text-xs text-muted">Control where this shoot package appears on the website.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-4 transition-colors ${f.available ? 'border-champagne-300 bg-champagne-50/70' : 'border-line bg-white hover:bg-ivory-50'}`}>
@@ -257,7 +257,7 @@ export function AdminPackagesPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne-700">Services</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-champagne-700">Services</p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-charcoal">Shoot Packages</h1>
           <p className="mt-1 text-sm text-muted">Add shoot types, set prices, upload cover photos, and control what customers can book.</p>
         </div>
@@ -266,15 +266,15 @@ export function AdminPackagesPage() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-line bg-white px-4 py-4 shadow-card">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Total packages</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Total packages</p>
           <p className="mt-2 font-display text-2xl font-semibold text-charcoal">{(packages ?? []).length}</p>
         </div>
         <div className="rounded-2xl border border-line bg-white px-4 py-4 shadow-card">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Live for booking</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Live for booking</p>
           <p className="mt-2 font-display text-2xl font-semibold text-success-dark">{activeCount}</p>
         </div>
         <div className="rounded-2xl border border-line bg-white px-4 py-4 shadow-card">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Featured</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Featured</p>
           <p className="mt-2 font-display text-2xl font-semibold text-champagne-700">{(packages ?? []).filter((p) => p.featured).length}</p>
         </div>
       </div>
@@ -284,7 +284,7 @@ export function AdminPackagesPage() {
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-line bg-white shadow-card">
           <table className="w-full min-w-[760px] text-left text-sm">
-            <thead><tr className="border-b border-line bg-ivory-50/70 text-[11px] uppercase tracking-[0.14em] text-muted"><th className="px-6 py-4 font-semibold">Shoot type</th><th className="px-6 py-4 font-semibold">Price</th><th className="px-6 py-4 font-semibold">Session</th><th className="px-6 py-4 font-semibold">Display</th><th className="px-6 py-4 font-semibold text-right">Actions</th></tr></thead>
+            <thead><tr className="border-b border-line bg-ivory-50/70 text-xs uppercase tracking-[0.14em] text-muted"><th className="px-6 py-4 font-semibold">Shoot type</th><th className="px-6 py-4 font-semibold">Price</th><th className="px-6 py-4 font-semibold">Session</th><th className="px-6 py-4 font-semibold">Display</th><th className="px-6 py-4 font-semibold text-right">Actions</th></tr></thead>
             <tbody className="divide-y divide-line">
               {(packages ?? []).map((p) => (
                 <tr key={p.id} className="hover:bg-ivory-100/60">
@@ -310,8 +310,8 @@ export function AdminPackagesPage() {
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex flex-wrap gap-1.5">
-                      <span className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${p.available ? 'bg-success-light text-success-dark' : 'bg-ivory-200 text-charcoal-600'}`}>{p.available ? 'Live on site' : 'Hidden'}</span>
-                      {p.featured && <span className="inline-flex items-center gap-1 rounded-full bg-champagne-100 px-2.5 py-1 text-[11px] font-medium text-champagne-700"><Star className="h-3 w-3" /> Homepage</span>}
+                      <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${p.available ? 'bg-success-light text-success-dark' : 'bg-ivory-200 text-charcoal-600'}`}>{p.available ? 'Live on site' : 'Hidden'}</span>
+                      {p.featured && <span className="inline-flex items-center gap-1 rounded-full bg-champagne-100 px-2.5 py-1 text-xs font-medium text-champagne-700"><Star className="h-3 w-3" /> Homepage</span>}
                     </div>
                   </td>
                   <td className="px-6 py-4 text-right">

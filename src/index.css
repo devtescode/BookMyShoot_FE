@@ -44,42 +44,42 @@
   }
 
   .eyebrow {
-    @apply text-[10px] font-medium uppercase tracking-wide4 text-champagne-400;
+    @apply text-xs font-medium uppercase tracking-wide3 text-champagne-400;
   }
 
   .eyebrow-dark {
-    @apply text-[10px] font-medium uppercase tracking-wide4 text-champagne-600;
+    @apply text-xs font-medium uppercase tracking-wide3 text-champagne-600;
   }
 
   .display-hero {
     font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: clamp(3.4rem, 8.2vw, 8.5rem);
-    line-height: 0.9;
-    letter-spacing: -0.035em;
+    font-size: clamp(2.75rem, 6.4vw, 6.5rem);
+    line-height: 0.96;
+    letter-spacing: -0.03em;
     font-weight: 300;
   }
 
   .display-xl {
     font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: clamp(3rem, 6.4vw, 6.75rem);
-    line-height: 0.94;
-    letter-spacing: -0.03em;
-    font-weight: 300;
-  }
-
-  .display-lg {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: clamp(2.4rem, 4.6vw, 4.75rem);
+    font-size: clamp(2.35rem, 5vw, 5.25rem);
     line-height: 1;
     letter-spacing: -0.025em;
     font-weight: 300;
   }
 
+  .display-lg {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(2rem, 3.8vw, 4rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    font-weight: 300;
+  }
+
   .display-md {
     font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: clamp(1.9rem, 3vw, 3rem);
-    line-height: 1.06;
-    letter-spacing: -0.02em;
+    font-size: clamp(1.6rem, 2.6vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     font-weight: 400;
   }
 

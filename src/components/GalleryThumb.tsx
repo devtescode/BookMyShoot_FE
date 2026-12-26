@@ -39,7 +39,7 @@ export function GalleryThumb({ image, onOpen, eager }: GalleryThumbProps) {
           {image.title}
         </p>
         {image.caption && (
-          <p className="mt-1 text-[10px] uppercase tracking-wide2 text-ivory-200/75">
+          <p className="mt-1 text-xs uppercase tracking-wide2 text-ivory-200/75">
             {image.caption}
           </p>
         )}

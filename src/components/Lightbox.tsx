@@ -109,7 +109,7 @@ export function Lightbox({ images, index, onClose, onNavigate }: LightboxProps) 
                   {image.title}
                 </p>
                 {image.caption && (
-                  <p className="mt-1 text-[11px] uppercase tracking-wide2 text-stone">
+                  <p className="mt-1 text-xs uppercase tracking-wide2 text-stone">
                     {image.caption}
                   </p>
                 )}

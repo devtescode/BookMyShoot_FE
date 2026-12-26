@@ -108,7 +108,7 @@ export function AdminLayout() {
             <p className="truncate font-sans text-[13px] font-semibold tracking-[0.01em] text-ivory-100">
               BookMyShoot
             </p>
-            <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-ivory-200/45">
+            <p className="text-xs font-medium uppercase tracking-[0.22em] text-ivory-200/45">
               Admin Console
             </p>
           </div>
@@ -119,7 +119,7 @@ export function AdminLayout() {
         <div className="space-y-5">
           {navGroups.map((group) => (
             <div key={group.label}>
-              <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-200/35">
+              <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-200/35">
                 {group.label}
               </p>
               <div className="space-y-0.5">
@@ -151,7 +151,7 @@ export function AdminLayout() {
                       <span className="min-w-0 flex-1 truncate">{item.label}</span>
                       {badge > 0 && (
                         <span
-                          className={`ml-auto inline-flex min-w-[18px] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none ${
+                          className={`ml-auto inline-flex min-w-[18px] items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-semibold leading-none ${
                             active
                               ? 'bg-champagne-400/20 text-champagne-300'
                               : 'bg-white/[0.08] text-ivory-200/75'
@@ -171,12 +171,12 @@ export function AdminLayout() {
 
       <div className="border-t border-white/[0.07] p-3">
         <div className="mb-2 flex items-center gap-3 rounded-lg px-3 py-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-champagne-400/15 text-[11px] font-semibold text-champagne-300 ring-1 ring-champagne-400/20">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-champagne-400/15 text-xs font-semibold text-champagne-300 ring-1 ring-champagne-400/20">
             {initials}
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] font-medium text-ivory-100">{adminName}</p>
-            <p className="truncate text-[11px] text-ivory-200/45">{admin?.email ?? 'Signed in'}</p>
+            <p className="truncate text-xs text-ivory-200/45">{admin?.email ?? 'Signed in'}</p>
           </div>
         </div>
         <button
@@ -286,10 +286,10 @@ export function AdminLayout() {
             <div className="flex min-w-0 items-center gap-3">
               <div className="hidden min-w-0 text-right md:block">
                 <p className="truncate text-[13px] font-medium leading-tight text-charcoal">{adminName}</p>
-                <p className="text-[11px] leading-tight text-muted">Administrator</p>
+                <p className="text-xs leading-tight text-muted">Administrator</p>
               </div>
               <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-charcoal text-[11px] font-semibold tracking-wide text-champagne-200 ring-1 ring-charcoal/10"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-charcoal text-xs font-semibold tracking-wide text-champagne-200 ring-1 ring-charcoal/10"
                 aria-label={`Signed in as ${adminName}`}
                 title={adminName}
               >

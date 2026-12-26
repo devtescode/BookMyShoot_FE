@@ -191,12 +191,12 @@ export function PackageDetailPage() {
       <div className="border-b border-hairline px-6 py-7 sm:px-8 sm:py-9">
         <div className="flex flex-wrap items-center gap-2">
           {pkg.categories && (
-            <span className="border border-hairline px-2.5 py-1.5 text-[9px] font-medium uppercase tracking-wide4 text-champagne-300">
+            <span className="border border-hairline px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-wide4 text-champagne-300">
               {pkg.categories.name}
             </span>
           )}
           {pkg.featured && (
-            <span className="bg-champagne-400 px-2.5 py-1.5 text-[9px] font-medium uppercase tracking-wide4 text-charcoal">
+            <span className="bg-champagne-400 px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-wide4 text-charcoal">
               Featured
             </span>
           )}
@@ -214,7 +214,7 @@ export function PackageDetailPage() {
         <div className="divide-y divide-hairline">
           {stats.map((stat) => (
             <div key={stat.label} className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0">
-              <span className="inline-flex items-center gap-2.5 text-[11px] uppercase tracking-wide2 text-stone">
+              <span className="inline-flex items-center gap-2.5 text-xs uppercase tracking-wide2 text-stone">
                 <stat.icon className="h-3.5 w-3.5 text-champagne-300" />
                 {stat.label}
               </span>
@@ -265,7 +265,7 @@ export function PackageDetailPage() {
               </div>
               <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3">
                 <span className="font-display text-lg font-light text-charcoal">{img.title}</span>
-                <span className="text-[10px] uppercase tracking-wide2 text-muted">
+                <span className="text-xs uppercase tracking-wide2 text-muted">
                   {img.category_label ?? img.categories?.name ?? 'Portfolio'}
                 </span>
               </figcaption>
@@ -310,7 +310,7 @@ export function PackageDetailPage() {
             <h2 className="display-md mt-4 text-charcoal">Browse by category</h2>
           </div>
           {filteredPackages.length > 0 && (
-            <p className="text-[11px] uppercase tracking-wide2 text-muted">
+            <p className="text-xs uppercase tracking-wide2 text-muted">
               Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filteredPackages.length)} of {filteredPackages.length}
             </p>
           )}
@@ -322,7 +322,7 @@ export function PackageDetailPage() {
             role="tab"
             aria-selected={category === 'all'}
             onClick={() => chooseCategory('all')}
-            className={`min-h-11 shrink-0 border px-5 text-[11px] font-medium uppercase tracking-wide2 transition-all ${
+            className={`min-h-11 shrink-0 border px-5 text-xs font-medium uppercase tracking-wide2 transition-all ${
               category === 'all'
                 ? 'border-charcoal bg-charcoal text-ivory-100'
                 : 'border-line bg-ivory-50 text-charcoal-700 hover:border-champagne-400 hover:text-charcoal'
@@ -337,7 +337,7 @@ export function PackageDetailPage() {
               role="tab"
               aria-selected={category === item.value}
               onClick={() => chooseCategory(item.value)}
-              className={`min-h-11 shrink-0 border px-5 text-[11px] font-medium uppercase tracking-wide2 transition-all ${
+              className={`min-h-11 shrink-0 border px-5 text-xs font-medium uppercase tracking-wide2 transition-all ${
                 category === item.value
                   ? 'border-charcoal bg-charcoal text-ivory-100'
                   : 'border-line bg-ivory-50 text-charcoal-700 hover:border-champagne-400 hover:text-charcoal'
@@ -386,7 +386,7 @@ export function PackageDetailPage() {
                     <h3 className="font-display text-2xl font-light leading-tight text-charcoal">{item.name}</h3>
                     <span className="shrink-0 font-display text-xl font-medium text-charcoal">{formatPrice(item.price_pence)}</span>
                   </div>
-                  <div className="mt-3 flex items-center justify-between gap-3 text-[11px] uppercase tracking-wide2 text-muted">
+                  <div className="mt-3 flex items-center justify-between gap-3 text-xs uppercase tracking-wide2 text-muted">
                     <span>{formatDuration(item.duration_minutes)} · {item.num_edited_photos} edited photos</span>
                     <ArrowRight className={`h-4 w-4 shrink-0 text-champagne-600 ${reduceMotion ? '' : 'transition-transform duration-500 group-hover:translate-x-0.5'}`} />
                   </div>
@@ -472,12 +472,12 @@ export function PackageDetailPage() {
           {backLink}
           <div className="mt-10 flex flex-wrap items-center gap-2">
             {pkg.categories && (
-              <span className="border border-ivory-100/25 bg-charcoal-950/40 px-3 py-1.5 text-[9px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
+              <span className="border border-ivory-100/25 bg-charcoal-950/40 px-3 py-1.5 text-[10px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
                 {pkg.categories.name}
               </span>
             )}
             {pkg.featured && (
-              <span className="bg-champagne-400 px-3 py-1.5 text-[9px] font-medium uppercase tracking-wide4 text-charcoal">
+              <span className="bg-champagne-400 px-3 py-1.5 text-[10px] font-medium uppercase tracking-wide4 text-charcoal">
                 Featured
               </span>
             )}
@@ -490,7 +490,7 @@ export function PackageDetailPage() {
               {pkg.tagline}
             </p>
           )}
-          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-hairline pt-5 text-[11px] uppercase tracking-wide2 text-ivory-200/75">
+          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-hairline pt-5 text-xs uppercase tracking-wide2 text-ivory-200/75">
             <span className="inline-flex items-center gap-2">
               <Clock className="h-3.5 w-3.5 text-champagne-300" />
               {formatDuration(pkg.duration_minutes)}
@@ -534,7 +534,7 @@ export function PackageDetailPage() {
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-ink/95 px-5 py-3 backdrop-blur-lg lg:hidden">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-[9px] uppercase tracking-wide4 text-stone">Session price</p>
+            <p className="text-[10px] uppercase tracking-wide4 text-stone">Session price</p>
             <p className="font-display text-xl font-light text-ivory-100">{formatPrice(pkg.price_pence)}</p>
           </div>
           <ButtonLink to="/book/$slug" params={{ slug: pkg.slug }} size="md" className="shrink-0">

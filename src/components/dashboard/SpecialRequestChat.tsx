@@ -31,10 +31,10 @@ function initials(name: string) {
 }
 
 function StatusTicks({ status }: { status: SpecialRequestMessage['status'] | 'sending' }) {
-  if (status === 'sending') return <span className="inline-flex items-center gap-1 text-[10px] text-muted"><Clock className="h-3 w-3" aria-hidden="true" />Sending</span>;
-  if (status === 'sent') return <span className="inline-flex items-center gap-1 text-[10px] text-muted"><Check className="h-3 w-3" aria-hidden="true" />Sent</span>;
-  if (status === 'delivered') return <span className="inline-flex items-center gap-1 text-[10px] text-muted"><CheckCheck className="h-3 w-3" aria-hidden="true" />Delivered</span>;
-  return <span className="inline-flex items-center gap-1 text-[10px] text-champagne-700"><CheckCheck className="h-3 w-3" aria-hidden="true" />Read</span>;
+  if (status === 'sending') return <span className="inline-flex items-center gap-1 text-xs text-muted"><Clock className="h-3 w-3" aria-hidden="true" />Sending</span>;
+  if (status === 'sent') return <span className="inline-flex items-center gap-1 text-xs text-muted"><Check className="h-3 w-3" aria-hidden="true" />Sent</span>;
+  if (status === 'delivered') return <span className="inline-flex items-center gap-1 text-xs text-muted"><CheckCheck className="h-3 w-3" aria-hidden="true" />Delivered</span>;
+  return <span className="inline-flex items-center gap-1 text-xs text-champagne-700"><CheckCheck className="h-3 w-3" aria-hidden="true" />Read</span>;
 }
 
 export function SpecialRequestChat({
@@ -127,17 +127,17 @@ export function SpecialRequestChat({
             {otherAvatarUrl ? (
               <img src={otherAvatarUrl} alt={otherName} className="h-full w-full object-cover" />
             ) : (
-              <span className="text-[11px] font-semibold tracking-wide" aria-hidden="true">{initials(otherName)}</span>
+              <span className="text-xs font-semibold tracking-wide" aria-hidden="true">{initials(otherName)}</span>
             )}
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-ivory-50">{otherName}</p>
-            <p className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-[0.18em] text-ivory-100/50">
+            <p className="mt-0.5 truncate text-xs font-medium uppercase tracking-[0.18em] text-ivory-100/50">
               Special request conversation
             </p>
           </div>
         </div>
-        <span className="relative hidden shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-white/5 px-3 py-1 text-[10px] font-medium text-ivory-200/90 sm:inline-flex">
+        <span className="relative hidden shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-white/5 px-3 py-1 text-xs font-medium text-ivory-200/90 sm:inline-flex">
           <ShieldCheck className="h-3 w-3 text-champagne-300" aria-hidden="true" /> Private
         </span>
       </div>
@@ -195,7 +195,7 @@ export function SpecialRequestChat({
                   className={`flex min-w-0 ${mine ? 'justify-end' : 'justify-start'}`}
                 >
                   <div className={`flex min-w-0 max-w-[85%] flex-col gap-1 sm:max-w-[75%] ${mine ? 'items-end' : 'items-start'}`}>
-                    <p className={`px-1 text-[10px] font-medium uppercase tracking-[0.14em] ${mine ? 'text-champagne-700' : 'text-muted'}`}>
+                    <p className={`px-1 text-xs font-medium uppercase tracking-[0.14em] ${mine ? 'text-champagne-700' : 'text-muted'}`}>
                       {mine ? (viewerRole === 'admin' ? viewerName : 'You') : otherName}
                     </p>
                     <div
@@ -207,7 +207,7 @@ export function SpecialRequestChat({
                     >
                       <p className="whitespace-pre-wrap break-words text-[13px] leading-6">{m.message}</p>
                     </div>
-                    <div className="flex max-w-full flex-wrap items-center gap-2 px-1 text-[10px] text-muted">
+                    <div className="flex max-w-full flex-wrap items-center gap-2 px-1 text-xs text-muted">
                       <span>{formatDateTime(m.created_at)}</span>
                       {mine && <StatusTicks status={m.status} />}
                     </div>
@@ -226,15 +226,15 @@ export function SpecialRequestChat({
                   className="flex min-w-0 justify-end"
                 >
                   <div className="flex min-w-0 max-w-[85%] flex-col items-end gap-1 sm:max-w-[75%]">
-                    <p className="px-1 text-[10px] font-medium uppercase tracking-[0.14em] text-champagne-700">
+                    <p className="px-1 text-xs font-medium uppercase tracking-[0.14em] text-champagne-700">
                       {viewerRole === 'admin' ? viewerName : 'You'}
                     </p>
                     <div className="min-w-0 rounded-2xl rounded-br-md bg-charcoal/85 px-4 py-3 text-ivory-100 shadow-sm">
                       <p className="whitespace-pre-wrap break-words text-[13px] leading-6">{m.message}</p>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 px-1 text-[10px] text-muted">
+                    <div className="flex flex-wrap items-center gap-2 px-1 text-xs text-muted">
                       <span>{formatDateTime(m.created_at)}</span>
-                      <span className="inline-flex items-center gap-1 text-[10px] text-muted">
+                      <span className="inline-flex items-center gap-1 text-xs text-muted">
                         <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> Sending
                       </span>
                     </div>
@@ -286,8 +286,8 @@ export function SpecialRequestChat({
           </button>
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
-          <p className="text-[10px] text-muted">Enter to send · Shift + Enter for a new line</p>
-          <p className="text-[10px] text-muted" aria-hidden="true">{draft.length}/2000</p>
+          <p className="text-xs text-muted">Enter to send · Shift + Enter for a new line</p>
+          <p className="text-xs text-muted" aria-hidden="true">{draft.length}/2000</p>
         </div>
       </div>
     </div>
