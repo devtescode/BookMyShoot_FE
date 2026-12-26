@@ -250,7 +250,7 @@ export function MySpecialRequestsPage() {
                   )}
                   <Button variant={r.status === 'quoted' ? undefined : 'secondary'} size="sm" onClick={() => setChat(r)}>
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    {r.status === 'quoted' ? 'Reply to quote' : 'Message studio'}
+                    {r.status === 'quoted' ? 'Reply to quote' : 'Message'}
                     {messages > 0 && <span className="rounded-full bg-champagne-400 px-2 text-xs text-ink">{messages} new</span>}
                   </Button>
                 </div>
