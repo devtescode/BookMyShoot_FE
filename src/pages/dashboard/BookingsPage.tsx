@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { Camera, Search } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -6,12 +6,19 @@ import { useCustomerBookings, useMySpecialRequests } from '@/lib/dashboardQuerie
 import { useAuthStore } from '@/stores/authStore';
 import { useBookingStore } from '@/stores/bookingStore';
 import { apiClient } from '@/lib/api';
-import { redirectToCheckout, startBookingCheckout, verifyBookingPayment } from '@/lib/payments';
+import {
+  getBankInstructions,
+  getBookingPaymentStatus,
+  redirectToCheckout,
+  startBookingCheckout,
+  verifyBookingPayment,
+} from '@/lib/payments';
+import type { BankInstructionsResponse, BankTransferInstructions } from '@/lib/payments';
 import { formatPrice, formatDate, formatTime } from '@/lib/format';
 import type { Booking, BookingStatus } from '@/lib/types';
 import { BookingStatusBadge } from '@/components/ui/StatusBadge';
 import { TableSkeleton, EmptyState } from '@/components/ui/Feedback';
-import { ConfirmDialog } from '@/components/ui/Modal';
+import { ConfirmDialog, Modal } from '@/components/ui/Modal';
 import { Button, ButtonLink } from '@/components/ui/Button';
 
 const TABS: { key: 'all' | BookingStatus; label: string }[] = [
@@ -35,6 +42,12 @@ function localToday() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+// Stripe returns sort codes as 6 digits (e.g. "200000"); display in the UK XX-XX-XX format.
+function formatSortCode(code: string) {
+  const digits = code.replace(/\D/g, '');
+  return digits.length === 6 ? `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}` : code;
+}
+
 export function BookingsPage() {
   const customer = useAuthStore((s) => s.customer);
   const { data: bookings, isLoading, isError, refetch } = useCustomerBookings(customer?.id);
@@ -51,15 +64,20 @@ export function BookingsPage() {
   const [verifying, setVerifying] = useState(false);
   const [payingId, setPayingId] = useState<string | null>(null);
   const [payError, setPayError] = useState<{ id: string; text: string } | null>(null);
+  const [instructionsFor, setInstructionsFor] = useState<{
+    bookingRef: string;
+    data: Partial<BankInstructionsResponse> & { instructions?: BankTransferInstructions | null };
+  } | null>(null);
+  const [loadingInstructionsId, setLoadingInstructionsId] = useState<string | null>(null);
   const [view, setView] = useState<'upcoming' | 'past'>('upcoming');
   const [page, setPage] = useState(1);
   const listTop = useRef<HTMLDivElement>(null);
   const returnHandled = useRef(false);
 
-  const refresh = () => {
+  const refresh = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['customer-bookings', customer?.id] });
     queryClient.invalidateQueries({ queryKey: ['customer-payments', customer?.id] });
-  };
+  }, [queryClient, customer?.id]);
 
   // Handle return from Stripe Checkout: always verify server-side before showing success.
   useEffect(() => {
@@ -78,16 +96,33 @@ export function BookingsPage() {
           if (result.paid) {
             refresh();
             setNotice({ tone: 'success', text: 'Payment verified. Your booking is confirmed.' });
+            clearQuery();
+          } else if (result.bank_transfer_pending) {
+            refresh();
+            setNotice({
+              tone: 'info',
+              text: result.bank_transfer_instructions
+                ? 'Bank transfer selected. Send the exact amount using the reference shown; your booking will be confirmed automatically once Stripe receives the funds.'
+                : 'Bank transfer selected. Open "Bank transfer details" on your booking to view the instructions sent by Stripe.',
+            });
+            if (result.bank_transfer_instructions) {
+              setInstructionsFor({
+                bookingRef: result.booking_reference || '',
+                data: { available: true, instructions: result.bank_transfer_instructions },
+              });
+            }
+            clearQuery();
           } else {
             setNotice({ tone: 'error', text: 'We could not confirm this payment yet. Check your bookings or contact the studio.' });
+            clearQuery();
           }
         })
         .catch((err) => {
+          // Keep ?session_id in the URL so reloading can retry verification.
           setNotice({ tone: 'error', text: err instanceof Error ? err.message : 'Could not verify your payment.' });
         })
         .finally(() => {
           setVerifying(false);
-          clearQuery();
         });
     } else if (payment === 'cancelled') {
       setNotice({ tone: 'info', text: 'Payment was cancelled. Your booking is saved, and you can pay at any time.' });
@@ -96,7 +131,7 @@ export function BookingsPage() {
       setNotice({ tone: 'info', text: `Booking ${created} created. Complete payment to confirm your slot.` });
       clearQuery();
     }
-  }, [customer?.id, queryClient]);
+  }, [customer?.id, refresh]);
 
   const today = localToday();
   const all = bookings ?? [];
@@ -153,6 +188,26 @@ export function BookingsPage() {
     }
   };
 
+  const viewBankInstructions = async (booking: Booking) => {
+    if (loadingInstructionsId) return;
+    setLoadingInstructionsId(booking.id);
+    setPayError(null);
+    try {
+      const status = await getBookingPaymentStatus(booking.id);
+      const paymentId = status.payment?.id;
+      if (!paymentId) {
+        setPayError({ id: booking.id, text: 'No payment record was found for this booking yet.' });
+        return;
+      }
+      const data = await getBankInstructions(paymentId);
+      setInstructionsFor({ bookingRef: booking.booking_reference, data });
+    } catch (err) {
+      setPayError({ id: booking.id, text: err instanceof Error ? err.message : 'Could not load bank transfer instructions.' });
+    } finally {
+      setLoadingInstructionsId(null);
+    }
+  };
+
   const payBooking = async (booking: Booking) => {
     if (payingId) return;
     setPayingId(booking.id);
@@ -160,10 +215,13 @@ export function BookingsPage() {
     setNotice(null);
     try {
       const checkout = await startBookingCheckout(booking.id);
-      if (checkout.already_paid || !checkout.url) {
+      if (checkout.already_paid) {
         refresh();
         setNotice({ tone: 'info', text: 'This booking has already been paid.' });
         return;
+      }
+      if (!checkout.url) {
+        throw new Error('Stripe did not return a checkout URL. Please try again.');
       }
       redirectToCheckout(checkout.url);
     } catch (err) {
@@ -294,9 +352,19 @@ export function BookingsPage() {
                     <div className="mt-4 flex flex-wrap items-center gap-3">
                       <p className="mr-auto font-display text-2xl text-charcoal">{formatPrice(b.amount_pence, b.currency)}</p>
                       {['pending', 'awaiting_payment'].includes(b.booking_status) && b.payment_status !== 'paid' && (
-                        <Button size="sm" onClick={() => payBooking(b)} loading={payingId === b.id}>
-                          Complete payment
-                        </Button>
+                        <>
+                          <Button size="sm" onClick={() => payBooking(b)} loading={payingId === b.id}>
+                            Complete payment
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => viewBankInstructions(b)}
+                            loading={loadingInstructionsId === b.id}
+                          >
+                            Bank transfer details
+                          </Button>
+                        </>
                       )}
                       {ACTIVE.includes(b.booking_status) && b.booking_date >= today && (
                         <Button variant="ghost" size="sm" onClick={() => setCancelTarget(b)} className="text-error hover:bg-error-light">
@@ -376,6 +444,93 @@ export function BookingsPage() {
           </ul>
         </section>
       )}
+
+      <Modal
+        open={Boolean(instructionsFor)}
+        onClose={() => setInstructionsFor(null)}
+        title={instructionsFor?.bookingRef ? `Bank transfer details — ${instructionsFor.bookingRef}` : 'Bank transfer details'}
+      >
+        {instructionsFor && (() => {
+          const d = instructionsFor.data;
+          const ins = d?.instructions;
+          if (!d?.available || !ins) {
+            const reason = d?.reason === 'already_paid'
+              ? 'This payment has already been received.'
+              : d?.reason === 'no_stripe_reference'
+                ? 'No Stripe checkout was found for this payment yet. Use “Complete payment” to start checkout.'
+                : 'Bank transfer instructions are not available yet. If you selected UK bank transfer in Stripe Checkout, reopen checkout or check again after the instructions are generated.';
+            return (
+              <div className="space-y-4 text-sm text-charcoal-700">
+                <p>{reason}</p>
+                {d?.hosted_url && (
+                  <a className="inline-flex text-champagne-700 underline underline-offset-4" href={d.hosted_url} target="_blank" rel="noreferrer">
+                    Open Stripe checkout page
+                  </a>
+                )}
+              </div>
+            );
+          }
+          const addrs = Array.isArray(ins.financial_addresses) ? ins.financial_addresses : [];
+          return (
+            <div className="space-y-5 text-sm">
+              <p className="text-charcoal-700">
+                Send the exact amount using UK bank transfer. Include the reference so Stripe can match your payment to this booking.
+              </p>
+              {(() => {
+                const amountPence = Number(ins.amount_remaining ?? d?.payment?.amount_pence ?? NaN);
+                const currency = String(ins.currency || d?.payment?.currency || 'GBP').toUpperCase();
+                const amountText = Number.isFinite(amountPence)
+                  && /^[A-Z]{3}$/.test(currency)
+                  ? formatPrice(amountPence, currency)
+                  : null;
+                return (
+                  <div className="rounded-2xl border border-line bg-ivory-50 p-4">
+                    <dl className="grid gap-3 sm:grid-cols-2">
+                      <div><dt className="text-xs uppercase tracking-wide2 text-muted">Amount</dt><dd className="mt-1 font-medium text-charcoal">{amountText ?? 'See Stripe instructions'}</dd></div>
+                      <div><dt className="text-xs uppercase tracking-wide2 text-muted">Reference</dt><dd className="mt-1 font-mono font-medium text-charcoal break-all">{ins.reference ?? '—'}</dd></div>
+                    </dl>
+                  </div>
+                );
+              })()}
+              {addrs.length > 0 ? (
+                <div className="space-y-3">
+                  {addrs.map((addr, idx) => {
+                    const sortCode = typeof addr.sort_code === 'object' ? addr.sort_code?.sort_code : addr.sort_code;
+                    const accountNumber = typeof addr.sort_code === 'object' ? addr.sort_code?.account_number : addr.account_number;
+                    const holder = typeof addr.sort_code === 'object' ? addr.sort_code?.account_holder_name : undefined;
+                    const bankName = typeof addr.sort_code === 'object' ? addr.sort_code?.bank_name : undefined;
+                    const iban = addr.iban;
+                    const accountName = holder ?? iban?.account_holder_name;
+                    return (
+                      <div key={idx} className="rounded-2xl border border-line p-4">
+                        <p className="text-xs uppercase tracking-wide2 text-muted">
+                          {addr.type === 'sort_code' ? 'UK bank account' : addr.type === 'iban' ? 'IBAN' : addr.type || 'Bank details'}
+                        </p>
+                        <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+                          {accountNumber && <div><dt className="text-xs text-muted">Account number</dt><dd className="font-mono text-charcoal">{accountNumber}</dd></div>}
+                          {sortCode && <div><dt className="text-xs text-muted">Sort code</dt><dd className="font-mono text-charcoal">{formatSortCode(sortCode)}</dd></div>}
+                          {bankName && <div className="sm:col-span-2"><dt className="text-xs text-muted">Bank</dt><dd className="text-charcoal">{bankName}</dd></div>}
+                          {iban?.iban && <div className="sm:col-span-2"><dt className="text-xs text-muted">IBAN</dt><dd className="font-mono text-charcoal break-all">{iban.iban}</dd></div>}
+                          {iban?.bic && <div><dt className="text-xs text-muted">BIC / SWIFT</dt><dd className="font-mono text-charcoal">{iban.bic}</dd></div>}
+                          {accountName && <div className="sm:col-span-2"><dt className="text-xs text-muted">Account name</dt><dd className="text-charcoal">{accountName}</dd></div>}
+                        </dl>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-charcoal-700">No bank address details were returned yet. Please use the Stripe checkout page to view the full instructions.</p>
+              )}
+              {ins.hosted_instructions_url && (
+                <a className="inline-flex text-champagne-700 underline underline-offset-4" href={ins.hosted_instructions_url} target="_blank" rel="noreferrer">
+                  View instructions on Stripe
+                </a>
+              )}
+              <p className="text-xs text-muted">Bank transfers can take time to clear. Your booking will be confirmed automatically once Stripe confirms the payment.</p>
+            </div>
+          );
+        })()}
+      </Modal>
 
       <ConfirmDialog
         open={Boolean(cancelTarget)}

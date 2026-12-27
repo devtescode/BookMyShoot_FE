@@ -13,10 +13,56 @@ export interface CheckoutSessionResponse {
   payment?: Payment;
 }
 
+export interface BankTransferAddress {
+  type?: string | null;
+  sort_code?: {
+    account_number?: string;
+    sort_code?: string;
+    account_holder_name?: string;
+    bank_name?: string;
+  } | null;
+  iban?: {
+    iban?: string;
+    bic?: string;
+    account_holder_name?: string;
+    bank_name?: string;
+  } | null;
+  // Flattened fallback shape
+  account_number?: string;
+  account_holder_name?: string;
+}
+
+export interface BankTransferInstructions {
+  type?: string | null;
+  reference?: string | null;
+  amount_remaining?: number | null;
+  currency?: string | null;
+  financial_addresses?: BankTransferAddress[];
+  hosted_instructions_url?: string | null;
+}
+
+export interface BankInstructionsResponse {
+  available: boolean;
+  reason?: string | null;
+  session_status?: string | null;
+  hosted_url?: string | null;
+  instructions?: BankTransferInstructions | null;
+  payment?: Payment | null;
+}
+
+export interface BookingPaymentStatusResponse {
+  booking: Booking;
+  payment: Payment | null;
+}
+
 export interface VerifyPaymentResponse {
   paid: boolean;
   status?: string;
   payment_status?: string;
+  bank_transfer_pending?: boolean;
+  booking_reference?: string | null;
+  payment_id?: string;
+  bank_transfer_instructions?: BankTransferInstructions | null;
   booking?: Booking;
   payment?: Payment;
 }
@@ -29,6 +75,16 @@ export function startBookingCheckout(bookingId: string) {
 /** Confirms payment status with the backend, which verifies the session directly with Stripe. */
 export function verifyBookingPayment(sessionId: string) {
   return apiClient.post<VerifyPaymentResponse>('/payments/verify', { session_id: sessionId });
+}
+
+/** Returns current booking/payment status for a booking. */
+export function getBookingPaymentStatus(bookingId: string) {
+  return apiClient.get<BookingPaymentStatusResponse>(`/payments/booking/${bookingId}`);
+}
+
+/** Fetches Stripe's bank details and instructions for a pending UK bank transfer. */
+export function getBankInstructions(paymentId: string) {
+  return apiClient.get<BankInstructionsResponse>(`/payments/${paymentId}/bank-instructions`);
 }
 
 /** Redirects the browser to Stripe's hosted checkout page. */

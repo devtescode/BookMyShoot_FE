@@ -191,7 +191,7 @@ export function DashboardLayout() {
   const handleSignOut = async () => {
     await signOut();
     logout();
-    navigate({ to: '/' });
+    navigate({ to: '/signin' });
   };
 
   const initials = getInitials(customer?.first_name, customer?.last_name);

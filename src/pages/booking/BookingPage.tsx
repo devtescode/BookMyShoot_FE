@@ -578,8 +578,8 @@ export function BookingPage() {
 
                     <p className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-muted">
                       <StickyNote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-champagne-600" />
-                      You'll be redirected to Stripe to pay securely. Your slot is held during
-                      checkout and confirmed once payment is received.
+                      You'll be redirected to Stripe to pay securely by card or UK bank transfer.
+                      Your slot is held during checkout and confirmed once payment is received.
                     </p>
                     {submitError && (
                       <div className="mt-4 rounded-xl bg-error-light px-4 py-3 text-sm text-error-dark" role="alert">
@@ -701,7 +701,8 @@ export function BookingPage() {
 
                   <div className="mt-5 space-y-2 border-t border-hairline pt-5">
                     {[
-                      'Your slot is held during Stripe checkout.',
+                      'Pay securely by card or UK bank transfer via Stripe.',
+                      'Your slot is held during checkout.',
                       'Total shown is the full amount — all prices in GBP.',
                     ].map((note) => (
                       <p key={note} className="flex items-start gap-2.5 text-xs leading-relaxed text-stone">

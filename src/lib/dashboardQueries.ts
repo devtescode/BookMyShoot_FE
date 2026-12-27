@@ -19,6 +19,13 @@ export function useCustomerBookings(customerId?: string) {
     queryKey: ['customer-bookings', customerId],
     enabled: Boolean(customerId),
     queryFn: () => apiClient.get<Booking[]>('/bookings/mine'),
+    // Poll only while a booking is awaiting payment (e.g. asynchronous UK bank transfer settlement).
+    refetchInterval: (query) =>
+      query.state.data?.some(
+        (b) => ['pending', 'awaiting_payment'].includes(b.booking_status) && b.payment_status !== 'paid'
+      )
+        ? 15_000
+        : false,
   });
 }
 
