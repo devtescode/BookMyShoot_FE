@@ -1,24 +1,23 @@
 ﻿import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
-import { motion, useReducedMotion } from 'framer-motion';
-import { CalendarDays, Camera, ImagePlus, Images, MapPin } from 'lucide-react';
+import { Camera, ImagePlus, Images, CalendarDays } from 'lucide-react';
 import { useCustomerBookings, useCustomerPayments } from '@/lib/dashboardQueries';
-import { useGallery } from '@/lib/publicQueries';
 import { useAuthStore } from '@/stores/authStore';
-import { formatPrice, formatDate, formatTime, formatDateTime } from '@/lib/format';
-import { BookingStatusBadge } from '@/components/ui/StatusBadge';
-import { DashboardStatsSkeleton, EmptyState } from '@/components/ui/Feedback';
-import { ButtonLink } from '@/components/ui/Button';
+import { formatPrice, formatDate, formatTime } from '@/lib/format';
+import { BookingStatusBadge, TransactionStatusBadge } from '@/components/ui/StatusBadge';
+import { DashboardStatsSkeleton } from '@/components/ui/Feedback';
+import { Button, ButtonLink } from '@/components/ui/Button';
 
-const quickActions = [
-  { label: 'Book a shoot', to: '/packages', icon: Camera },
-  { label: 'My bookings', to: '/dashboard/bookings', icon: CalendarDays },
-  { label: 'Special request', to: '/dashboard/special-request', icon: ImagePlus },
-  { label: 'Gallery', to: '/dashboard/gallery', icon: Images },
-] as const;
-
+const ACTIVE = ['confirmed', 'pending', 'awaiting_payment'];
+const card = 'rounded-xl border border-line bg-white';
 const focusRing =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400';
+
+const shortcuts = [
+  { label: 'My bookings', to: '/dashboard/bookings', icon: CalendarDays },
+  { label: 'Custom request', to: '/dashboard/special-request', icon: ImagePlus },
+  { label: 'Gallery', to: '/dashboard/gallery', icon: Images },
+] as const;
 
 // Local calendar date (toISOString() is UTC and can be a day off).
 function localToday() {
@@ -27,208 +26,150 @@ function localToday() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-function daysUntil(date: string) {
-  return Math.round((Date.parse(date) - Date.parse(localToday())) / 86_400_000);
-}
-
-function Panel({ title, to, linkLabel, children }: {
+function List({ title, to, empty, children }: {
   title: string;
   to: '/dashboard/bookings' | '/dashboard/payments';
-  linkLabel: string;
-  children: ReactNode;
+  empty: string;
+  children: ReactNode[];
 }) {
   return (
-    <section className="min-w-0">
-      <div className="flex items-baseline justify-between gap-4 border-b border-charcoal pb-3">
-        <h2 className="font-display text-2xl font-light text-charcoal">{title}</h2>
-        <Link to={to} className={`text-sm text-champagne-700 underline-offset-4 hover:underline ${focusRing}`}>
-          {linkLabel}
+    <section className={`${card} min-w-0 px-4 py-3`}>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-sm font-semibold text-charcoal">{title}</h2>
+        <Link to={to} aria-label={`View all ${title.toLowerCase()}`} className={`text-sm text-champagne-700 hover:underline ${focusRing}`}>
+          View all
         </Link>
       </div>
-      {children}
+      {children.length ? <ul className="mt-2 divide-y divide-line">{children}</ul> : <p className="py-4 text-sm text-muted">{empty}</p>}
     </section>
   );
 }
 
 export function DashboardHome() {
   const customer = useAuthStore((s) => s.customer);
-  const { data: bookings, isLoading } = useCustomerBookings(customer?.id);
+  const { data: bookings, isLoading, isError, refetch } = useCustomerBookings(customer?.id);
   const { data: payments } = useCustomerPayments(customer?.id);
-  const { data: gallery } = useGallery();
-  const reduceMotion = useReducedMotion();
 
-  const all = bookings ?? [];
   const today = localToday();
+  const all = bookings ?? [];
   const upcoming = all
-    .filter((b) => ['confirmed', 'pending', 'awaiting_payment'].includes(b.booking_status) && b.booking_date >= today)
+    .filter((b) => ACTIVE.includes(b.booking_status) && b.booking_date >= today)
     .sort((a, b) => a.booking_date.localeCompare(b.booking_date));
   const next = upcoming[0];
-  const completed = all.filter((b) => b.booking_status === 'completed').length;
+  const unpaid = upcoming.filter((b) => b.booking_status === 'awaiting_payment').length;
   const totalPaid = (payments ?? [])
     .filter((p) => p.payment_status === 'successful')
     .reduce((sum, p) => sum + p.amount_pence, 0);
-  const recentPayments = (payments ?? []).slice(0, 4);
-
-  const frame = gallery?.find((g) => g.featured) ?? gallery?.[0];
-  const heroImage = next?.packages?.cover_image_url ?? frame?.image_url ?? null;
-  const firstName = customer?.first_name?.trim() || 'there';
-
-  const days = next ? daysUntil(next.booking_date) : null;
-  const headline =
-    days === null ? 'Your next portrait starts here.'
-    : days === 0 ? 'Your shoot is today.'
-    : days === 1 ? 'Your shoot is tomorrow.'
-    : `${days} days until your shoot.`;
+  const newest = <T extends { created_at: string }>(items: T[]) =>
+    [...items].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 4);
 
   const stats = [
-    ['Bookings', String(all.length)],
-    ['Upcoming', String(upcoming.length)],
-    ['Completed', String(completed)],
-    ['Total paid', formatPrice(totalPaid)],
+    ['Upcoming', upcoming.length],
+    ['Completed', all.filter((b) => b.booking_status === 'completed').length],
+    ['All bookings', all.length],
+    ['Total paid', payments ? formatPrice(totalPaid) : '…'],
   ];
 
   return (
-    <motion.div
-      initial={reduceMotion ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.4 }}
-      className="mx-auto max-w-6xl space-y-10"
-    >
-      <header>
-        <p className="text-sm text-muted">Welcome back, {firstName}</p>
-        <h1 className="mt-1 text-balance font-display text-4xl font-light leading-tight text-charcoal sm:text-5xl">
-          {isLoading ? 'Loading your sessions…' : headline}
-        </h1>
+    <div className="mx-auto w-full max-w-5xl space-y-4">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold text-charcoal">Hello, {customer?.first_name?.trim() || 'there'}</h1>
+          <p className="text-sm text-muted">Here’s what’s happening with your shoots.</p>
+        </div>
+        <ButtonLink to="/packages" size="sm">
+          <Camera className="h-4 w-4" aria-hidden="true" /> Book a shoot
+        </ButtonLink>
       </header>
 
-      {/* The signature element: next shoot as a large print with its call sheet */}
-      {!isLoading && (
-        <section aria-label="Next shoot" className="grid overflow-hidden rounded-3xl bg-ink text-ivory-100 lg:grid-cols-[1.25fr_1fr]">
-          <div className="relative min-h-[260px] sm:min-h-[360px] lg:min-h-[440px]">
-            {heroImage ? (
-              <img src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
-            ) : (
-              <div className="absolute inset-0 flex items-center justify-center bg-white/5">
-                <Camera className="h-14 w-14 text-champagne-400" strokeWidth={1} aria-hidden="true" />
-              </div>
-            )}
-          </div>
-
-          {next ? (
-            <div className="flex flex-col justify-between gap-8 p-6 sm:p-10">
-              <div>
-                <BookingStatusBadge status={next.booking_status} />
-                <h2 className="mt-4 font-display text-3xl font-light leading-tight text-ivory-50">
-                  {next.packages?.name ?? 'Photoshoot'}
-                </h2>
-                <p className="mt-6 font-display text-2xl text-champagne-300">{formatDate(next.booking_date)}</p>
-                <p className="mt-1 text-lg text-ivory-100">{formatTime(next.start_time)}</p>
-                <p className="mt-4 flex gap-2 text-sm leading-6 text-ivory-300">
-                  <MapPin className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="break-words">{next.location}</span>
-                </p>
-              </div>
-
-              <div>
-                <dl className="flex justify-between gap-4 border-t border-dashed border-white/25 pt-4 text-sm">
-                  <div>
-                    <dt className="text-ivory-300">Reference</dt>
-                    <dd className="mt-1 break-all">{next.booking_reference}</dd>
-                  </div>
-                  <div className="text-right">
-                    <dt className="text-ivory-300">Price</dt>
-                    <dd className="mt-1 font-display text-xl">{formatPrice(next.amount_pence, next.currency)}</dd>
-                  </div>
-                </dl>
-                <ButtonLink to="/dashboard/bookings" className="mt-5 w-full">
-                  {next.booking_status === 'awaiting_payment' ? 'Complete payment' : 'View booking'}
-                </ButtonLink>
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-col items-start justify-center gap-6 p-6 sm:p-10">
-              <p className="max-w-xs font-display text-2xl font-light leading-snug">
-                Choose a session and pick a date that suits you.
-              </p>
-              <ButtonLink to="/packages">Book a shoot</ButtonLink>
-            </div>
-          )}
-        </section>
-      )}
-
-      <nav aria-label="Quick actions" className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {quickActions.map((a) => (
-          <Link
-            key={a.to}
-            to={a.to}
-            className={`flex min-h-14 items-center gap-3 rounded-full border border-line bg-white px-5 text-sm font-medium text-charcoal transition-colors hover:border-champagne-400 hover:bg-ivory-50 ${focusRing}`}
-          >
-            <a.icon className="h-4 w-4 shrink-0 text-champagne-600" aria-hidden="true" />
-            {a.label}
-          </Link>
-        ))}
-      </nav>
-
-      {isLoading ? (
+      {isError ? (
+        <div role="alert" className={`${card} flex flex-wrap items-center justify-between gap-3 p-4`}>
+          <p className="text-sm text-charcoal">We couldn’t load your bookings.</p>
+          <Button size="sm" onClick={() => refetch()}>Try again</Button>
+        </div>
+      ) : isLoading ? (
         <DashboardStatsSkeleton />
       ) : (
-        <dl className="grid grid-cols-2 gap-y-6 border-y border-line py-6 md:grid-cols-4">
-          {stats.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-sm text-muted">{label}</dt>
-              <dd className="mt-1 font-display text-3xl font-light tabular-nums text-charcoal">{value}</dd>
+        <>
+          {unpaid > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-champagne-100 px-4 py-3">
+              <p className="text-sm font-medium text-charcoal">
+                {unpaid} {unpaid === 1 ? 'booking is' : 'bookings are'} waiting for payment.
+              </p>
+              <ButtonLink to="/dashboard/bookings" size="sm">Pay now</ButtonLink>
             </div>
-          ))}
-        </dl>
-      )}
+          )}
 
-      <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
-        <Panel title="Recent bookings" to="/dashboard/bookings" linkLabel="All bookings">
-          {isLoading ? (
-            <p className="py-6 text-sm text-muted">Loading bookings…</p>
-          ) : all.length === 0 ? (
-            <EmptyState title="No bookings yet" description="Sessions you book will appear here." />
-          ) : (
-            <ul>
-              {all.slice(0, 5).map((b) => (
-                <li key={b.id} className="flex items-center justify-between gap-4 border-b border-line py-4">
+          <section aria-labelledby="next-heading" className={`${card} p-4`}>
+            <h2 id="next-heading" className="mb-3 text-sm font-semibold text-charcoal">Your next shoot</h2>
+            {next ? (
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-ivory-200">
+                  {next.packages?.cover_image_url ? (
+                    <img src={next.packages.cover_image_url} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    <Camera className="h-6 w-6 text-champagne-600" aria-hidden="true" />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1 basis-48">
+                  <p className="flex flex-wrap items-center gap-2 text-base font-semibold text-charcoal">
+                    {next.packages?.name ?? 'Photoshoot'}
+                    <BookingStatusBadge status={next.booking_status} />
+                  </p>
+                  <p className="mt-1 text-sm text-charcoal">{formatDate(next.booking_date)} at {formatTime(next.start_time)}</p>
+                  <p className="break-words text-sm text-muted">{next.location}</p>
+                </div>
+                <ButtonLink to="/dashboard/bookings" size="sm" variant="secondary">View booking</ButtonLink>
+              </div>
+            ) : (
+              <p className="text-sm text-muted">You have no upcoming shoot. Use “Book a shoot” to pick a date.</p>
+            )}
+          </section>
+
+          <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {stats.map(([label, value]) => (
+              <div key={label} className={`${card} px-4 py-3`}>
+                <dt className="text-xs text-muted">{label}</dt>
+                <dd className="mt-0.5 text-lg font-semibold tabular-nums text-charcoal">{value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <List title="Recent bookings" to="/dashboard/bookings" empty="No bookings yet.">
+              {newest(all).map((b) => (
+                <li key={b.id} className="flex items-center justify-between gap-3 py-2.5">
                   <div className="min-w-0">
-                    <p className="truncate font-display text-lg text-charcoal">{b.packages?.name ?? 'Photoshoot'}</p>
-                    <p className="text-sm text-muted">{formatDate(b.booking_date)}</p>
-                    <p className="text-xs text-muted">{b.booking_reference}</p>
+                    <p className="truncate text-sm font-medium text-charcoal">{b.packages?.name ?? 'Photoshoot'}</p>
+                    <p className="text-xs text-muted">{formatDate(b.booking_date)}</p>
                   </div>
                   <BookingStatusBadge status={b.booking_status} />
                 </li>
               ))}
-            </ul>
-          )}
-        </Panel>
-
-        <Panel title="Recent payments" to="/dashboard/payments" linkLabel="All payments">
-          {recentPayments.length === 0 ? (
-            <p className="py-6 text-sm text-muted">No payments yet.</p>
-          ) : (
-            <ul>
-              {recentPayments.map((p) => (
-                <li key={p.id} className="flex items-center justify-between gap-4 border-b border-line py-4">
+            </List>
+            <List title="Recent payments" to="/dashboard/payments" empty="No payments yet.">
+              {newest(payments ?? []).map((p) => (
+                <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
                   <div className="min-w-0">
-                    <p className="truncate font-display text-lg text-charcoal">
-                      {(p.bookings as { booking_reference?: string } | null)?.booking_reference ?? 'Payment'}
-                    </p>
-                    <p className="text-sm text-muted">{formatDateTime(p.created_at)}</p>
+                    <p className="truncate text-sm font-medium text-charcoal">{formatPrice(p.amount_pence, p.currency)}</p>
+                    <p className="text-xs text-muted">{formatDate(p.created_at.slice(0, 10))}</p>
                   </div>
-                  <div className="shrink-0 text-right">
-                    <p className="font-display text-lg tabular-nums text-charcoal">{formatPrice(p.amount_pence, p.currency)}</p>
-                    {p.payment_status !== 'successful' && (
-                      <p className="text-xs capitalize text-muted">{p.payment_status.replace(/_/g, ' ')}</p>
-                    )}
-                  </div>
+                  <TransactionStatusBadge status={p.payment_status} />
                 </li>
               ))}
-            </ul>
-          )}
-        </Panel>
-      </div>
-    </motion.div>
+            </List>
+          </div>
+        </>
+      )}
+
+      <nav aria-label="Shortcuts" className="flex flex-wrap gap-2">
+        {shortcuts.map((s) => (
+          <Link key={s.to} to={s.to} className={`${card} flex min-h-11 items-center gap-2 px-4 text-sm font-medium text-charcoal hover:bg-ivory-50 ${focusRing}`}>
+            <s.icon className="h-4 w-4 text-champagne-700" aria-hidden="true" />
+            {s.label}
+          </Link>
+        ))}
+      </nav>
+    </div>
   );
 }
