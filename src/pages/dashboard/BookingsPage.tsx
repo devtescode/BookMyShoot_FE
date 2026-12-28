@@ -75,8 +75,9 @@ export function BookingsPage() {
   const returnHandled = useRef(false);
 
   const refresh = useCallback(() => {
-    queryClient.invalidateQueries({ queryKey: ['customer-bookings', customer?.id] });
-    queryClient.invalidateQueries({ queryKey: ['customer-payments', customer?.id] });
+    if (!customer?.id) return;
+    queryClient.invalidateQueries({ queryKey: ['customer-bookings', customer.id] });
+    queryClient.invalidateQueries({ queryKey: ['customer-payments', customer.id] });
   }, [queryClient, customer?.id]);
 
   // Handle return from Stripe Checkout: always verify server-side before showing success.
