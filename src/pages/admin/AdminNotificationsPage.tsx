@@ -1,12 +1,13 @@
-﻿import { useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import {
   Bell, Send, Info, CircleCheck, AlertTriangle, CircleX,
   Users, Check, X, Pencil, Trash2,
 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useAdminAnnouncements, useAllCustomersForAdmin, useAdminNotifications } from '@/lib/dashboardQueries';
+import { Link } from '@tanstack/react-router';
+import { useAdminAnnouncements, useAllCustomersForAdmin, useAdminInboxNotifications, useAdminInboxUnreadCount, type AdminNotificationFilter } from '@/lib/dashboardQueries';
 import { adminApiClient as apiClient } from '@/lib/api';
-import type { AdminAnnouncement } from '@/lib/types';
+import type { AdminAnnouncement, AdminNotification } from '@/lib/types';
 import { formatDateTime } from '@/lib/format';
 import { EmptyState } from '@/components/ui/Feedback';
 import { Button, Input, Textarea, Select } from '@/components/ui/Button';
@@ -21,10 +22,24 @@ const TYPES = [
 type NotificationType = AdminAnnouncement['type'];
 
 export function AdminNotificationsPage() {
+  const queryClient = useQueryClient();
   const { data: customers, isLoading } = useAllCustomersForAdmin();
   const { data: announcements, isLoading: loadingAnnouncements } = useAdminAnnouncements();
-  const { data: inboxNotifications } = useAdminNotifications();
-  const queryClient = useQueryClient();
+  const [notifFilter, setNotifFilter] = useState<AdminNotificationFilter>('all');
+  const [notifPage, setNotifPage] = useState(1);
+  const inboxQuery = useAdminInboxNotifications(notifFilter, notifPage);
+  const { data: unreadInboxCount } = useAdminInboxUnreadCount();
+  const inboxNotifications = inboxQuery.data?.items ?? [];
+
+  // Keep shared sidebar unread count synced with server pagination responses
+  useEffect(() => {
+    if (inboxQuery.data) {
+      queryClient.setQueryData(['admin-inbox-unread'], inboxQuery.data.unreadCount);
+      if (inboxQuery.data.page > inboxQuery.data.totalPages) {
+        setNotifPage(inboxQuery.data.totalPages);
+      }
+    }
+  }, [inboxQuery.data, queryClient]);
 
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -37,7 +52,6 @@ export function AdminNotificationsPage() {
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const [notifPage, setNotifPage] = useState(1);
 
   const query = search.trim().toLowerCase();
   const matches = useMemo(() => {
@@ -85,6 +99,39 @@ export function AdminNotificationsPage() {
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ['admin-notifications'] });
     queryClient.invalidateQueries({ queryKey: ['customer-notifications'] });
+  };
+
+  const syncUnreadCache = (delta: number) => {
+    queryClient.setQueryData<number>(['admin-inbox-unread'], (old) => Math.max(0, (old ?? 0) + delta));
+  };
+
+  const setNotificationReadState = async (item: AdminNotification, isRead: boolean) => {
+    // Optimistic cache update so badges update immediately
+    queryClient.setQueriesData({ queryKey: ['admin-inbox-notifications'] }, (old: any) => {
+      if (!old || !Array.isArray(old.items)) return old;
+      return { ...old, items: old.items.map((n: AdminNotification) => n.id === item.id ? { ...n, is_read: isRead } : n) };
+    });
+    if (item.is_read !== isRead) syncUnreadCache(isRead ? -1 : 1);
+    try {
+      await apiClient.patch(`/admin/message-notifications/${item.id}`, { is_read: isRead });
+    } finally {
+      void queryClient.invalidateQueries({ queryKey: ['admin-inbox-notifications'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-inbox-unread'] });
+    }
+  };
+
+  const markAllRead = async () => {
+    queryClient.setQueryData<number>(['admin-inbox-unread'], 0);
+    queryClient.setQueriesData({ queryKey: ['admin-inbox-notifications'] }, (old: any) => {
+      if (!old || !Array.isArray(old.items)) return old;
+      return { ...old, unreadCount: 0, items: old.items.map((n: AdminNotification) => ({ ...n, is_read: true })) };
+    });
+    try {
+      await apiClient.post('/admin/message-notifications/read-all', {});
+    } finally {
+      void queryClient.invalidateQueries({ queryKey: ['admin-inbox-notifications'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-inbox-unread'] });
+    }
   };
 
   const startEdit = (item: AdminAnnouncement) => {
@@ -167,60 +214,111 @@ export function AdminNotificationsPage() {
       {message && <p className="rounded-xl bg-success-light px-4 py-3 text-sm text-success-dark">{message}</p>}
       {error && <p className="rounded-xl bg-error-light px-4 py-3 text-sm text-error-dark">{error}</p>}
 
-            <div className="rounded-[24px] border border-line bg-white p-6 shadow-card">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="rounded-[24px] border border-line bg-white p-4 shadow-card sm:p-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne-700">Inbox</p>
-            <h2 className="mt-2 font-display text-xl font-semibold text-charcoal">Admin notifications</h2>
-            <p className="mt-1 text-sm text-muted">Unread alerts are highlighted. Special request chats stay inside each request.</p>
+            <h2 className="mt-1.5 font-display text-xl font-semibold text-charcoal">Admin notifications</h2>
+            <p className="mt-1 text-xs text-muted">Live updates · Special request chats stay inside their request.</p>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="rounded-full bg-ivory-100 px-3 py-1.5 text-xs font-medium text-charcoal ring-1 ring-line">
-              {(inboxNotifications ?? []).filter((n) => !n.is_read).length} unread
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-champagne-50 px-3 py-1.5 text-xs font-semibold text-champagne-800 ring-1 ring-champagne-200">
+              {unreadInboxCount ?? inboxQuery.data?.unreadCount ?? 0} unread
             </span>
-            <button type="button" onClick={async () => { await apiClient.post('/admin/message-notifications/read-all', {}); queryClient.invalidateQueries({ queryKey: ['admin-inbox-notifications'] }); }} className="rounded-full border border-line bg-white px-4 py-2 text-xs font-medium text-charcoal hover:border-champagne-300">Mark all read</button>
+            <button type="button" onClick={() => void markAllRead()} disabled={(unreadInboxCount ?? 0) === 0} className="rounded-full border border-line bg-white px-4 py-2 text-xs font-medium text-charcoal transition-colors hover:border-champagne-300 disabled:opacity-50">Mark all read</button>
           </div>
         </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter notifications">
+          {(['all', 'unread', 'read'] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={notifFilter === tab}
+              onClick={() => { setNotifFilter(tab); setNotifPage(1); }}
+              className={`rounded-full px-4 py-2 text-xs font-semibold capitalize transition-all ${notifFilter === tab ? 'bg-charcoal text-ivory-100 shadow-sm' : 'border border-line bg-ivory-50 text-charcoal-700 hover:border-champagne-300 hover:bg-white'}`}
+            >
+              {tab === 'all' ? 'All' : tab === 'unread' ? 'Unread' : 'Read'}
+              {tab === 'unread' && (unreadInboxCount ?? 0) > 0 ? ` (${unreadInboxCount})` : ''}
+            </button>
+          ))}
+        </div>
+
         <div className="mt-4 space-y-3">
-          {(() => {
-            const all = [...(inboxNotifications ?? [])].sort((a,b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-            const pageSize = 4;
-            const totalPages = Math.max(1, Math.ceil(all.length / pageSize));
-            const page = Math.min(notifPage, totalPages);
-            const items = all.slice((page - 1) * pageSize, page * pageSize);
-            if (all.length === 0) {
-              return <p className="rounded-xl border border-dashed border-line bg-ivory-50 px-4 py-6 text-sm text-muted">No notifications right now.</p>;
-            }
-            return (
-              <>
-                {items.map((n) => (
-                  <div key={n.id} className={`flex flex-wrap items-start justify-between gap-3 rounded-xl border px-4 py-4 transition-colors ${n.is_read ? 'border-line bg-white' : 'border-champagne-300 bg-champagne-50/50 shadow-sm'}`}>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        {!n.is_read && <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-champagne-500" aria-hidden="true" />}
-                        <p className={`text-sm ${n.is_read ? 'font-medium text-charcoal-800' : 'font-semibold text-charcoal'}`}>{n.title}</p>
-                        {!n.is_read && <span className="rounded-full bg-champagne-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide2 text-champagne-800">Unread</span>}
-                      </div>
-                      <p className="mt-1 text-xs leading-5 text-muted">{n.body}</p>
-                      <p className="mt-1.5 text-[11px] text-muted">{formatDateTime(n.created_at)}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {n.link && <a href={n.link} onClick={async () => { if (!n.is_read) { await apiClient.patch(`/admin/message-notifications/${n.id}/read`, {}); queryClient.invalidateQueries({ queryKey: ['admin-inbox-notifications'] }); } }} className="rounded-full bg-charcoal px-3 py-1.5 text-[11px] font-medium text-ivory-100 hover:bg-charcoal-800">Open</a>}
-                      {!n.is_read && <button type="button" onClick={async () => { await apiClient.patch(`/admin/message-notifications/${n.id}/read`, {}); queryClient.invalidateQueries({ queryKey: ['admin-inbox-notifications'] }); }} className="rounded-full border border-line px-3 py-1.5 text-[11px] font-medium text-charcoal hover:border-champagne-300">Mark read</button>}
-                    </div>
+          {inboxQuery.isLoading ? (
+            <p className="rounded-xl border border-line bg-ivory-50 px-4 py-8 text-center text-sm text-muted">Loading notifications...</p>
+          ) : inboxNotifications.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-line bg-ivory-50 px-4 py-8 text-center">
+              <p className="text-sm font-medium text-charcoal">No {notifFilter === 'all' ? '' : `${notifFilter} `}notifications</p>
+              <p className="mt-1 text-xs text-muted">You are all caught up for this filter.</p>
+            </div>
+          ) : (
+            inboxNotifications.map((n) => (
+              <div key={n.id} className={`flex flex-col gap-3 rounded-2xl border p-4 transition-colors sm:flex-row sm:items-start sm:justify-between ${n.is_read ? 'border-line bg-white' : 'border-champagne-300 bg-champagne-50/50 shadow-sm'}`}>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!n.is_read ? (
+                      <span className="mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full bg-champagne-500 ring-4 ring-champagne-100" aria-hidden="true" />
+                    ) : (
+                      <Check className="h-3.5 w-3.5 shrink-0 text-muted" />
+                    )}
+                    <p className={`text-sm ${n.is_read ? 'font-medium text-charcoal-700' : 'font-semibold text-charcoal'}`}>{n.title}</p>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide2 ${n.is_read ? 'bg-ivory-200 text-charcoal-600' : 'bg-champagne-100 text-champagne-800'}`}>
+                      {n.is_read ? 'Read' : 'Unread'}
+                    </span>
                   </div>
-                ))}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-                  <p className="text-xs text-muted">Showing {(page - 1) * pageSize + 1}-{Math.min(page * pageSize, all.length)} of {all.length}</p>
-                  <div className="flex items-center gap-2">
-                    <button type="button" disabled={page <= 1} onClick={() => setNotifPage((p) => Math.max(1, p - 1))} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-charcoal disabled:opacity-40">Previous</button>
-                    <span className="text-xs text-muted">Page {page} / {totalPages}</span>
-                    <button type="button" disabled={page >= totalPages} onClick={() => setNotifPage((p) => Math.min(totalPages, p + 1))} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-charcoal disabled:opacity-40">Next</button>
-                  </div>
+                  <p className="mt-2 text-xs leading-5 text-muted">{n.body}</p>
+                  <p className="mt-1.5 text-[11px] text-muted">{formatDateTime(n.created_at)}</p>
                 </div>
-              </>
-            );
-          })()}
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  {n.link && (
+                    <Link
+                      to={n.link}
+                      onClick={() => { if (!n.is_read) void setNotificationReadState(n, true); }}
+                      className="inline-flex items-center rounded-full bg-charcoal px-3 py-1.5 text-[11px] font-medium text-ivory-100 transition-colors hover:bg-charcoal-800"
+                    >
+                      Open
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void setNotificationReadState(n, !n.is_read)}
+                    className="inline-flex items-center rounded-full border border-line bg-white px-3 py-1.5 text-[11px] font-medium text-charcoal transition-colors hover:border-champagne-300"
+                  >
+                    {n.is_read ? 'Mark unread' : 'Mark read'}
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+            <p className="text-xs text-muted">
+              {(inboxQuery.data?.total ?? 0) === 0
+                ? '0 notifications'
+                : `Showing ${(inboxQuery.data!.page - 1) * 4 + 1}-${Math.min(inboxQuery.data!.page * 4, inboxQuery.data!.total)} of ${inboxQuery.data!.total}`}
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={notifPage <= 1 || inboxQuery.isFetching}
+                onClick={() => setNotifPage((p) => Math.max(1, p - 1))}
+                className="rounded-full border border-line px-3.5 py-1.5 text-xs font-medium text-charcoal transition-colors hover:border-champagne-300 disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <span className="text-xs text-muted">Page {inboxQuery.data?.page ?? notifPage} / {inboxQuery.data?.totalPages ?? 1}</span>
+              <button
+                type="button"
+                disabled={notifPage >= (inboxQuery.data?.totalPages ?? 1) || inboxQuery.isFetching}
+                onClick={() => setNotifPage((p) => p + 1)}
+                className="rounded-full border border-line px-3.5 py-1.5 text-xs font-medium text-charcoal transition-colors hover:border-champagne-300 disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 

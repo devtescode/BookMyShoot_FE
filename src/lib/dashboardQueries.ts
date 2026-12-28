@@ -176,3 +176,40 @@ export function useAdminNotifications() {
     refetchInterval: 15000,
   });
 }
+
+
+export type AdminNotificationFilter = 'all' | 'unread' | 'read';
+
+export interface AdminNotificationPage {
+  items: AdminNotification[];
+  total: number;
+  page: number;
+  totalPages: number;
+  unreadCount: number;
+  limit: number;
+}
+
+export function useAdminInboxNotifications(filter: AdminNotificationFilter, page: number) {
+  return useQuery({
+    queryKey: ['admin-inbox-notifications', filter, page],
+    queryFn: async () => {
+      const data = await adminApiClient.get<AdminNotificationPage>(
+        `/admin/message-notifications?paginated=1&filter=${filter}&page=${page}&limit=4`
+      );
+      return data;
+    },
+    placeholderData: (prev) => prev,
+    refetchInterval: 20000,
+  });
+}
+
+export function useAdminInboxUnreadCount() {
+  return useQuery({
+    queryKey: ['admin-inbox-unread'],
+    queryFn: async () => {
+      const data = await adminApiClient.get<{ unreadCount: number }>('/admin/message-notifications/unread-count');
+      return data.unreadCount;
+    },
+    refetchInterval: 15000,
+  });
+}

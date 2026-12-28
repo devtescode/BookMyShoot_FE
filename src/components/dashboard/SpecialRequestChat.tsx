@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, CheckCheck, Clock, Loader2, Send, AlertCircle, MessageSquare, ShieldCheck } from 'lucide-react';
 import { formatDateTime } from '@/lib/format';
 import type { SpecialRequestMessage } from '@/lib/types';
+import { getAdminSocketBus, getCustomerSocketBus } from '@/lib/realtime';
 
 type Role = 'admin' | 'customer';
 
@@ -70,8 +71,28 @@ export function SpecialRequestChat({
     bottomRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'end' });
   }, [items.length, pending.length, requestId, reduce]);
 
-  // Mark read when conversation is open and there are unread incoming messages
+  // Join real-time room for this specific request (scoped by backend authorization)
   useEffect(() => {
+    if (!requestId) return;
+    const bus = viewerRole === 'admin' ? getAdminSocketBus() : getCustomerSocketBus();
+    bus.joinRequest(requestId);
+    return () => bus.leaveRequest(requestId);
+  }, [requestId, viewerRole]);
+
+  // Mark read only while the conversation is open and the browser tab is visible
+  const [visibleTick, setVisibleTick] = useState(0);
+  useEffect(() => {
+    const onVisible = () => { if (document.visibilityState === 'visible') setVisibleTick((t) => t + 1); };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
     const hasUnreadIncoming = items.some((m) => m.sender_role !== viewerRole && m.status !== 'read');
     const key = `${requestId}:${items.length}:${hasUnreadIncoming ? 'u' : 'r'}`;
     if (!requestId || !hasUnreadIncoming || lastMarkedRef.current === key) return;
@@ -79,12 +100,21 @@ export function SpecialRequestChat({
     void onMarkRead().then(() => {
       queryClient.invalidateQueries({ queryKey });
       queryClient.invalidateQueries({ queryKey: unreadSummaryKey });
-    }).catch(() => { /* ignore */ });
-  }, [items, requestId, viewerRole, onMarkRead, queryClient, queryKey, unreadSummaryKey]);
+    }).catch(() => {
+      lastMarkedRef.current = '';
+    });
+  }, [items, requestId, viewerRole, onMarkRead, queryClient, queryKey, unreadSummaryKey, visibleTick]);
 
   const sendMutation = useMutation({
     mutationFn: async (message: string) => onSend(message),
-    onSuccess: () => {
+    onSuccess: (saved) => {
+      if (saved?.id) {
+        queryClient.setQueryData<SpecialRequestMessage[]>(queryKey, (old) => {
+          if (!old) return [saved];
+          if (old.some((m) => m.id === saved.id)) return old;
+          return [...old, saved];
+        });
+      }
       queryClient.invalidateQueries({ queryKey });
       queryClient.invalidateQueries({ queryKey: unreadSummaryKey });
     },

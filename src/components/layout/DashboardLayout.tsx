@@ -24,6 +24,7 @@ import {
 import { useAuthStore } from '@/stores/authStore';
 import { signOut } from '@/lib/authService';
 import { useCustomerNotifications, useCustomerMessageUnreadSummary } from '@/lib/dashboardQueries';
+import { useCustomerRealtime } from '@/lib/realtime';
 
 const navItems = [
   { label: 'Overview', to: '/dashboard', icon: LayoutDashboard, exact: true },
@@ -148,6 +149,7 @@ export function DashboardLayout() {
   const { data: notifications } = useCustomerNotifications(customer?.id);
   const unread = notifications?.filter((n) => !(n.read ?? n.is_read)).length ?? 0;
   const { data: messageUnread } = useCustomerMessageUnreadSummary(customer?.id);
+  useCustomerRealtime(customer?.id);
 
   const meta = useMemo(() => {
     const exact = pageMeta[pathname];
