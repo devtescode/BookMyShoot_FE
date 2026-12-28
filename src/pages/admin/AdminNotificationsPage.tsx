@@ -37,6 +37,7 @@ export function AdminNotificationsPage() {
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [notifPage, setNotifPage] = useState(1);
 
   const query = search.trim().toLowerCase();
   const matches = useMemo(() => {
@@ -166,40 +167,64 @@ export function AdminNotificationsPage() {
       {message && <p className="rounded-xl bg-success-light px-4 py-3 text-sm text-success-dark">{message}</p>}
       {error && <p className="rounded-xl bg-error-light px-4 py-3 text-sm text-error-dark">{error}</p>}
 
-      <div className="rounded-[24px] border border-line bg-white p-6 shadow-card">
+            <div className="rounded-[24px] border border-line bg-white p-6 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-champagne-700">Message inbox</p>
-            <h2 className="mt-2 font-display text-xl font-semibold text-charcoal">Customer message alerts</h2>
-            <p className="mt-1 text-sm text-muted">Open a notification to jump to the exact special request conversation.</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne-700">Inbox</p>
+            <h2 className="mt-2 font-display text-xl font-semibold text-charcoal">Admin notifications</h2>
+            <p className="mt-1 text-sm text-muted">Unread alerts are highlighted. Special request chats stay inside each request.</p>
           </div>
-          <button type="button" onClick={async () => { await apiClient.post('/admin/message-notifications/read-all', {}); queryClient.invalidateQueries({ queryKey: ['admin-inbox-notifications'] }); }} className="rounded-full border border-line bg-white px-4 py-2 text-xs font-medium text-charcoal hover:border-champagne-300">Mark all read</button>
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-ivory-100 px-3 py-1.5 text-xs font-medium text-charcoal ring-1 ring-line">
+              {(inboxNotifications ?? []).filter((n) => !n.is_read).length} unread
+            </span>
+            <button type="button" onClick={async () => { await apiClient.post('/admin/message-notifications/read-all', {}); queryClient.invalidateQueries({ queryKey: ['admin-inbox-notifications'] }); }} className="rounded-full border border-line bg-white px-4 py-2 text-xs font-medium text-charcoal hover:border-champagne-300">Mark all read</button>
+          </div>
         </div>
         <div className="mt-4 space-y-3">
-          {(inboxNotifications ?? []).length === 0 ? (
-            <p className="rounded-xl border border-dashed border-line bg-ivory-50 px-4 py-6 text-sm text-muted">No message notifications yet.</p>
-          ) : (
-            (inboxNotifications ?? []).slice(0, 8).map((n) => (
-              <div key={n.id} className={`flex flex-wrap items-start justify-between gap-3 rounded-xl border px-4 py-3 ${n.is_read ? 'border-line bg-white' : 'border-champagne-200 bg-champagne-50/40'}`}>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-medium text-charcoal">{n.title}</p>
-                    {!n.is_read && <span className="rounded-full bg-champagne-100 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide2 text-champagne-800">New</span>}
+          {(() => {
+            const all = [...(inboxNotifications ?? [])].sort((a,b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+            const pageSize = 4;
+            const totalPages = Math.max(1, Math.ceil(all.length / pageSize));
+            const page = Math.min(notifPage, totalPages);
+            const items = all.slice((page - 1) * pageSize, page * pageSize);
+            if (all.length === 0) {
+              return <p className="rounded-xl border border-dashed border-line bg-ivory-50 px-4 py-6 text-sm text-muted">No notifications right now.</p>;
+            }
+            return (
+              <>
+                {items.map((n) => (
+                  <div key={n.id} className={`flex flex-wrap items-start justify-between gap-3 rounded-xl border px-4 py-4 transition-colors ${n.is_read ? 'border-line bg-white' : 'border-champagne-300 bg-champagne-50/50 shadow-sm'}`}>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        {!n.is_read && <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-champagne-500" aria-hidden="true" />}
+                        <p className={`text-sm ${n.is_read ? 'font-medium text-charcoal-800' : 'font-semibold text-charcoal'}`}>{n.title}</p>
+                        {!n.is_read && <span className="rounded-full bg-champagne-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide2 text-champagne-800">Unread</span>}
+                      </div>
+                      <p className="mt-1 text-xs leading-5 text-muted">{n.body}</p>
+                      <p className="mt-1.5 text-[11px] text-muted">{formatDateTime(n.created_at)}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {n.link && <a href={n.link} onClick={async () => { if (!n.is_read) { await apiClient.patch(`/admin/message-notifications/${n.id}/read`, {}); queryClient.invalidateQueries({ queryKey: ['admin-inbox-notifications'] }); } }} className="rounded-full bg-charcoal px-3 py-1.5 text-[11px] font-medium text-ivory-100 hover:bg-charcoal-800">Open</a>}
+                      {!n.is_read && <button type="button" onClick={async () => { await apiClient.patch(`/admin/message-notifications/${n.id}/read`, {}); queryClient.invalidateQueries({ queryKey: ['admin-inbox-notifications'] }); }} className="rounded-full border border-line px-3 py-1.5 text-[11px] font-medium text-charcoal hover:border-champagne-300">Mark read</button>}
+                    </div>
                   </div>
-                  <p className="mt-1 text-xs text-muted">{n.body}</p>
-                  <p className="mt-1 text-xs text-muted">{formatDateTime(n.created_at)}</p>
+                ))}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+                  <p className="text-xs text-muted">Showing {(page - 1) * pageSize + 1}-{Math.min(page * pageSize, all.length)} of {all.length}</p>
+                  <div className="flex items-center gap-2">
+                    <button type="button" disabled={page <= 1} onClick={() => setNotifPage((p) => Math.max(1, p - 1))} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-charcoal disabled:opacity-40">Previous</button>
+                    <span className="text-xs text-muted">Page {page} / {totalPages}</span>
+                    <button type="button" disabled={page >= totalPages} onClick={() => setNotifPage((p) => Math.min(totalPages, p + 1))} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-charcoal disabled:opacity-40">Next</button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  {n.link && <a href={n.link} onClick={async () => { if (!n.is_read) { await apiClient.patch(`/admin/message-notifications/${n.id}/read`, {}); queryClient.invalidateQueries({ queryKey: ['admin-inbox-notifications'] }); } }} className="rounded-full bg-charcoal px-3 py-1.5 text-xs font-medium text-ivory-100">Open</a>}
-                  {!n.is_read && <button type="button" onClick={async () => { await apiClient.patch(`/admin/message-notifications/${n.id}/read`, {}); queryClient.invalidateQueries({ queryKey: ['admin-inbox-notifications'] }); }} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-charcoal">Mark read</button>}
-                </div>
-              </div>
-            ))
-          )}
+              </>
+            );
+          })()}
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <form onSubmit={submit} className="space-y-5 rounded-[24px] border border-line bg-white p-6 shadow-card sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
