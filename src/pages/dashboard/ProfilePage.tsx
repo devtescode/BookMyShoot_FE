@@ -4,11 +4,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Camera, Check, Plus, UserRound } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { updateProfileMultipart } from '@/lib/authService';
-import { Input, Button } from '@/components/ui/Button';
+import { BILLING_COUNTRIES } from '@/lib/countries';
+import { Input, Select, Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/Modal';
 import { Notice, ProfilePageSkeleton } from '@/components/ui/Feedback';
 
-type Values = { firstName: string; lastName: string; phone: string };
+type Values = { firstName: string; lastName: string; phone: string; billingCountry: string };
 type Errors = Partial<Record<keyof Values | 'avatar', string>>;
 
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
@@ -26,6 +27,10 @@ function validate(v: Values): Errors {
   if (phone && (!/^[+\d\s().-]+$/.test(phone) || digits.length < 7 || digits.length > 15)) {
     errors.phone = 'Enter a valid phone number, including country code if needed.';
   }
+  const country = v.billingCountry.trim().toUpperCase();
+  if (country && !BILLING_COUNTRIES.some((c) => c.code === country)) {
+    errors.billingCountry = 'Choose a valid billing country from the list.';
+  }
   return errors;
 }
 
@@ -35,6 +40,7 @@ function serverFieldErrors(message: string): Errors {
   if (/first[ _]name/.test(lower)) errors.firstName = message;
   if (/last[ _]name/.test(lower)) errors.lastName = message;
   if (lower.includes('phone')) errors.phone = message;
+  if (/billing[ _]country/.test(lower)) errors.billingCountry = message;
   if (/avatar|image/.test(lower)) errors.avatar = message;
   return errors;
 }
@@ -47,8 +53,9 @@ export function ProfilePage() {
   const first = customer?.first_name ?? '';
   const last = customer?.last_name ?? '';
   const phone = customer?.phone ?? '';
+  const billingCountry = customer?.billing_country ?? '';
 
-  const [form, setForm] = useState<Values>({ firstName: first, lastName: last, phone });
+  const [form, setForm] = useState<Values>({ firstName: first, lastName: last, phone, billingCountry });
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
   const [removePhoto, setRemovePhoto] = useState(false);
@@ -60,7 +67,7 @@ export function ProfilePage() {
   const [confirmReset, setConfirmReset] = useState(false);
 
   const reset = () => {
-    setForm({ firstName: first, lastName: last, phone });
+    setForm({ firstName: first, lastName: last, phone, billingCountry });
     setFile(null);
     setRemovePhoto(false);
     setErrors({});
@@ -70,8 +77,8 @@ export function ProfilePage() {
 
   // Resync only when stored values change. This leaves the success message alone.
   useEffect(() => {
-    setForm({ firstName: first, lastName: last, phone });
-  }, [customer?.id, first, last, phone]);
+    setForm({ firstName: first, lastName: last, phone, billingCountry });
+  }, [customer?.id, first, last, phone, billingCountry]);
 
   useEffect(() => {
     if (!file) return setPreview('');
@@ -84,6 +91,7 @@ export function ProfilePage() {
     form.firstName.trim() !== first.trim() ||
     form.lastName.trim() !== last.trim() ||
     form.phone.trim() !== phone.trim() ||
+    form.billingCountry.trim() !== billingCountry.trim() ||
     Boolean(file) ||
     removePhoto;
 
@@ -128,6 +136,7 @@ export function ProfilePage() {
       fd.append('first_name', form.firstName.trim());
       fd.append('last_name', form.lastName.trim());
       fd.append('phone', form.phone.trim());
+      fd.append('billing_country', form.billingCountry.trim());
       if (file) fd.append('avatar', file);
       else if (removePhoto) fd.append('remove_avatar', 'true');
 
@@ -255,6 +264,22 @@ export function ProfilePage() {
               <Input id="profile-last-name" label="Last name" value={form.lastName} onChange={(e) => setField('lastName', e.target.value)} autoComplete="family-name" maxLength={50} error={errors.lastName} required />
             </div>
             <Input id="profile-phone" label="Phone number (optional)" type="tel" value={form.phone} onChange={(e) => setField('phone', e.target.value)} placeholder="+44 7123 456 789" autoComplete="tel" error={errors.phone} />
+            <Select
+              id="profile-billing-country"
+              label="Billing country (optional)"
+              value={form.billingCountry}
+              onChange={(e) => setField('billingCountry', e.target.value)}
+              autoComplete="country"
+              error={errors.billingCountry}
+              hint="Prefills your billing country in Stripe Checkout (United Kingdom is the preferred option for UK customers). You can still choose any country during checkout."
+            >
+              <option value="">Choose at checkout</option>
+              {BILLING_COUNTRIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.name}{c.code === 'GB' ? ' (preferred)' : ''} ({c.code})
+                </option>
+              ))}
+            </Select>
             <Input id="profile-email" label="Email address" type="email" value={customer.email} readOnly disabled hint="To change your email, contact the studio." />
           </div>
         </div>

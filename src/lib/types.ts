@@ -83,6 +83,7 @@ export interface Customer {
   avatar_url: string | null;
   avatar_public_id?: string | null;
   account_status: 'active' | 'suspended';
+  billing_country?: string | null;
   created_at: string;
 }
 

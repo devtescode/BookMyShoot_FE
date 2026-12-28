@@ -458,8 +458,12 @@ export function BookingsPage() {
             const reason = d?.reason === 'already_paid'
               ? 'This payment has already been received.'
               : d?.reason === 'no_stripe_reference'
-                ? 'No Stripe checkout was found for this payment yet. Use “Complete payment” to start checkout.'
-                : 'Bank transfer instructions are not available yet. If you selected UK bank transfer in Stripe Checkout, reopen checkout or check again after the instructions are generated.';
+                ? d?.payment?.payment_status === 'failed'
+                  ? 'The previous Stripe checkout expired or was cancelled, so no bank transfer details are active. Click “Complete payment” to start a new checkout and select UK bank transfer; Stripe will then generate the bank details and payment reference.'
+                  : 'Stripe checkout has not been started for this payment yet. Click “Complete payment” and select UK bank transfer; Stripe will then generate the bank details and payment reference.'
+                : d?.hosted_url
+                  ? 'Bank transfer details appear after you select UK bank transfer and submit the form in Stripe Checkout. Open the checkout page below, or click “Complete payment”.'
+                  : 'Bank transfer instructions are not available yet. If you selected UK bank transfer in Stripe Checkout, reopen checkout or check again after the instructions are generated.';
             return (
               <div className="space-y-4 text-sm text-charcoal-700">
                 <p>{reason}</p>

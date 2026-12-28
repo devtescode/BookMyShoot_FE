@@ -58,7 +58,7 @@ export async function updatePassword(newPassword: string) {
 
 export async function updateProfile(
   _userId: string,
-  patch: Partial<Pick<Customer, 'first_name' | 'last_name' | 'phone' | 'avatar_url'>>
+  patch: Partial<Pick<Customer, 'first_name' | 'last_name' | 'phone' | 'avatar_url' | 'billing_country'>>
 ) {
   const data = await apiClient.patch<Customer>('/auth/profile', patch);
   return data;
