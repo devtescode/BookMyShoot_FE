@@ -134,18 +134,21 @@ export function DashboardServicesPage() {
         </label>
 
         <div className="flex items-center gap-2">
-          <select
-            aria-label="Sort packages"
-            value={sort}
-            onChange={(e) => { setSort(e.target.value as Sort); setPage(1); }}
-            className={`min-h-11 min-w-0 flex-1 rounded-full border border-line bg-white px-4 text-base text-charcoal sm:text-sm md:w-48 ${focusRing}`}
-          >
-            <option value="newest">Newest</option>
-            <option value="featured">Featured first</option>
-            <option value="price-asc">Price, low to high</option>
-            <option value="price-desc">Price, high to low</option>
-            <option value="duration">Shortest first</option>
-          </select>
+        <select
+  aria-label="Sort packages"
+  value={sort}
+  onChange={(e) => {
+    setSort(e.target.value as Sort);
+    setPage(1);
+  }}
+  className={`h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-white px-4 pr-10 text-base font-normal text-charcoal outline-none sm:w-48 sm:text-sm ${focusRing}`}
+>
+  <option value="newest">Newest</option>
+  <option value="featured">Featured first</option>
+  <option value="price-asc">Price, low to high</option>
+  <option value="price-desc">Price, high to low</option>
+  <option value="duration">Shortest first</option>
+</select>
 
           <div role="group" aria-label="Layout" className="flex shrink-0 gap-1 rounded-2xl border border-line bg-white p-1">
             {([['grid', LayoutGrid, 'Grid view'], ['list', List, 'List view']] as const).map(([value, Icon, label]) => (
