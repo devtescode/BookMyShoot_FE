@@ -132,7 +132,7 @@ export function HomePage() {
           </div>
           <ul className={`${rail} mt-6 lg:grid lg:grid-cols-4`}>
             {featured.map((pkg) => (
-              <li key={pkg.id} className="flex w-[75%] shrink-0 snap-start flex-col overflow-hidden rounded-3xl bg-white shadow-card sm:w-72 lg:w-auto">
+              <li key={pkg.id} className="flex w-[75%] shrink-0 snap-start flex-col overflow-hidden rounded-md bg-white shadow-sm sm:w-72 lg:w-auto">
                 <Link to="/packages/$slug" params={{ slug: pkg.slug }} aria-label={`Details for ${pkg.name}`} className={`group relative block aspect-[4/5] overflow-hidden bg-blush ${focusRing}`}>
                   {pkg.cover_image_url && <img src={pkg.cover_image_url} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />}
                   <span className="absolute bottom-3 left-3 rounded-full bg-cream px-3 py-1 text-base font-semibold">{formatPrice(pkg.price_pence)}</span>
