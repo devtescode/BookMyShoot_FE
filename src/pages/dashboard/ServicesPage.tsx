@@ -13,6 +13,21 @@ type View = 'grid' | 'list';
 
 const PAGE_SIZE = 4;
 
+const SHOOT_TYPES = [
+  'Portrait session',
+  'Couple / engagement',
+  'Family',
+  'Birthday / celebration',
+  'Maternity',
+  'Brand / content',
+  'Event coverage',
+  'Wedding',
+  'Newborn',
+  'Corporate headshots',
+  'Product / commercial',
+  'Other (custom)',
+];
+
 const focusRing =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400';
 const chip = (active: boolean) =>
@@ -55,7 +70,7 @@ export function DashboardServicesPage() {
 
   // Keys are lower case, so differences in capitals don't split a category.
   const categories = new Map<string, string>();
-  for (const name of [...(categoryList ?? []).map((c) => c.name), ...available.map((p) => p.categories?.name)]) {
+  for (const name of [...SHOOT_TYPES, ...(categoryList ?? []).map((c) => c.name), ...available.map((p) => p.categories?.name)]) {
     if (name?.trim()) categories.set(name.trim().toLowerCase(), name.trim());
   }
 
@@ -63,7 +78,10 @@ export function DashboardServicesPage() {
   const items = available
     .filter(
       (p) =>
-        (category === 'all' || p.categories?.name?.trim().toLowerCase() === category) &&
+        (category === 'all' ||
+          (category === 'other (custom)'
+            ? !SHOOT_TYPES.slice(0, -1).some((type) => p.name.trim().toLowerCase() === type.toLowerCase())
+            : p.categories?.name?.trim().toLowerCase() === category || p.name.trim().toLowerCase() === category)) &&
         (!savedOnly || favouriteIds.has(p.id)) &&
         (!q || [p.name, p.tagline, p.description, p.categories?.name].some((t) => t?.toLowerCase().includes(q))),
     )
