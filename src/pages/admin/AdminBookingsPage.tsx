@@ -101,19 +101,30 @@ export function AdminBookingsPage() {
         <p className="text-sm text-muted">{filtered.length} of {bookings?.length ?? 0} shown</p>
       </header>
 
-      <div className="flex gap-2 overflow-x-auto p-1 md:flex-wrap" role="group" aria-label="Filter by status">
-        {STATUS_TABS.map((t) => (
-          <button
-            key={t}
-            type="button"
-            aria-pressed={tab === t}
-            onClick={() => { setTab(t); setPage(1); }}
-            className={`min-h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-sm capitalize ${focusRing} ${tab === t ? 'bg-charcoal text-ivory-100' : 'bg-ivory-200 text-charcoal'}`}
-          >
-            {t.replace('_', ' ')}
-          </button>
-        ))}
-      </div>
+     <div
+  className="flex gap-2 overflow-x-auto p-1 md:flex-wrap md:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+  role="group"
+  aria-label="Filter by status"
+>
+  {STATUS_TABS.map((t) => (
+    <button
+      key={t}
+      type="button"
+      aria-pressed={tab === t}
+      onClick={() => {
+        setTab(t);
+        setPage(1);
+      }}
+      className={`min-h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-sm capitalize ${focusRing} ${
+        tab === t
+          ? 'bg-charcoal text-ivory-100'
+          : 'bg-ivory-200 text-charcoal'
+      }`}
+    >
+      {t.replace('_', ' ')}
+    </button>
+  ))}
+</div>
 
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-[minmax(0,1fr)_10rem_10rem_11rem]">
         <label className="relative col-span-2 lg:col-span-1 lg:self-end">
