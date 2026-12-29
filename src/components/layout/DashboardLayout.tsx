@@ -2,7 +2,6 @@
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-  
   LayoutDashboard,
   CalendarDays,
   CreditCard,
