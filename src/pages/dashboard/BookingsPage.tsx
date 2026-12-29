@@ -1,6 +1,6 @@
 ﻿import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { Camera, Search } from 'lucide-react';
+import { Camera, Search, Images, CalendarDays, Clock3, MapPin, CheckCircle2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCustomerBookings, useMySpecialRequests } from '@/lib/dashboardQueries';
 import { useAuthStore } from '@/stores/authStore';
@@ -15,18 +15,18 @@ import {
 } from '@/lib/payments';
 import type { BankInstructionsResponse, BankTransferInstructions } from '@/lib/payments';
 import { formatPrice, formatDate, formatTime } from '@/lib/format';
-import type { Booking, BookingStatus } from '@/lib/types';
+import type { Booking, BookingStatus, GalleryImage } from '@/lib/types';
 import { BookingStatusBadge } from '@/components/ui/StatusBadge';
 import { TableSkeleton, EmptyState } from '@/components/ui/Feedback';
 import { ConfirmDialog, Modal } from '@/components/ui/Modal';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import { Lightbox } from '@/components/Lightbox';
 
 const TABS: { key: 'all' | BookingStatus; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'awaiting_payment', label: 'Awaiting payment' },
   { key: 'pending', label: 'Pending' },
   { key: 'confirmed', label: 'Confirmed' },
-  { key: 'completed', label: 'Completed' },
   { key: 'cancelled', label: 'Cancelled' },
 ];
 
@@ -69,7 +69,8 @@ export function BookingsPage() {
     data: Partial<BankInstructionsResponse> & { instructions?: BankTransferInstructions | null };
   } | null>(null);
   const [loadingInstructionsId, setLoadingInstructionsId] = useState<string | null>(null);
-  const [view, setView] = useState<'upcoming' | 'past'>('upcoming');
+  const [view, setView] = useState<'upcoming' | 'completed' | 'past'>('upcoming');
+  const [photoViewer, setPhotoViewer] = useState<{ images: GalleryImage[]; index: number } | null>(null);
   const [page, setPage] = useState(1);
   const listTop = useRef<HTMLDivElement>(null);
   const returnHandled = useRef(false);
@@ -137,32 +138,35 @@ export function BookingsPage() {
   const today = localToday();
   const all = bookings ?? [];
   const q = search.trim().toLowerCase();
-  const filtered = all.filter(
-    (b) =>
-      (tab === 'all' || b.booking_status === tab) &&
-      (!q || b.booking_reference.toLowerCase().includes(q)) &&
-      (!dateFilter || b.booking_date === dateFilter),
-  );
+  const matchesSearch = (b: Booking) =>
+    (!q || b.booking_reference.toLowerCase().includes(q) || (b.packages?.name ?? '').toLowerCase().includes(q) || b.location.toLowerCase().includes(q)) &&
+    (!dateFilter || b.booking_date === dateFilter);
+
   const isUpcoming = (b: Booking) => ACTIVE.includes(b.booking_status) && b.booking_date >= today;
-  const lists = {
-    upcoming: filtered.filter(isUpcoming).sort((a, b) => a.booking_date.localeCompare(b.booking_date)),
-    past: filtered.filter((b) => !isUpcoming(b)).sort((a, b) => b.booking_date.localeCompare(a.booking_date)),
+  const isCompleted = (b: Booking) => b.booking_status === 'completed';
+
+  const byView = {
+    upcoming: all.filter((b) => isUpcoming(b) && matchesSearch(b) && (tab === 'all' || b.booking_status === tab)).sort((a, b) => a.booking_date.localeCompare(b.booking_date)),
+    completed: all.filter((b) => isCompleted(b) && matchesSearch(b)).sort((a, b) => b.booking_date.localeCompare(a.booking_date)),
+    past: all.filter((b) => !isUpcoming(b) && !isCompleted(b) && matchesSearch(b) && (tab === 'all' || b.booking_status === tab)).sort((a, b) => b.booking_date.localeCompare(a.booking_date)),
   };
-  const list = lists[view];
-  const other = view === 'upcoming' ? 'past' : 'upcoming';
+
+  const list = byView[view];
   const pageCount = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   const current = Math.min(page, pageCount);
   const start = (current - 1) * PAGE_SIZE;
   const visible = list.slice(start, start + PAGE_SIZE);
+  const counts = { upcoming: byView.upcoming.length, completed: byView.completed.length, past: byView.past.length };
 
   const goToPage = (n: number) => {
     setPage(n);
     listTop.current?.scrollIntoView({ block: 'start' });
   };
 
-  const showView = (v: 'upcoming' | 'past') => {
+  const showView = (v: 'upcoming' | 'completed' | 'past') => {
     setView(v);
     setPage(1);
+    if (v === 'completed') setTab('all');
   };
 
   const clearFilters = () => {
@@ -249,7 +253,7 @@ export function BookingsPage() {
     <div className="mx-auto w-full max-w-4xl space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="font-display text-4xl font-light text-charcoal sm:text-5xl">My bookings</h1>
-        <ButtonLink to="/packages" size="sm">Book a shoot</ButtonLink>
+        <ButtonLink to="/dashboard/services" size="sm">Book a shoot</ButtonLink>
       </header>
 
       {verifying && <p role="status" className="text-sm text-muted">Verifying your payment with Stripe…</p>}
@@ -259,31 +263,41 @@ export function BookingsPage() {
         </p>
       )}
 
-      <div ref={listTop} className="scroll-mt-6 space-y-3">
-        <div className="grid grid-cols-2 gap-1 rounded-full bg-ivory-200 p-1">
-          {(['upcoming', 'past'] as const).map((v) => (
+      <div ref={listTop} className="scroll-mt-6 space-y-4">
+        <div className="grid grid-cols-3 gap-1 rounded-2xl bg-ivory-200 p-1 sm:rounded-full">
+          {([
+            { key: 'upcoming', label: 'Upcoming', count: counts.upcoming, active: 'bg-ink text-ivory-100 shadow-sm' },
+            { key: 'completed', label: 'Completed', count: counts.completed, active: 'bg-success-dark text-white shadow-sm' },
+            { key: 'past', label: 'Past & cancelled', count: counts.past, active: 'bg-charcoal text-ivory-100 shadow-sm' },
+          ] as const).map((v) => (
             <button
-              key={v}
+              key={v.key}
               type="button"
-              aria-pressed={view === v}
-              onClick={() => showView(v)}
-              className={`min-h-11 rounded-full text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-400 ${view === v ? 'bg-ink text-ivory-100' : 'text-charcoal hover:bg-white'}`}
+              aria-pressed={view === v.key}
+              onClick={() => showView(v.key)}
+              className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-400 sm:rounded-full ${view === v.key ? v.active : 'text-charcoal hover:bg-white/80'}`}
             >
-              {v === 'upcoming' ? 'Upcoming' : 'Past and cancelled'} ({lists[v].length})
+              <span>{v.label}</span>
+              <span className={`inline-flex min-w-[1.35rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold ${view === v.key ? 'bg-white/20 text-current' : 'bg-white text-charcoal-600'}`}>
+                {v.count}
+              </span>
             </button>
           ))}
         </div>
+
         <div className="flex flex-col gap-3 sm:flex-row">
           <label className="relative flex-1">
-            <span className="sr-only">Search by booking reference</span>
+            <span className="sr-only">Search bookings</span>
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-            <input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Booking reference" className={`${field} w-full pl-11`} />
+            <input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search reference, package or location" className={`${field} w-full pl-11`} />
           </label>
-          <select aria-label="Filter by status" value={tab} onChange={(e) => { setTab(e.target.value as 'all' | BookingStatus); setPage(1); }} className={field}>
-            {TABS.map((t) => (
-              <option key={t.key} value={t.key}>{t.key === 'all' ? 'All statuses' : t.label}</option>
-            ))}
-          </select>
+          {view !== 'completed' && (
+            <select aria-label="Filter by status" value={tab} onChange={(e) => { setTab(e.target.value as 'all' | BookingStatus); setPage(1); }} className={field}>
+              {TABS.map((t) => (
+                <option key={t.key} value={t.key}>{t.key === 'all' ? 'All statuses' : t.label}</option>
+              ))}
+            </select>
+          )}
           <input type="date" aria-label="Filter by date" value={dateFilter} onChange={(e) => { setDateFilter(e.target.value); setPage(1); }} className={field} />
         </div>
         {(specialRequests?.length ?? 0) > 0 && (
@@ -303,55 +317,132 @@ export function BookingsPage() {
       ) : all.length === 0 ? (
         <EmptyState title="No bookings yet" description="Sessions you book will appear here." />
       ) : list.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-line py-12 text-center">
-          <p className="mb-4 text-charcoal">
-            {view === 'upcoming' ? 'No upcoming bookings' : 'No past bookings'}
-            {tab !== 'all' || q || dateFilter ? ' match these filters.' : '.'}
+        <div className="rounded-3xl border border-dashed border-line bg-white/60 px-6 py-14 text-center">
+          <div className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full ${view === 'completed' ? 'bg-success-light text-success-dark' : 'bg-ivory-200 text-charcoal-600'}`}>
+            {view === 'completed' ? <CheckCircle2 className="h-6 w-6" /> : <CalendarDays className="h-6 w-6" />}
+          </div>
+          <p className="font-display text-2xl font-light text-charcoal">
+            {view === 'upcoming' ? 'No upcoming bookings' : view === 'completed' ? 'No completed bookings yet' : 'No past or cancelled bookings'}
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            {lists[other].length > 0 && (
-              <Button size="sm" onClick={() => showView(other)}>
-                Show {lists[other].length} {other === 'past' ? 'past' : 'upcoming'}
-              </Button>
+          <p className="mx-auto mt-2 max-w-md text-sm text-muted">
+            {tab !== 'all' || q || dateFilter
+              ? 'Nothing matches these filters. Try clearing them to see more.'
+              : view === 'completed'
+                ? 'When a studio session is finished, it will appear here with its photo and details.'
+                : view === 'upcoming'
+                  ? 'Your next photoshoot will appear here once it is booked.'
+                  : 'Cancelled and older bookings will appear here.'}
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            {view !== 'upcoming' && byView.upcoming.length > 0 && (
+              <Button size="sm" onClick={() => showView('upcoming')}>Show upcoming ({byView.upcoming.length})</Button>
+            )}
+            {view !== 'completed' && byView.completed.length > 0 && (
+              <Button size="sm" variant="secondary" onClick={() => showView('completed')}>Show completed ({byView.completed.length})</Button>
             )}
             {(tab !== 'all' || q || dateFilter) && (
-              <Button size="sm" variant="secondary" onClick={clearFilters}>Clear filters</Button>
+              <Button size="sm" variant="ghost" onClick={clearFilters}>Clear filters</Button>
             )}
           </div>
         </div>
       ) : (
         <>
-            <ul className="space-y-4">
-              {visible.map((b) => (
-                <li key={b.id} className="flex flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-card sm:flex-row">
-                  <div className="relative h-44 shrink-0 bg-ivory-200 sm:h-auto sm:w-52">
-                    {b.packages?.cover_image_url ? (
-                      <img src={b.packages.cover_image_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+            <ul className="space-y-2">
+              {visible.map((b) => {
+                const isDone = b.booking_status === 'completed';
+                const imageUrl = b.packages?.cover_image_url ?? null;
+                const openPhoto = () => {
+                  if (!imageUrl) return;
+                  setPhotoViewer({
+                    index: 0,
+                    images: [{
+                      id: b.id,
+                      title: b.packages?.name ?? 'Photoshoot',
+                      caption: `${formatDate(b.booking_date)} · ${formatTime(b.start_time)} - ${formatTime(b.end_time)} · Ref ${b.booking_reference}`,
+                      image_url: imageUrl,
+                      category_id: null,
+                      featured: false,
+                      sort_order: 0,
+                      created_at: b.created_at,
+                    }],
+                  });
+                };
+                return (
+                <li key={b.id} className={`group flex flex-col overflow-hidden rounded-md border bg-white shadow transition-shadow duration-300 hover:shadow-luxury sm:flex-row ${isDone ? 'border-success/25 ring-1 ring-success/10' : 'border-line'}`}>
+                  <div className="relative h-52 shrink-0 overflow-hidden bg-ivory-200 sm:h-auto sm:w-60">
+                    {imageUrl ? (
+                      <button
+                        type="button"
+                        onClick={openPhoto}
+                        className="absolute inset-0 block h-full w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-champagne-400"
+                        aria-label={`View photo for ${b.packages?.name ?? 'this booking'}`}
+                      >
+                        <img src={imageUrl} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+                        <span className="absolute inset-0 bg-gradient-to-t from-charcoal-950/45 via-transparent to-charcoal-950/5" />
+                        {/* <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-charcoal shadow-sm backdrop-blur-sm">
+                          <Images className="h-3.5 w-3.5" />
+                          View photo
+                        </span> */}
+                      </button>
                     ) : (
-                      <Camera className="absolute inset-0 m-auto h-6 w-6 text-champagne-600" aria-hidden="true" />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <Camera className="h-7 w-7 text-champagne-600" aria-hidden="true" />
+                      </div>
                     )}
-                    <p className="absolute left-3 top-3 rounded-2xl bg-white px-3 py-2 text-center text-charcoal shadow-card">
+                    <p className="pointer-events-none absolute left-3 top-3 rounded-2xl bg-white/95 px-3 py-2 text-center text-charcoal shadow-card backdrop-blur-sm">
                       <span className="block font-display text-3xl leading-none">{Number(b.booking_date.slice(8, 10))}</span>
                       <span className="text-xs">
                         {new Date(`${b.booking_date}T00:00:00`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}
                       </span>
                     </p>
+                    {isDone && (
+                      <p className="pointer-events-none absolute left-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-success-dark px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Session completed
+                      </p>
+                    )}
                   </div>
 
                   <div className="min-w-0 flex-1 p-5 sm:p-6">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <h3 className="font-display text-2xl font-light leading-tight text-charcoal">{b.packages?.name ?? 'Photoshoot'}</h3>
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne-700">
+                          {isDone ? 'Completed photoshoot' : 'Photoshoot booking'}
+                        </p>
+                        <h3 className="mt-1 font-display text-2xl font-light leading-tight text-charcoal sm:text-[1.7rem]">{b.packages?.name ?? 'Photoshoot'}</h3>
+                      </div>
                       <BookingStatusBadge status={b.booking_status} />
                     </div>
-                    <p className="mt-2 text-base font-medium text-charcoal">
-                      {formatDate(b.booking_date)}, {formatTime(b.start_time)} to {formatTime(b.end_time)}
-                    </p>
-                    <p className="mt-1 break-words text-sm text-muted">{b.location}</p>
-                    <p className="mt-1 break-all text-xs text-muted">Reference {b.booking_reference}</p>
-                    {b.customer_notes && <p className="mt-2 break-words text-sm italic text-muted">“{b.customer_notes}”</p>}
 
-                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <div className="mt-4 grid gap-2 text-sm text-charcoal-700 sm:grid-cols-2">
+                      <p className="flex items-start gap-2">
+                        <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-champagne-600" aria-hidden="true" />
+                        <span>{formatDate(b.booking_date)}</span>
+                      </p>
+                      <p className="flex items-start gap-2">
+                        <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-champagne-600" aria-hidden="true" />
+                        <span>{formatTime(b.start_time)} to {formatTime(b.end_time)}</span>
+                      </p>
+                      <p className="flex items-start gap-2 sm:col-span-2">
+                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-champagne-600" aria-hidden="true" />
+                        <span className="break-words">{b.location}</span>
+                      </p>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+                      <p className="break-all">Reference <span className="font-medium text-charcoal-700">{b.booking_reference}</span></p>
+                      {isDone && <p className="text-success-dark">Your session is complete — thank you for booking with us.</p>}
+                    </div>
+                    {b.customer_notes && <p className="mt-3 break-words rounded-xl bg-ivory-50 px-3 py-2 text-sm italic text-muted">"{b.customer_notes}"</p>}
+
+                    <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line/70 pt-4">
                       <p className="mr-auto font-display text-2xl text-charcoal">{formatPrice(b.amount_pence, b.currency)}</p>
+                      {imageUrl && (
+                        <Button variant="ghost" size="sm" onClick={openPhoto} className="text-charcoal-700">
+                          <Images className="h-4 w-4" />
+                          View photo
+                        </Button>
+                      )}
                       {['pending', 'awaiting_payment'].includes(b.booking_status) && b.payment_status !== 'paid' && (
                         <>
                           <Button size="sm" onClick={() => payBooking(b)} loading={payingId === b.id}>
@@ -373,13 +464,13 @@ export function BookingsPage() {
                         </Button>
                       )}
                       {['completed', 'cancelled'].includes(b.booking_status) && b.packages?.slug && (
-                        <Button variant="secondary" size="sm" onClick={() => rebook(b)}>Book again</Button>
+                        <Button variant={isDone ? 'primary' : 'secondary'} size="sm" onClick={() => rebook(b)}>Book again</Button>
                       )}
                     </div>
                     {payError?.id === b.id && <p role="alert" className="mt-2 text-sm text-error-dark">{payError.text}</p>}
                   </div>
                 </li>
-              ))}
+              );})}
             </ul>
 
           <nav aria-label="Booking pages" className="flex flex-wrap items-center justify-between gap-3">
@@ -423,7 +514,29 @@ export function BookingsPage() {
             {specialRequests?.map((r) => (
               <li key={r.id} className="flex gap-4 border-b border-line py-5">
                 {r.reference_image_url && (
-                  <img src={r.reference_image_url} alt={`Reference for ${r.shoot_type}`} className="h-20 w-20 shrink-0 rounded-xl object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => setPhotoViewer({
+                      index: 0,
+                      images: [{
+                        id: r.id,
+                        title: r.shoot_type,
+                        caption: r.preferred_date ? `Special request · ${formatDate(r.preferred_date)}` : 'Special request reference image',
+                        image_url: r.reference_image_url!,
+                        category_id: null,
+                        featured: false,
+                        sort_order: 0,
+                        created_at: r.created_at,
+                      }],
+                    })}
+                    className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-ivory-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-400"
+                    aria-label={`View reference image for ${r.shoot_type}`}
+                  >
+                    <img src={r.reference_image_url} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                    <span className="absolute inset-0 flex items-center justify-center bg-charcoal-950/0 transition-colors group-hover:bg-charcoal-950/20">
+                      <Images className="h-4 w-4 text-white opacity-0 transition-opacity group-hover:opacity-100" />
+                    </span>
+                  </button>
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap justify-between gap-2">
@@ -536,6 +649,13 @@ export function BookingsPage() {
           );
         })()}
       </Modal>
+
+      <Lightbox
+        images={photoViewer?.images ?? []}
+        index={photoViewer?.index ?? null}
+        onClose={() => setPhotoViewer(null)}
+        onNavigate={(index) => setPhotoViewer((prev) => prev ? { ...prev, index } : prev)}
+      />
 
       <ConfirmDialog
         open={Boolean(cancelTarget)}

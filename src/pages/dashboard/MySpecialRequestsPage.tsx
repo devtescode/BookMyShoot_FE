@@ -199,13 +199,13 @@ export function MySpecialRequestsPage() {
           action={<ButtonLink to="/dashboard/special-request">Create a request</ButtonLink>}
         />
       ) : (
-        <ul className="space-y-4">
+        <ul className="space-y-1">
           {visible.map((r) => {
             const step = STEPS.indexOf(r.status);
             const editable = r.status === 'pending' || r.status === 'quoted';
             const messages = unread?.byRequest?.[r.id] ?? 0;
             return (
-              <li key={r.id} className={`rounded-3xl border bg-white p-5 shadow-card sm:p-6 ${r.status === 'quoted' ? 'border-champagne-400 ring-2 ring-champagne-200' : 'border-line'}`}>
+              <li key={r.id} className={`rounded border bg-white p-5 shadow-card sm:p-6 ${r.status === 'quoted' ? 'border-champagne-400 ring-2 ring-champagne-200' : 'border-line'}`}>
                 <div className="flex gap-4">
                   {r.reference_image_url ? (
                     <img src={r.reference_image_url} alt={`Reference for ${r.shoot_type}`} loading="lazy" className="h-24 w-20 shrink-0 rounded-2xl object-cover sm:h-36 sm:w-28" />

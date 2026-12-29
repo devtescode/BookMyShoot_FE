@@ -11,11 +11,11 @@ import { Lock } from 'lucide-react';
 
 function AuthLoadingState({ label = 'Preparing your studio' }: { label?: string }) {
   return (
-    <div className="flex min-h-[60vh] items-center justify-center px-6 py-16">
+    <div className="flex min-h-[60vh] items-center justify-center bg-cream px-6 py-16 text-espresso">
       <div className="flex w-full max-w-sm flex-col items-center text-center">
-        <p className="text-xs font-medium uppercase tracking-[0.28em] text-champagne-600">BookMyShoot</p>
-        <div className="mt-5 h-px w-10 bg-champagne-400/60" aria-hidden="true" />
-        <p className="mt-6 font-display text-3xl font-semibold tracking-tight text-charcoal">{label}</p>
+        <p className="text-xs font-medium uppercase tracking-[0.28em] text-terracotta">BookMyShoot</p>
+        <div className="mt-5 h-px w-10 bg-terracotta/60" aria-hidden="true" />
+        <p className="mt-6 font-display text-3xl font-semibold tracking-tight text-espresso">{label}</p>
         <p className="mt-3 text-sm leading-relaxed text-muted">Just a moment while we confirm your account.</p>
         <div className="mt-8">
           <Spinner className="py-0" />
@@ -41,12 +41,12 @@ function AuthPromptShell({
   footnote?: string;
 }) {
   return (
-    <div className="relative flex min-h-[68vh] items-center justify-center overflow-hidden px-4 py-16 sm:px-6">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(199,167,122,0.10),transparent_55%)]" aria-hidden="true" />
+    <div className="relative flex min-h-[68vh] items-center justify-center overflow-hidden bg-cream px-4 py-16 text-espresso sm:px-6">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(168,72,44,0.08),transparent_55%)]" aria-hidden="true" />
       <div className="relative w-full max-w-lg">
         <div className="mb-8 text-center">
-          <p className="text-xs font-medium uppercase tracking-[0.3em] text-champagne-600">{eyebrow}</p>
-          <div className="mx-auto mt-4 h-px w-10 bg-champagne-400/60" aria-hidden="true" />
+          <p className="text-xs font-medium uppercase tracking-[0.3em] text-terracotta">{eyebrow}</p>
+          <div className="mx-auto mt-4 h-px w-10 bg-terracotta/60" aria-hidden="true" />
         </div>
         <EmptyState icon={icon} title={title} description={description} action={action} />
         {footnote ? (
@@ -151,7 +151,7 @@ export function RequireAdminAuth({ children }: { children: React.ReactNode }) {
             <ButtonLink to="/admin/signin">Admin Sign In</ButtonLink>
             <Link
               to="/admin/register"
-              className="inline-flex items-center justify-center rounded-full border border-line bg-white px-6 py-3 text-sm font-medium uppercase tracking-wide2 text-charcoal transition-colors hover:border-champagne-400"
+              className="inline-flex items-center justify-center rounded-full border border-line bg-white px-6 py-3 text-sm font-medium uppercase tracking-wide2 text-espresso transition-colors hover:border-terracotta"
             >
               Admin Setup
             </Link>
@@ -197,7 +197,7 @@ export function SignInPrompt({ message }: { message?: string }) {
           <ButtonLink to="/signin">Sign In</ButtonLink>
           <Link
             to="/signup"
-            className="inline-flex items-center justify-center rounded-full border border-line bg-white px-6 py-3 text-sm font-medium uppercase tracking-wide2 text-charcoal transition-colors hover:border-champagne-400"
+            className="inline-flex items-center justify-center rounded-full border border-line bg-white px-6 py-3 text-sm font-medium uppercase tracking-wide2 text-espresso transition-colors hover:border-terracotta"
           >
             Create Account
           </Link>

@@ -1,12 +1,12 @@
 import { AlertCircle, Camera, CheckCircle2, Info, X } from 'lucide-react';
 
 export function Skeleton({ className = '' }: { className?: string }) {
-  return <div className={`animate-pulse rounded-lg bg-ivory-200/60 ${className}`} />;
+  return <div className={`animate-pulse rounded-lg bg-blush/70 ${className}`} />;
 }
 
 export function CardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-ivory-50 shadow-card">
+    <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
       <Skeleton className="aspect-[3/4] rounded-none" />
       <div className="space-y-3 p-7">
         <Skeleton className="h-3 w-20" />
@@ -42,7 +42,7 @@ export function GallerySkeleton({ count = 9 }: { count?: number }) {
 
 export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-ivory-50 shadow-card">
+    <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
       <div className="space-y-3 p-6">
         <Skeleton className="h-4 w-1/3" />
         {Array.from({ length: rows }).map((_, i) => (
@@ -75,18 +75,18 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-line bg-ivory-50 px-6 py-20 text-center shadow-card">
+    <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-line bg-white px-6 py-20 text-center shadow-card">
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-champagne-400/70 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-terracotta/60 to-transparent"
         aria-hidden="true"
       />
-      <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-champagne-300/70 bg-champagne-50 text-champagne-600 ring-4 ring-champagne-100/40">
+      <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-blush-300 bg-blush-100 text-terracotta ring-4 ring-blush-100/60">
         {icon ?? <Camera className="h-6 w-6" strokeWidth={1.5} />}
       </div>
-      <h3 className="font-display text-3xl font-light leading-tight tracking-editorial text-charcoal">
+      <h3 className="font-display text-3xl font-light leading-tight tracking-editorial text-espresso">
         {title}
       </h3>
-      <div className="mt-4 h-px w-10 bg-champagne-400/70" aria-hidden="true" />
+      <div className="mt-4 h-px w-10 bg-terracotta/70" aria-hidden="true" />
       {description && (
         <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">{description}</p>
       )}
@@ -109,7 +109,7 @@ export function Notice({
   const styles = {
     success: 'border-success/25 bg-success-light text-success-dark',
     error: 'border-error/25 bg-error-light text-error-dark',
-    info: 'border-champagne-200 bg-champagne-50 text-charcoal-700',
+    info: 'border-blush-300 bg-blush-100 text-espresso',
   }[tone];
   const Icon = tone === 'success' ? CheckCircle2 : tone === 'error' ? AlertCircle : Info;
   return (
@@ -160,7 +160,7 @@ export function Spinner({ className = '' }: { className?: string }) {
   return (
     <div role="status" className={`flex items-center justify-center py-16 ${className}`}>
       <span className="sr-only">Loading</span>
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-ivory-300 border-t-champagne-400" />
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-blush-300 border-t-terracotta" />
     </div>
   );
 }

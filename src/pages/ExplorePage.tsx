@@ -26,7 +26,7 @@ function AvailabilityTag({ available, dark = false }: { available: boolean; dark
   return (
     <span
       className={`inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wide2 ${
-        dark ? 'text-ivory-200/80' : 'text-charcoal-700'
+        dark ? 'text-muted' : 'text-muted'
       }`}
     >
       <span
@@ -474,7 +474,7 @@ export function ExplorePage() {
         </div>
       </PageHero>
 
-      <section aria-label="Filter packages" className="border-b border-line bg-ivory">
+      <section aria-label="Filter packages" className="bg-ivory">
         <div className="container-app py-7 sm:py-9">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -523,14 +523,14 @@ export function ExplorePage() {
             </div>
           </div>
 
-          <div className="mt-7 border-t border-line pt-6">
+          <div className="mt-7 pt-2">
             <p className="mb-3 text-xs font-medium uppercase tracking-wide4 text-muted">
-              Category
+              Shoot type / category
             </p>
             {categoriesLoading ? (
               <p className="text-sm text-muted">Loading…</p>
             ) : (
-              <div className="flex flex-wrap gap-2">
+              <div className="no-scrollbar -mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-2 sm:flex-wrap">
                 <button
                   type="button"
                   onClick={() => {
@@ -538,9 +538,9 @@ export function ExplorePage() {
                     setPage(1);
                   }}
                   aria-pressed={!categorySlug}
-                  className={categoryButtonClass(!categorySlug)}
+                  className={`${categoryButtonClass(!categorySlug)} shrink-0 whitespace-nowrap`}
                 >
-                  All categories
+                  All shoot types
                 </button>
                 {(categories ?? []).map((c) => (
                   <button
@@ -551,7 +551,7 @@ export function ExplorePage() {
                       setPage(1);
                     }}
                     aria-pressed={categorySlug === c.slug}
-                    className={categoryButtonClass(categorySlug === c.slug)}
+                    className={`${categoryButtonClass(categorySlug === c.slug)} shrink-0 whitespace-nowrap`}
                   >
                     {c.name}
                   </button>
@@ -560,13 +560,13 @@ export function ExplorePage() {
             )}
           </div>
 
-          <div className="mt-6 hidden items-end gap-6 border-t border-line pt-6 lg:flex">
+          <div className="mt-6 hidden items-end gap-6 pt-2 lg:flex">
             {priceAndAvailability}
             {hasFilters && clearFiltersButton}
           </div>
 
           {filtersOpen && (
-            <div className="mt-6 flex flex-col gap-5 border-t border-line pt-6 lg:hidden">
+            <div className="mt-6 flex flex-col gap-5 pt-2 lg:hidden">
               {priceAndAvailability}
               {hasFilters && clearFiltersButton}
             </div>

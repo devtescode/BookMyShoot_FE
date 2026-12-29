@@ -1,4 +1,4 @@
-﻿import { forwardRef } from 'react';
+import { forwardRef } from 'react';
 import { ChevronDown, Loader2 } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -8,17 +8,17 @@ type Size = 'sm' | 'md' | 'lg';
 
 const variantClasses: Record<Variant, string> = {
   primary:
-    'border border-champagne-400 bg-champagne-400 text-ink enabled:hover:border-champagne-300 enabled:hover:bg-champagne-300 enabled:hover:brightness-[1.04] enabled:hover:shadow-[0_10px_28px_rgba(199,167,122,0.22)] focus-visible:outline-champagne-400 disabled:border-champagne-200 disabled:bg-champagne-200 disabled:text-charcoal-400',
+    'border border-terracotta bg-terracotta text-white enabled:hover:border-terracotta-600 enabled:hover:bg-terracotta-600 enabled:hover:shadow-[0_10px_28px_rgba(168,72,44,0.24)] focus-visible:outline-terracotta disabled:border-terracotta-200 disabled:bg-terracotta-200 disabled:text-white/80',
   secondary:
-    'border border-ink bg-ink text-ivory-100 enabled:hover:border-charcoal-700 enabled:hover:bg-charcoal-700 enabled:hover:shadow-[0_10px_28px_rgba(16,16,16,0.16)] focus-visible:outline-champagne-400 disabled:border-charcoal-300 disabled:bg-charcoal-300 disabled:text-ivory-300',
+    'border border-blush bg-blush text-espresso enabled:hover:border-blush-300 enabled:hover:bg-blush-300 enabled:hover:shadow-[0_10px_28px_rgba(43,29,22,0.08)] focus-visible:outline-terracotta disabled:border-blush-100 disabled:bg-blush-100 disabled:text-espresso/40',
   ghost:
-    'border border-transparent bg-transparent text-charcoal enabled:hover:border-line enabled:hover:bg-ivory-200/70 enabled:hover:text-ink focus-visible:outline-champagne-400 disabled:text-muted disabled:hover:bg-transparent',
+    'border border-transparent bg-transparent text-espresso enabled:hover:border-blush-300 enabled:hover:bg-blush-100 enabled:hover:text-terracotta focus-visible:outline-terracotta disabled:text-muted disabled:hover:bg-transparent',
   danger:
     'border border-error bg-error text-white enabled:hover:border-error-dark enabled:hover:bg-error-dark focus-visible:outline-error disabled:border-error/40 disabled:bg-error/40',
   success:
     'border border-success bg-success text-white enabled:hover:border-success-dark enabled:hover:bg-success-dark focus-visible:outline-success disabled:border-success/40 disabled:bg-success/40',
   'outline-light':
-    'border border-ivory-100/40 bg-transparent text-ivory-100 enabled:hover:border-champagne-400 enabled:hover:bg-champagne-400/10 enabled:hover:text-champagne-300 focus-visible:outline-champagne-400 disabled:border-hairline disabled:text-stone',
+    'border border-white/30 bg-transparent text-white enabled:hover:border-honey-300 enabled:hover:bg-white/10 enabled:hover:text-honey-200 focus-visible:outline-honey-300 disabled:border-hairline disabled:text-stone',
 };
 
 const sizeClasses: Record<Size, string> = {
@@ -117,12 +117,12 @@ type FieldProps = {
 };
 
 const fieldLabelClasses =
-  'mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-charcoal-700';
+  'mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-espresso';
 const fieldBaseClasses = [
-  'w-full rounded-[2px] border bg-ivory-50 text-sm text-charcoal placeholder:text-muted/60',
+  'w-full rounded-lg border bg-white text-sm text-espresso placeholder:text-muted',
   'transition-[border-color,background-color,box-shadow] duration-200 ease-out',
-  'focus:border-champagne-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-champagne-400/25',
-  'disabled:cursor-not-allowed disabled:bg-ivory-200/60 disabled:text-muted',
+  'focus:border-terracotta focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta/20',
+  'disabled:cursor-not-allowed disabled:bg-blush-100/60 disabled:text-muted',
 ].join(' ');
 
 function fieldBorderClass(error?: string) {
@@ -230,7 +230,7 @@ export const Select = forwardRef<
           {children}
         </select>
         <ChevronDown
-          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-champagne-600"
+          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-terracotta"
           aria-hidden="true"
         />
       </div>

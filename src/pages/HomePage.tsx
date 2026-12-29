@@ -10,25 +10,6 @@ import type { Review } from '@/lib/types';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-/* Asymmetrical editorial mosaic for categories */
-const categoryLayouts = [
-  'md:col-span-7 md:row-span-2',
-  'md:col-span-5 md:mt-24',
-  'md:col-span-4 md:-mt-8',
-  'md:col-span-4',
-  'md:col-span-4 md:mt-14',
-  'md:col-span-8',
-];
-
-const categoryAspects = [
-  'aspect-[3/4] md:aspect-auto md:h-full md:min-h-[620px]',
-  'aspect-[5/4]',
-  'aspect-[4/5]',
-  'aspect-square',
-  'aspect-[3/4]',
-  'aspect-[16/10]',
-];
-
 export function HomePage() {
   const reduce = useReducedMotion();
   const { data: categories } = useCategories();
@@ -46,7 +27,7 @@ export function HomePage() {
   const featuredPackages = availablePackages.filter((pkg) => pkg.featured);
   const showcasePackages = (featuredPackages.length ? featuredPackages : availablePackages).slice(0, 6);
   const pricingPackages = (featuredPackages.length ? featuredPackages : availablePackages).slice(0, 4);
-  const categoryItems = (categories ?? []).slice(0, 6);
+  const categoryItems = categories ?? [];
   const location = settings?.business_location || 'Manchester, United Kingdom';
 
   const heroImage = galleryItems.find((item) => item.featured) ?? galleryItems[0];
@@ -94,7 +75,7 @@ export function HomePage() {
         };
 
   return (
-    <div className="bg-ink text-ivory-100">
+    <div className="bg-cream text-espresso">
       {/* ───────────────────────── HERO — split editorial ───────────────────────── */}
       <section className="grid min-h-[100svh] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         {/* Copy side */}
@@ -103,7 +84,7 @@ export function HomePage() {
             initial={reduce ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.15, ease }}
-            className="flex items-center gap-4 text-xs font-medium uppercase tracking-wide4 text-champagne-400"
+            className="flex items-center gap-4 text-xs font-medium uppercase tracking-wide4 text-terracotta"
           >
             <Aperture className="h-4 w-4" aria-hidden="true" />
             The art of being seen
@@ -113,10 +94,10 @@ export function HomePage() {
             initial={reduce ? false : { opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.28, ease }}
-            className="display-hero mt-8 max-w-[13ch] text-ivory-100"
+            className="display-hero mt-8 max-w-[13ch] text-espresso"
           >
             Every Frame Tells{' '}
-            <span className="font-display italic font-light text-champagne-300">Your Story.</span>
+            <span className="font-display italic font-light text-terracotta">Your Story.</span>
           </motion.h1>
 
           <motion.div
@@ -125,8 +106,8 @@ export function HomePage() {
             transition={{ duration: 0.9, delay: 0.5, ease }}
             className="mt-9 flex items-start gap-5"
           >
-            <span className="mt-3 hidden h-px w-16 shrink-0 bg-champagne-400/70 sm:block" aria-hidden="true" />
-            <p className="max-w-md text-[15px] leading-8 text-stone">
+            <span className="mt-3 hidden h-px w-16 shrink-0 bg-terracotta/70 sm:block" aria-hidden="true" />
+            <p className="max-w-md text-[15px] leading-8 text-muted">
               A cinematic photography house in {location}. Portraits, celebrations and quiet details —
               discovered, curated and booked in minutes.
             </p>
@@ -140,14 +121,14 @@ export function HomePage() {
           >
             <Link
               to="/explore"
-              className="group inline-flex min-h-13 items-center justify-center gap-3 bg-champagne-400 px-8 py-4 text-xs font-semibold uppercase tracking-wide2 text-ink transition-all duration-300 hover:bg-champagne-300"
+              className="group inline-flex min-h-13 items-center justify-center gap-3 bg-terracotta px-8 py-4 text-xs font-semibold uppercase tracking-wide2 text-white transition-all duration-300 hover:bg-terracotta-600"
             >
               Discover Your Shoot
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </Link>
             <Link
               to="/gallery"
-              className="inline-flex min-h-13 items-center justify-center gap-3 border border-ivory-100/25 px-8 py-4 text-xs font-semibold uppercase tracking-wide2 text-ivory-100 transition-colors duration-300 hover:border-champagne-400 hover:text-champagne-300"
+              className="inline-flex min-h-13 items-center justify-center gap-3 border border-line bg-white px-8 py-4 text-xs font-semibold uppercase tracking-wide2 text-espresso transition-colors duration-300 hover:border-terracotta hover:bg-blush-100 hover:text-terracotta"
             >
               Explore Our Gallery
             </Link>
@@ -158,17 +139,17 @@ export function HomePage() {
             initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.9, delay: 0.9, ease }}
-            className="mt-14 flex flex-wrap items-center gap-x-10 gap-y-4 border-t border-hairline pt-7 text-xs uppercase tracking-wide3 text-stone/80"
+            className="mt-14 flex flex-wrap items-center gap-x-10 gap-y-4 border-t border-line pt-7 text-xs uppercase tracking-wide3 text-muted"
           >
             <span>{location}</span>
             <span className="hidden sm:inline">Est. photography house</span>
             <a
               href="#statement"
-              className="inline-flex items-center gap-3 text-champagne-400 transition-colors hover:text-champagne-300"
+              className="inline-flex items-center gap-3 text-terracotta transition-colors hover:text-terracotta-600"
             >
-              <span className="relative flex h-10 w-px items-end overflow-hidden bg-ivory-100/15">
+              <span className="relative flex h-10 w-px items-end overflow-hidden bg-line">
                 <motion.span
-                  className="block h-3.5 w-px bg-champagne-400"
+                  className="block h-3.5 w-px bg-terracotta"
                   animate={reduce ? undefined : { y: [8, -12] }}
                   transition={reduce ? undefined : { duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
                 />
@@ -198,7 +179,7 @@ export function HomePage() {
                 className="h-full w-full object-cover object-[50%_38%]"
               />
             ) : (
-              <div className="h-full w-full bg-gradient-to-br from-charcoal-800 via-ink to-charcoal-900" />
+              <div className="h-full w-full bg-gradient-to-br from-espresso-600 via-espresso to-espresso-900" />
             )}
           </motion.div>
 
@@ -212,34 +193,34 @@ export function HomePage() {
               initial={reduce ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, delay: 1.1, ease }}
-              className="absolute bottom-6 left-6 max-w-[260px] border border-ivory-100/20 bg-ink/55 p-5 backdrop-blur-md sm:bottom-10 sm:left-10"
+              className="absolute bottom-6 left-6 max-w-[260px] border border-white/15 bg-espresso/65 p-5 backdrop-blur-md sm:bottom-10 sm:left-10"
             >
               <figcaption>
-                <p className="text-xs font-semibold uppercase tracking-wide3 text-champagne-400">
+                <p className="text-xs font-semibold uppercase tracking-wide3 text-honey-300">
                   {heroImage.categories?.name || heroImage.category_label || 'Studio frame'}
                 </p>
-                <p className="mt-2.5 font-display text-2xl leading-none text-ivory-100">{heroImage.title}</p>
+                <p className="mt-2.5 font-display text-2xl leading-none text-cream">{heroImage.title}</p>
                 {heroImage.caption && (
-                  <p className="mt-2 text-xs leading-5 text-stone">{heroImage.caption}</p>
+                  <p className="mt-2 text-xs leading-5 text-cream/80">{heroImage.caption}</p>
                 )}
               </figcaption>
             </motion.figure>
           )}
 
           {/* Corner frame marks */}
-          <span className="pointer-events-none absolute right-8 top-24 hidden h-16 w-16 border-r border-t border-champagne-400/50 lg:block" aria-hidden="true" />
-          <span className="pointer-events-none absolute bottom-8 right-8 hidden h-16 w-16 border-b border-r border-champagne-400/50 lg:block" aria-hidden="true" />
+          <span className="pointer-events-none absolute right-8 top-24 hidden h-16 w-16 border-r border-t border-honey-300/60 lg:block" aria-hidden="true" />
+          <span className="pointer-events-none absolute bottom-8 right-8 hidden h-16 w-16 border-b border-r border-honey-300/60 lg:block" aria-hidden="true" />
         </div>
       </section>
 
       {/* ───────────────────────── 01 · EDITORIAL INTRODUCTION ───────────────────────── */}
-      <section id="statement" className="film-grain bg-ivory py-24 text-charcoal sm:py-32 lg:py-40">
+      <section id="statement" className="film-grain bg-cream py-24 text-espresso sm:py-32 lg:py-40">
         <div className="container-app grid items-end gap-14 lg:grid-cols-12">
           <motion.div {...reveal()} className="lg:col-span-7">
             <p className="eyebrow-dark">01 — Introduction</p>
-            <h2 className="display-xl mt-7 text-charcoal">
+            <h2 className="display-xl mt-7 text-espresso">
               We don&apos;t just take photographs.
-              <span className="mt-4 block font-display font-light italic text-champagne-600">
+              <span className="mt-4 block font-display font-light italic text-terracotta">
                 We preserve the feeling.
               </span>
             </h2>
@@ -255,15 +236,15 @@ export function HomePage() {
             </div>
             <Link
               to="/about"
-              className="group mt-9 inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-wide2 text-charcoal"
+              className="group mt-9 inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-wide2 text-terracotta hover:text-terracotta-600"
             >
               Our story
-              <ArrowUpRight className="h-4 w-4 text-champagne-600 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+              <ArrowUpRight className="h-4 w-4 text-terracotta transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </motion.div>
 
           <motion.div {...reveal(0.12)} className="lg:col-span-5 lg:-mb-20">
-            <div className="relative overflow-hidden bg-ivory-300">
+            <div className="relative overflow-hidden bg-blush-200">
               {gallerySpread[1] ? (
                 <img
                   src={gallerySpread[1].image_url}
@@ -274,7 +255,7 @@ export function HomePage() {
               ) : (
                 <div className="aspect-[4/5]" />
               )}
-              <span className="absolute left-4 top-4 bg-ink/70 px-3 py-1.5 text-xs uppercase tracking-wide3 text-champagne-300 backdrop-blur-sm">
+              <span className="absolute left-4 top-4 bg-espresso/75 px-3 py-1.5 text-xs uppercase tracking-wide3 text-honey-300 backdrop-blur-sm">
                 Frame 02
               </span>
             </div>
@@ -287,21 +268,21 @@ export function HomePage() {
       </section>
 
       {/* ───────────────────────── 02 · PHOTOGRAPHY SHOWCASE ───────────────────────── */}
-      <section className="film-grain bg-ink py-24 sm:py-32">
+      <section className="film-grain bg-white py-24 sm:py-32">
         <div className="container-app">
-          <div className="flex flex-col gap-6 border-b border-hairline pb-10 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-6 border-b border-line pb-10 sm:flex-row sm:items-end sm:justify-between">
             <motion.div {...reveal()}>
-              <p className="eyebrow">02 — Selected frames</p>
-              <h2 className="display-lg mt-5 text-ivory-100">
-                Light, held <span className="font-display italic font-light text-champagne-300">still.</span>
+              <p className="eyebrow-dark">02 — Selected frames</p>
+              <h2 className="display-lg mt-5 text-espresso">
+                Light, held <span className="font-display italic font-light text-terracotta">still.</span>
               </h2>
             </motion.div>
             <Link
               to="/gallery"
-              className="group inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide2 text-ivory-100"
+              className="group inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide2 text-terracotta hover:text-terracotta-600"
             >
               Open the gallery
-              <ArrowUpRight className="h-4 w-4 text-champagne-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+              <ArrowUpRight className="h-4 w-4 text-terracotta transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </div>
 
@@ -310,7 +291,7 @@ export function HomePage() {
               <GallerySkeleton count={6} />
             </div>
           ) : gallerySpread.length === 0 ? (
-            <p className="mt-12 text-sm text-stone">The gallery is being curated.</p>
+            <p className="mt-12 text-sm text-muted">The gallery is being curated.</p>
           ) : (
             <div className="mt-14 grid gap-5 md:grid-cols-12">
               {/* Dominant feature frame */}
@@ -330,8 +311,8 @@ export function HomePage() {
                 </div>
                 <span className="pointer-events-none absolute inset-0 image-veil" aria-hidden="true" />
                 <span className="absolute bottom-6 left-6 text-left">
-                  <span className="block text-xs uppercase tracking-wide3 text-champagne-300">Featured</span>
-                  <span className="mt-2 block font-display text-3xl text-ivory-100 sm:text-4xl">
+                  <span className="block text-xs uppercase tracking-wide3 text-honey-300">Featured</span>
+                  <span className="mt-2 block font-display text-3xl text-cream sm:text-4xl">
                     {gallerySpread[0].title}
                   </span>
                 </span>
@@ -358,8 +339,8 @@ export function HomePage() {
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
                     />
                   </div>
-                  <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/70 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" aria-hidden="true" />
-                  <span className="absolute bottom-4 left-4 font-display text-lg text-ivory-100 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
+                  <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-espresso/75 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" aria-hidden="true" />
+                  <span className="absolute bottom-4 left-4 font-display text-lg text-cream opacity-0 transition-opacity duration-500 group-hover:opacity-100">
                     {image.title}
                   </span>
                 </motion.button>
@@ -370,90 +351,98 @@ export function HomePage() {
         <Lightbox images={gallerySpread} index={lightbox} onClose={() => setLightbox(null)} onNavigate={setLightbox} />
       </section>
 
-      {/* ───────────────────────── 03 · CATEGORIES ───────────────────────── */}
-      <section className="bg-ivory py-24 text-charcoal sm:py-32">
+            {/* Shoot type / category section */}
+      <section className="bg-blush-100 py-20 text-espresso sm:py-28">
         <div className="container-app">
-          <div className="flex flex-col gap-6 border-t border-line pt-12 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <motion.div {...reveal()}>
-              <p className="eyebrow-dark">03 — The collection</p>
-              <h2 className="display-lg mt-5 max-w-xl text-charcoal">Choose the feeling first.</h2>
+              <p className="eyebrow-dark">03 / Shoot types</p>
+              <h2 className="display-lg mt-5 max-w-xl text-espresso">Choose your shoot type.</h2>
+              <p className="mt-3 max-w-lg text-sm leading-7 text-muted">
+                Explore sessions by shoot type and category to find the right style for your photoshoot.
+              </p>
             </motion.div>
             <Link
               to="/explore"
-              className="group inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide2 text-charcoal"
+              className="group inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide2 text-terracotta hover:text-terracotta-600"
             >
-              All categories
-              <ArrowUpRight className="h-4 w-4 text-champagne-600 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+              All shoot types
+              <ArrowUpRight className="h-4 w-4 text-terracotta transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </div>
 
           {categoryItems.length === 0 ? (
             <p className="mt-12 text-sm text-muted">
-              Categories will appear here as soon as the studio publishes them.
+              Shoot types will appear here as soon as the studio publishes them.
             </p>
           ) : (
-            <div className="mt-14 grid gap-8 md:grid-cols-12 md:gap-x-6 md:gap-y-8">
-              {categoryItems.map((category, index) => (
-                <motion.div key={category.id} {...reveal(index * 0.05)} className={categoryLayouts[index] ?? 'md:col-span-4'}>
-                  <Link to="/explore" search={{ category: category.slug }} className="group block">
-                    <div className={`relative overflow-hidden bg-ivory-300 ${categoryAspects[index] ?? 'aspect-[4/5]'}`}>
-                      {category.cover_image_url ? (
-                        <img
-                          src={category.cover_image_url}
-                          alt={category.name}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                        />
-                      ) : (
-                        <div className="flex h-full min-h-[280px] items-end p-6">
-                          <span className="font-display text-5xl text-charcoal/20">{category.name}</span>
+            <>
+              <p className="mt-10 text-[11px] font-medium uppercase tracking-wide2 text-muted md:hidden">
+                Swipe to browse shoot types
+              </p>
+              <div className="no-scrollbar -mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 md:mt-12 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
+                {categoryItems.map((category, index) => (
+                  <motion.div key={category.id} {...reveal(index * 0.04)} className="w-[78vw] max-w-[300px] shrink-0 snap-start md:w-auto md:max-w-none">
+                    <Link to="/explore" search={{ category: category.slug }} className="group block h-full">
+                      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl bg-blush-300">
+                        {category.cover_image_url ? (
+                          <img
+                            src={category.cover_image_url}
+                            alt={category.name}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                          />
+                        ) : (
+                          <div className="flex h-full items-end p-6">
+                            <span className="font-display text-4xl text-espresso/20">{category.name}</span>
+                          </div>
+                        )}
+                        <span className="pointer-events-none absolute inset-0 image-veil" aria-hidden="true" />
+                        <div className="absolute inset-x-0 bottom-0 p-5 text-cream sm:p-6">
+                          <p className="text-[10px] font-semibold uppercase tracking-wide3 text-honey-300">
+                            Shoot type · {String(index + 1).padStart(2, '0')}
+                          </p>
+                          <h3 className="display-md mt-2 text-cream">{category.name}</h3>
+                          <p className="mt-3 line-clamp-3 max-w-sm text-sm leading-6 text-cream/85">
+                            {category.description || `Explore ${category.name} sessions and book a shoot.`}
+                          </p>
+                          <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide3 text-honey-300">
+                            Explore shoot type
+                            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                          </span>
                         </div>
-                      )}
-                      <span className="pointer-events-none absolute inset-0 image-veil" aria-hidden="true" />
-                      <div className="absolute inset-x-0 bottom-0 p-6 text-ivory-100">
-                        <p className="text-xs font-semibold uppercase tracking-wide3 text-champagne-300">
-                          {String(index + 1).padStart(2, '0')}
-                        </p>
-                        <h3 className="display-md mt-2 text-ivory-100">{category.name}</h3>
-                        <p className="mt-3 max-w-sm text-sm leading-6 text-ivory-200/75">
-                          {category.description || `Explore the ${category.name.toLowerCase()} work and book a session.`}
-                        </p>
-                        <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide3 text-champagne-300">
-                          View collection
-                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                        </span>
                       </div>
-                    </div>
-                  </Link>
-                </motion.div>
-              ))}
-            </div>
+                    </Link>
+                  </motion.div>
+                ))}
+              </div>
+            </>
           )}
         </div>
       </section>
 
       {/* ───────────────────────── 04 · FEATURED SESSIONS ───────────────────────── */}
-      <section className="film-grain overflow-hidden bg-charcoal py-24 sm:py-32">
+      <section className="film-grain overflow-hidden bg-cream py-24 sm:py-32">
         <div className="container-app">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <motion.div {...reveal()}>
-              <p className="eyebrow">04 — Sessions</p>
-              <h2 className="display-lg mt-5 max-w-2xl text-ivory-100">
-                Work you can <span className="font-display italic font-light text-champagne-300">book.</span>
+              <p className="eyebrow-dark">04 — Sessions</p>
+              <h2 className="display-lg mt-5 max-w-2xl text-espresso">
+                Work you can <span className="font-display italic font-light text-terracotta">book.</span>
               </h2>
-              <p className="mt-5 max-w-lg text-sm leading-7 text-stone">
+              <p className="mt-5 max-w-lg text-sm leading-7 text-muted">
                 Live sessions from the catalogue — speciality, duration and starting price, exactly as
                 the studio publishes them.
               </p>
             </motion.div>
-            <Link to="/packages" className="group inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide2 text-ivory-100">
+            <Link to="/packages" className="group inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide2 text-terracotta hover:text-terracotta-600">
               View all
-              <ArrowUpRight className="h-4 w-4 text-champagne-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+              <ArrowUpRight className="h-4 w-4 text-terracotta transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </div>
 
           {showcasePackages.length === 0 ? (
-            <p className="mt-12 text-sm text-stone">Packages will appear here once they are published.</p>
+            <p className="mt-12 text-sm text-muted">Packages will appear here once they are published.</p>
           ) : (
             <div className="mt-12 flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-4 sm:px-8 lg:px-14">
               {showcasePackages.map((pkg) => {
@@ -461,7 +450,7 @@ export function HomePage() {
                 return (
                   <article key={pkg.id} className="w-[78vw] shrink-0 snap-start sm:w-[380px]">
                     <Link to="/packages/$slug" params={{ slug: pkg.slug }} className="group block">
-                      <div className="overflow-hidden bg-ink">
+                      <div className="overflow-hidden bg-blush-200">
                         {pkg.cover_image_url ? (
                           <img
                             src={pkg.cover_image_url}
@@ -475,16 +464,16 @@ export function HomePage() {
                       </div>
                       <div className="mt-5 flex items-start justify-between gap-4">
                         <div className="min-w-0">
-                          <h3 className="font-display text-3xl leading-none text-ivory-100">{pkg.name}</h3>
-                          <p className="mt-2 text-xs uppercase tracking-wide2 text-stone">
+                          <h3 className="font-display text-3xl leading-none text-espresso">{pkg.name}</h3>
+                          <p className="mt-2 text-xs uppercase tracking-wide2 text-muted">
                             {pkg.categories?.name || 'Session'} · {location}
                           </p>
                         </div>
-                        <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-champagne-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                        <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-terracotta transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
                       </div>
-                      <div className="mt-4 flex items-center justify-between border-t border-hairline pt-4 text-sm text-ivory-200/80">
+                      <div className="mt-4 flex items-center justify-between border-t border-line pt-4 text-sm text-muted">
                         <span>{rating ? `${rating.toFixed(1)} rating` : 'New session'}</span>
-                        <span className="font-medium text-champagne-300">From {formatPrice(pkg.price_pence)}</span>
+                        <span className="font-medium text-terracotta">From {formatPrice(pkg.price_pence)}</span>
                       </div>
                     </Link>
                   </article>

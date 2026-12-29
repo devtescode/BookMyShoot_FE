@@ -161,15 +161,6 @@ export function DashboardHome() {
           </div>
         </>
       )}
-
-      <nav aria-label="Shortcuts" className="flex flex-wrap gap-2">
-        {shortcuts.map((s) => (
-          <Link key={s.to} to={s.to} className={`${card} flex min-h-11 items-center gap-2 px-4 text-sm font-medium text-charcoal hover:bg-ivory-50 ${focusRing}`}>
-            <s.icon className="h-4 w-4 text-champagne-700" aria-hidden="true" />
-            {s.label}
-          </Link>
-        ))}
-      </nav>
     </div>
   );
 }

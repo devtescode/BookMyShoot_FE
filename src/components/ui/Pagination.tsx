@@ -8,9 +8,9 @@ interface PaginationProps {
 }
 
 const controlBase =
-  'flex h-10 w-10 items-center justify-center rounded-full border transition-[border-color,color,box-shadow] duration-200 ease-out focus-visible:outline-champagne-400 disabled:cursor-not-allowed disabled:opacity-35';
+  'flex h-10 w-10 items-center justify-center rounded-full border transition-[border-color,color,box-shadow] duration-200 ease-out focus-visible:outline-terracotta disabled:cursor-not-allowed disabled:opacity-35';
 const controlIdle =
-  'border-line bg-white text-charcoal enabled:hover:border-champagne-400 enabled:hover:text-champagne-600';
+  'border-line bg-white text-espresso enabled:hover:border-terracotta enabled:hover:text-terracotta';
 
 export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
   const reduceMotion = useReducedMotion();
@@ -52,7 +52,7 @@ export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
               aria-current={active ? 'page' : undefined}
               className={`${controlBase} relative ${
                 active
-                  ? 'border-ink text-ivory-100'
+                  ? 'border-terracotta text-white'
                   : controlIdle
               }`}
               whileHover={active ? undefined : hover}
@@ -62,7 +62,7 @@ export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
               {active && (
                 <motion.span
                   layoutId={reduceMotion ? undefined : 'pagination-active'}
-                  className="absolute inset-0 rounded-full bg-ink"
+                  className="absolute inset-0 rounded-full bg-terracotta"
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 />
               )}
@@ -94,7 +94,7 @@ export function Stars({ rating, className = '' }: { rating: number; className?: 
           key={i}
           viewBox="0 0 20 20"
           aria-hidden="true"
-          className={`h-4 w-4 ${i < rating ? 'fill-champagne-500' : 'fill-ivory-300'}`}
+          className={`h-4 w-4 ${i < rating ? 'fill-honey-300' : 'fill-blush-300'}`}
         >
           <path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z" />
         </svg>

@@ -35,7 +35,7 @@ function StatusTicks({ status }: { status: SpecialRequestMessage['status'] | 'se
   if (status === 'sending') return <span className="inline-flex items-center gap-1 text-xs text-muted"><Clock className="h-3 w-3" aria-hidden="true" />Sending</span>;
   if (status === 'sent') return <span className="inline-flex items-center gap-1 text-xs text-muted"><Check className="h-3 w-3" aria-hidden="true" />Sent</span>;
   if (status === 'delivered') return <span className="inline-flex items-center gap-1 text-xs text-muted"><CheckCheck className="h-3 w-3" aria-hidden="true" />Delivered</span>;
-  return <span className="inline-flex items-center gap-1 text-xs text-champagne-700"><CheckCheck className="h-3 w-3" aria-hidden="true" />Read</span>;
+  return <span className="inline-flex items-center gap-1 text-xs text-terracotta"><CheckCheck className="h-3 w-3" aria-hidden="true" />Read</span>;
 }
 
 export function SpecialRequestChat({
@@ -146,14 +146,14 @@ export function SpecialRequestChat({
       };
 
   return (
-    <div className="flex min-h-[420px] max-h-[70vh] flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-      {/* Dark editorial header */}
-      <div className="relative flex shrink-0 items-center justify-between gap-3 overflow-hidden bg-charcoal-950 px-4 py-3.5 text-ivory-100 sm:px-5">
+    <div className="flex min-h-[420px] max-h-[70vh] flex-col overflow-hidden rounded-2xl border border-line bg-white text-espresso shadow-card">
+      {/* Warm editorial header */}
+      <div className="relative flex shrink-0 items-center justify-between gap-3 overflow-hidden border-b border-line bg-white px-4 py-3.5 text-espresso sm:px-5">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="absolute -right-10 -top-12 h-32 w-32 rounded-full bg-champagne-400/15 blur-2xl" />
+          <div className="absolute -right-10 -top-12 h-32 w-32 rounded-full bg-blush/60 blur-2xl" />
         </div>
         <div className="relative flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-champagne-400/15 text-champagne-300 ring-1 ring-champagne-400/40">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blush-100 text-terracotta ring-1 ring-blush-300">
             {otherAvatarUrl ? (
               <img src={otherAvatarUrl} alt={otherName} className="h-full w-full object-cover" />
             ) : (
@@ -161,21 +161,21 @@ export function SpecialRequestChat({
             )}
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-ivory-50">{otherName}</p>
-            <p className="mt-0.5 truncate text-xs font-medium uppercase tracking-[0.18em] text-ivory-100/50">
+            <p className="truncate text-sm font-medium text-espresso">{otherName}</p>
+            <p className="mt-0.5 truncate text-xs font-medium uppercase tracking-[0.18em] text-muted">
               Special request conversation
             </p>
           </div>
         </div>
-        <span className="relative hidden shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-white/5 px-3 py-1 text-xs font-medium text-ivory-200/90 sm:inline-flex">
-          <ShieldCheck className="h-3 w-3 text-champagne-300" aria-hidden="true" /> Private
+        <span className="relative hidden shrink-0 items-center gap-1.5 rounded-full border border-line bg-blush-100 px-3 py-1 text-xs font-medium text-muted sm:inline-flex">
+          <ShieldCheck className="h-3 w-3 text-terracotta" aria-hidden="true" /> Private
         </span>
       </div>
 
       {/* Message list */}
       <div
         ref={listRef}
-        className="scrollbar-thin min-w-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden bg-[linear-gradient(180deg,#fcfaf7_0%,#ffffff_100%)] px-4 py-4"
+        className="scrollbar-thin min-w-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden bg-cream px-4 py-4"
         aria-live="polite"
         aria-label={`Conversation with ${otherName}`}
       >
@@ -183,7 +183,7 @@ export function SpecialRequestChat({
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
               <div key={i} className={`flex ${i % 2 === 0 ? 'justify-end' : 'justify-start'}`}>
-                <div className={`h-16 rounded-2xl bg-ivory-200/80 animate-pulse ${i % 2 === 0 ? 'w-2/3' : 'w-3/4'}`} />
+                <div className={`h-16 rounded-2xl bg-blush-100 animate-pulse ${i % 2 === 0 ? 'w-2/3' : 'w-3/4'}`} />
               </div>
             ))}
           </div>
@@ -193,24 +193,24 @@ export function SpecialRequestChat({
               <AlertCircle className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-sm font-medium text-charcoal">Couldn&apos;t load messages</p>
+              <p className="text-sm font-medium text-espresso">Couldn&apos;t load messages</p>
               <p className="mt-1 text-xs text-muted">Check your connection and try again.</p>
             </div>
             <button
               type="button"
               onClick={onRetry}
-              className="min-h-10 rounded-full border border-line bg-white px-4 py-2 text-xs font-medium text-charcoal transition-colors hover:border-champagne-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
+              className="min-h-10 rounded-full border border-line bg-white px-4 py-2 text-xs font-medium text-espresso transition-colors hover:border-terracotta/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta"
             >
               Try again
             </button>
           </div>
         ) : items.length === 0 && pending.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-champagne-50 text-champagne-700 ring-1 ring-champagne-100">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blush-100 text-terracotta ring-1 ring-blush-200">
               <MessageSquare className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-sm font-medium text-charcoal">No messages yet</p>
+              <p className="text-sm font-medium text-espresso">No messages yet</p>
               <p className="mt-1 max-w-xs text-xs leading-5 text-muted">Start the conversation. Messages here stay attached to this special request.</p>
             </div>
           </div>
@@ -225,14 +225,14 @@ export function SpecialRequestChat({
                   className={`flex min-w-0 ${mine ? 'justify-end' : 'justify-start'}`}
                 >
                   <div className={`flex min-w-0 max-w-[85%] flex-col gap-1 sm:max-w-[75%] ${mine ? 'items-end' : 'items-start'}`}>
-                    <p className={`px-1 text-xs font-medium uppercase tracking-[0.14em] ${mine ? 'text-champagne-700' : 'text-muted'}`}>
+                    <p className={`px-1 text-xs font-medium uppercase tracking-[0.14em] ${mine ? 'text-terracotta' : 'text-muted'}`}>
                       {mine ? (viewerRole === 'admin' ? viewerName : 'You') : otherName}
                     </p>
                     <div
                       className={`min-w-0 px-4 py-3 shadow-sm ${
                         mine
-                          ? 'rounded-2xl rounded-br-md bg-charcoal text-ivory-100'
-                          : 'rounded-2xl rounded-bl-md border border-line bg-white text-charcoal'
+                          ? 'rounded-2xl rounded-br-md bg-terracotta text-white'
+                          : 'rounded-2xl rounded-bl-md border border-blush-200 bg-blush-100 text-espresso'
                       }`}
                     >
                       <p className="whitespace-pre-wrap break-words text-[13px] leading-6">{m.message}</p>
@@ -256,10 +256,10 @@ export function SpecialRequestChat({
                   className="flex min-w-0 justify-end"
                 >
                   <div className="flex min-w-0 max-w-[85%] flex-col items-end gap-1 sm:max-w-[75%]">
-                    <p className="px-1 text-xs font-medium uppercase tracking-[0.14em] text-champagne-700">
+                    <p className="px-1 text-xs font-medium uppercase tracking-[0.14em] text-terracotta">
                       {viewerRole === 'admin' ? viewerName : 'You'}
                     </p>
-                    <div className="min-w-0 rounded-2xl rounded-br-md bg-charcoal/85 px-4 py-3 text-ivory-100 shadow-sm">
+                    <div className="min-w-0 rounded-2xl rounded-br-md bg-terracotta/85 px-4 py-3 text-white shadow-sm">
                       <p className="whitespace-pre-wrap break-words text-[13px] leading-6">{m.message}</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 px-1 text-xs text-muted">

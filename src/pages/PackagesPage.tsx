@@ -26,36 +26,36 @@ export function PackagesPage() {
       };
 
   return (
-    <main className="overflow-x-hidden">
+    <main className="overflow-x-hidden bg-cream text-espresso">
       <PageHero
         eyebrow="BookMyShoot — Services"
         title={<>Services &amp; <span className="italic font-light text-champagne-300">Pricing</span></>}
         description="Choose a package that fits your moment. From intimate portraits to joyful celebrations, every session includes a calm experience and beautifully edited images."
         image={items[0]?.cover_image_url ?? undefined}
       >
-        <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-hairline pt-6 text-xs uppercase tracking-wide2 text-ivory-200/75">
+        <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-hairline pt-6 text-xs uppercase tracking-wide2 text-cream/80">
           <span className="inline-flex items-center gap-2">
-            <Star className="h-3.5 w-3.5 text-champagne-300" />
+            <Star className="h-3.5 w-3.5 text-honey-300" />
             Hand-edited photos
           </span>
-          <span aria-hidden="true" className="hidden h-1 w-1 rounded-full bg-champagne-400 sm:inline-block" />
+          <span aria-hidden="true" className="hidden h-1 w-1 rounded-full bg-honey-300 sm:inline-block" />
           <span className="inline-flex items-center gap-2">
-            <Camera className="h-3.5 w-3.5 text-champagne-300" />
+            <Camera className="h-3.5 w-3.5 text-honey-300" />
             Manchester studio &amp; location
           </span>
         </div>
       </PageHero>
 
-      <section className="film-grain relative bg-ivory text-charcoal">
+      <section className="film-grain relative bg-cream text-espresso">
         <div className="container-app relative z-10 py-20 sm:py-28 lg:py-36">
           <motion.div {...reveal} className="grid gap-8 border-b border-line pb-12 lg:grid-cols-12 lg:items-end lg:pb-16">
             <div className="lg:col-span-8">
               <div className="flex items-center gap-3">
-                <span aria-hidden="true" className="h-px w-8 bg-champagne-600" />
+                <span aria-hidden="true" className="h-px w-8 bg-terracotta" />
                 <p className="eyebrow-dark">01 — The Collection</p>
               </div>
-              <h2 className="display-lg mt-6 max-w-3xl text-charcoal">
-                Sessions, <span className="italic font-light text-champagne-600">considered</span> from first frame to final gallery.
+              <h2 className="display-lg mt-6 max-w-3xl text-espresso">
+                Sessions, <span className="italic font-light text-terracotta">considered</span> from first frame to final gallery.
               </h2>
             </div>
             <p className="max-w-sm text-sm leading-7 text-muted lg:col-span-4 lg:justify-self-end">

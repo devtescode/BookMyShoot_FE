@@ -84,7 +84,7 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg', i
           transition={{ duration: reduceMotion ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }}
         >
           <div
-            className="absolute inset-0 bg-gradient-to-b from-charcoal-950/85 via-charcoal-950/75 to-ink/90 backdrop-blur-md"
+            className="absolute inset-0 bg-espresso-950/60 backdrop-blur-md"
             onClick={onClose}
             aria-hidden="true"
           />
@@ -94,20 +94,20 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg', i
             aria-modal="true"
             aria-labelledby={title ? titleId : undefined}
             aria-label={title ? undefined : 'Dialog'}
-            className={`relative w-full ${maxWidth} rounded-t-2xl border border-line bg-ivory-50 text-charcoal shadow-luxury sm:rounded-2xl`}
+            className={`relative w-full ${maxWidth} rounded-t-2xl border border-line bg-white text-espresso shadow-luxury sm:rounded-2xl`}
             initial={reduceMotion ? false : { opacity: 0, y: 28, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
             transition={{ duration: reduceMotion ? 0 : 0.42, ease: [0.22, 1, 0.36, 1] }}
           >
             <div
-              className="pointer-events-none absolute inset-x-0 top-0 h-px rounded-t-2xl bg-gradient-to-r from-transparent via-champagne-400/80 to-transparent"
+              className="pointer-events-none absolute inset-x-0 top-0 h-1 rounded-t-2xl bg-gradient-to-r from-transparent via-terracotta to-transparent"
               aria-hidden="true"
             />
             <div className="flex items-center justify-between gap-4 border-b border-line px-6 py-5 sm:px-8">
               <div className="flex min-w-0 items-center gap-3">
-                {title && <span className="h-5 w-px shrink-0 bg-champagne-400" aria-hidden="true" />}
-                <h3 id={titleId} className="font-display text-2xl font-light leading-tight tracking-editorial text-charcoal">
+                {title && <span className="h-5 w-0.5 shrink-0 rounded-full bg-terracotta" aria-hidden="true" />}
+                <h3 id={titleId} className="font-display text-2xl font-light leading-tight tracking-editorial text-espresso">
                   {title}
                 </h3>
               </div>
@@ -115,7 +115,7 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg', i
                 ref={closeRef}
                 type="button"
                 onClick={onClose}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-white/70 text-muted transition-colors hover:border-champagne-300 hover:bg-ivory-200 hover:text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-cream text-espresso transition-colors hover:border-terracotta/40 hover:bg-blush-100 hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta"
                 aria-label="Close dialog"
               >
                 <X className="h-4 w-4" />

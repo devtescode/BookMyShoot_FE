@@ -6,25 +6,25 @@
   html {
     @apply antialiased;
     scroll-behavior: smooth;
-    background-color: #101010;
+    background-color: #FBF6F0;
   }
 
   body {
-    @apply bg-ink text-ivory-100 font-sans;
+    @apply bg-cream text-espresso font-sans;
     font-feature-settings: 'liga' 1, 'kern' 1;
     overflow-x: hidden;
   }
 
   ::selection {
-    @apply bg-champagne-400 text-ink;
+    @apply bg-terracotta text-white;
   }
 
   * {
-    border-color: rgba(245, 241, 233, 0.12);
+    border-color: #E8DDD1;
   }
 
   :focus-visible {
-    outline: 2px solid #C7A77A;
+    outline: 2px solid #A8482C;
     outline-offset: 3px;
   }
 
@@ -44,11 +44,11 @@
   }
 
   .eyebrow {
-    @apply text-xs font-medium uppercase tracking-wide3 text-champagne-400;
+    @apply text-xs font-medium uppercase tracking-wide3 text-honey-300;
   }
 
   .eyebrow-dark {
-    @apply text-xs font-medium uppercase tracking-wide3 text-champagne-600;
+    @apply text-xs font-medium uppercase tracking-wide3 text-terracotta;
   }
 
   .display-hero {
@@ -84,23 +84,23 @@
   }
 
   .section-line {
-    @apply mx-auto h-px w-16 bg-champagne-400;
+    @apply mx-auto h-px w-16 bg-honey-300;
   }
 
   .hairline-t {
-    border-top: 1px solid rgba(245, 241, 233, 0.12);
+    border-top: 1px solid rgba(251, 246, 240, 0.16);
   }
 
   .hairline-b {
-    border-bottom: 1px solid rgba(245, 241, 233, 0.12);
+    border-bottom: 1px solid rgba(251, 246, 240, 0.16);
   }
 
   .line-t {
-    border-top: 1px solid #E2DACD;
+    border-top: 1px solid #E8DDD1;
   }
 
   .line-b {
-    border-bottom: 1px solid #E2DACD;
+    border-bottom: 1px solid #E8DDD1;
   }
 
   /* Subtle film grain overlay for cinematic dark sections */
@@ -119,23 +119,23 @@
   }
 
   .surface-dark {
-    @apply bg-ink text-ivory-100;
+    @apply bg-espresso text-cream;
   }
 
   .surface-charcoal {
-    @apply bg-charcoal text-ivory-100;
+    @apply bg-espresso text-cream;
   }
 
   .surface-ivory {
-    @apply bg-ivory text-charcoal;
+    @apply bg-cream text-espresso;
   }
 
   .surface-white {
-    @apply bg-white text-charcoal;
+    @apply bg-white text-espresso;
   }
 
   .editorial-card {
-    @apply border border-ivory-100/10 bg-charcoal/80;
+    @apply border border-white/10 bg-espresso/90;
   }
 
   .light-card {
@@ -143,7 +143,7 @@
   }
 
   .image-veil {
-    background: linear-gradient(180deg, rgba(16,16,16,0) 35%, rgba(16,16,16,0.78) 100%);
+    background: linear-gradient(180deg, rgba(43,29,22,0) 35%, rgba(43,29,22,0.78) 100%);
   }
 }
 
@@ -164,14 +164,14 @@
 /* Elegant thin scrollbar */
 .scrollbar-thin {
   scrollbar-width: thin;
-  scrollbar-color: rgba(199, 167, 122, 0.35) transparent;
+  scrollbar-color: rgba(168, 72, 44, 0.28) transparent;
 }
 .scrollbar-thin::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background-color: rgba(199, 167, 122, 0.35);
+  background-color: rgba(168, 72, 44, 0.28);
   border-radius: 9999px;
 }
 

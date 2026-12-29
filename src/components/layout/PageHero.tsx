@@ -28,9 +28,11 @@ export function PageHero({
   return (
     <section
       ref={heroRef}
-      className={`film-grain relative flex overflow-hidden border-b border-hairline bg-ink ${
-        image ? 'min-h-[64vh] sm:min-h-[76vh]' : 'min-h-[52vh] sm:min-h-[60vh]'
-      }`}
+      className={`relative flex overflow-hidden ${
+        image
+          ? 'film-grain border-b border-white/10 bg-espresso text-cream'
+          : 'border-b border-line bg-cream text-espresso'
+      } ${image ? 'min-h-[64vh] sm:min-h-[76vh]' : 'min-h-[52vh] sm:min-h-[60vh]'}`}
     >
       {image && (
         <motion.div
@@ -42,34 +44,47 @@ export function PageHero({
         </motion.div>
       )}
 
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-hero-vignette" />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(11,11,10,0.78)_100%)]"
-      />
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 ${
-          centered
-            ? 'bg-gradient-to-b from-ink/60 via-ink/35 to-ink/90'
-            : 'bg-gradient-to-r from-ink/85 via-ink/45 to-ink/20 sm:from-ink/80 sm:via-ink/35 sm:to-transparent'
-        }`}
-      />
-      {!image && (
+      {image ? (
         <>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-hero-vignette" />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-40 top-10 h-[480px] w-[480px] rounded-full bg-champagne-400/[0.05] blur-3xl"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(43,29,22,0.78)_100%)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-40 bottom-0 h-[380px] w-[380px] rounded-full bg-champagne-600/[0.04] blur-3xl"
+            className={`pointer-events-none absolute inset-0 ${
+              centered
+                ? 'bg-gradient-to-b from-espresso/60 via-espresso/35 to-espresso/90'
+                : 'bg-gradient-to-r from-espresso/85 via-espresso/45 to-espresso/20 sm:from-espresso/80 sm:via-espresso/35 sm:to-transparent'
+            }`}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-40 top-10 h-[480px] w-[480px] rounded-full bg-honey-300/[0.05] blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-40 bottom-0 h-[380px] w-[380px] rounded-full bg-honey-300/[0.05] blur-3xl"
+          />
+        </>
+      ) : (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-40 top-10 h-[480px] w-[480px] rounded-full bg-blush/70 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-40 bottom-0 h-[380px] w-[380px] rounded-full bg-blush-200/80 blur-3xl"
           />
         </>
       )}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-champagne-400/30 to-transparent"
+        className={`pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent to-transparent ${
+          image ? 'via-honey-300/30' : 'via-terracotta/30'
+        }`}
       />
 
       <div className="container-app relative z-10 flex w-full items-end pb-16 pt-36 sm:pb-20 sm:pt-44 lg:pb-24 lg:pt-52">
@@ -80,24 +95,36 @@ export function PageHero({
           className={`min-w-0 ${centered ? 'mx-auto w-full text-center' : ''}`}
         >
           <div className={`flex items-center gap-3 ${centered ? 'justify-center' : ''}`}>
-            <span aria-hidden="true" className="h-px w-8 shrink-0 bg-champagne-400" />
-            <p className="eyebrow">{eyebrow}</p>
-            {centered && <span aria-hidden="true" className="h-px w-8 shrink-0 bg-champagne-400" />}
+            <span
+              aria-hidden="true"
+              className={`h-px w-8 shrink-0 ${image ? 'bg-honey-300' : 'bg-terracotta'}`}
+            />
+            <p className={image ? 'eyebrow' : 'eyebrow-dark'}>{eyebrow}</p>
+            {centered && (
+              <span
+                aria-hidden="true"
+                className={`h-px w-8 shrink-0 ${image ? 'bg-honey-300' : 'bg-terracotta'}`}
+              />
+            )}
           </div>
 
           <h1
-            className={`display-xl mt-6 max-w-4xl text-balance text-ivory-100 [text-shadow:0_2px_24px_rgba(11,11,10,0.45)] ${
-              centered ? 'mx-auto' : ''
-            }`}
+            className={`display-xl mt-6 max-w-4xl text-balance ${
+              image
+                ? 'text-cream [text-shadow:0_2px_24px_rgba(43,29,22,0.45)]'
+                : 'text-espresso'
+            } ${centered ? 'mx-auto' : ''}`}
           >
             {title}
           </h1>
 
           {description && (
             <p
-              className={`mt-6 max-w-xl text-sm leading-relaxed text-ivory-200/80 [text-shadow:0_1px_12px_rgba(11,11,10,0.5)] sm:text-[15px] ${
-                centered ? 'mx-auto' : ''
-              }`}
+              className={`mt-6 max-w-xl text-sm leading-relaxed sm:text-[15px] ${
+                image
+                  ? 'text-cream/85 [text-shadow:0_1px_12px_rgba(43,29,22,0.5)]'
+                  : 'text-muted'
+              } ${centered ? 'mx-auto' : ''}`}
             >
               {description}
             </p>

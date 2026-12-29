@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, Link, useRouterState } from '@tanstack/react-router';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { Clock, Images, MapPin, Check, ArrowLeft, Heart, ArrowRight, ChevronLeft, ChevronRight, Camera } from 'lucide-react';
-import { usePackageDetail, usePackages, useGallery } from '@/lib/publicQueries';
+import { usePackageDetail, usePackages, useCategories } from '@/lib/publicQueries';
 import { useCustomerFavourites, useToggleFavourite } from '@/lib/dashboardQueries';
 import { useAuthStore } from '@/stores/authStore';
 import { formatPrice, formatDuration } from '@/lib/format';
@@ -45,7 +45,8 @@ export function PackageDetailPage() {
   const customer = useAuthStore((s) => s.customer);
   const { data: pkg, isLoading } = usePackageDetail(params.slug);
   const { data: allPackages } = usePackages();
-  const { data: gallery } = useGallery();
+  const { data: backendCategories } = useCategories();
+
   const { data: favourites } = useCustomerFavourites(inDashboard ? customer?.id : undefined);
   const toggleFavourite = useToggleFavourite(customer?.id);
   const [category, setCategory] = useState('all');
@@ -64,28 +65,22 @@ export function PackageDetailPage() {
 
   const categories = useMemo(() => {
     const map = new Map<string, string>();
+    for (const cat of backendCategories ?? []) {
+      const name = cat.name?.trim();
+      if (name) map.set(name.toLowerCase(), name);
+    }
     for (const item of otherPackages) {
       const name = item.categories?.name?.trim();
       if (name) map.set(name.toLowerCase(), name);
     }
     return Array.from(map, ([value, label]) => ({ value, label }));
-  }, [otherPackages]);
+  }, [backendCategories, otherPackages]);
 
   const filteredPackages = useMemo(() => {
     if (category === 'all') return otherPackages;
     return otherPackages.filter((item) => (item.categories?.name || '').trim().toLowerCase() === category);
   }, [otherPackages, category]);
 
-  const showcaseImages = useMemo(() => {
-    const all = gallery ?? [];
-    const name = (pkg?.categories?.name ?? '').trim().toLowerCase();
-    const matched = name
-      ? all.filter((g) => (g.category_label || g.categories?.name || '').trim().toLowerCase() === name)
-      : [];
-    return (matched.length > 0 ? matched : all)
-      .filter((g) => Boolean(g.image_url))
-      .slice(0, 2);
-  }, [gallery, pkg?.categories?.name]);
 
   const totalPages = Math.max(1, Math.ceil(filteredPackages.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -161,11 +156,11 @@ export function PackageDetailPage() {
         )}
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/65 via-transparent to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-7">
-        <p className="font-display text-lg font-light italic text-ivory-100 sm:text-xl">
-          {pkg.categories?.name ?? 'The session'}
+      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
+        <p className="eyebrow !text-ivory-200/80">{pkg.categories?.name ?? 'Photography session'}</p>
+        <p className="mt-2 max-w-xl font-display text-3xl font-light leading-tight text-ivory-50 sm:text-4xl">
+          {pkg.name}
         </p>
-        <span className="eyebrow shrink-0">01</span>
       </div>
       {inDashboard && customer && (
         <button
@@ -239,201 +234,228 @@ export function PackageDetailPage() {
   );
 
   const showcase = (
-    <div className="min-w-0 space-y-10 sm:space-y-14">
+    <div className="min-w-0 space-y-8 sm:space-y-10">
       {cover}
-
-      {showcaseImages.length > 0 && (
-        <div className="grid gap-6 sm:grid-cols-12 sm:gap-7">
-          {showcaseImages.map((img, i) => (
-            <motion.figure
-              key={img.id}
-              initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: reduceMotion ? 0 : 0.75, delay: reduceMotion ? 0 : i * 0.08, ease: EASE }}
-              className={`group min-w-0 ${i === 0 ? 'sm:col-span-7' : 'sm:col-span-5 sm:mt-14'}`}
-            >
-              <div className={`overflow-hidden bg-ivory-200 ${i === 0 ? 'aspect-[4/5]' : 'aspect-[3/4]'}`}>
-                <img
-                  src={img.image_url}
-                  alt={img.title}
-                  loading="lazy"
-                  className={`h-full w-full object-cover object-[50%_35%] ${
-                    reduceMotion ? '' : 'transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04]'
-                  }`}
-                />
-              </div>
-              <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3">
-                <span className="font-display text-lg font-light text-charcoal">{img.title}</span>
-                <span className="text-xs uppercase tracking-wide2 text-muted">
-                  {img.category_label ?? img.categories?.name ?? 'Portfolio'}
-                </span>
-              </figcaption>
-            </motion.figure>
-          ))}
-        </div>
-      )}
 
       <motion.div
         initial={reduceMotion ? false : { opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: reduceMotion ? 0 : 0.7, ease: EASE }}
-        className="border-t border-line pt-8"
+        className="rounded-3xl border border-line bg-white p-6 shadow-card sm:p-8"
       >
         <div className="flex items-center gap-3">
           <span aria-hidden="true" className="h-px w-8 bg-champagne-600" />
-          <p className="eyebrow-dark">02 — The experience</p>
+          <p className="eyebrow-dark">About this session</p>
         </div>
-        <p className="mt-6 max-w-2xl font-display text-2xl font-light leading-[1.4] text-charcoal sm:text-3xl">
-          {pkg.description}
-        </p>
+      <p className="mt-5 max-w-2xl font-sans text-base font-normal leading-relaxed text-charcoal sm:text-lg">
+  {pkg.description}
+</p>
+        {pkg.tagline && (
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-muted">{pkg.tagline}</p>
+        )}
       </motion.div>
     </div>
   );
 
+  const categoryCounts = new Map<string, number>();
+  for (const item of otherPackages) {
+    const key = (item.categories?.name || '').trim().toLowerCase();
+    if (key) categoryCounts.set(key, (categoryCounts.get(key) ?? 0) + 1);
+  }
+  const activeCategoryLabel = category === 'all' ? 'All sessions' : (categories.find((x) => x.value === category)?.label ?? 'Category');
+
   const relatedSection = (
-    <section className={inDashboard ? 'border-t border-line pt-10' : 'bg-white py-16 sm:py-24'}>
+    <section className={inDashboard ? 'mt-2 pt-6 sm:pt-8' : 'bg-white py-16 sm:py-24'}>
       <div className={inDashboard ? 'min-w-0' : 'container-app'}>
         <motion.div
           initial={reduceMotion ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: reduceMotion ? 0 : 0.7, ease: EASE }}
-          className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6"
+          className="p-2 sm:p-4"
         >
-          <div>
-            <div className="flex items-center gap-3">
-              <span aria-hidden="true" className="h-px w-8 bg-champagne-600" />
-              <p className="eyebrow-dark">03 — Continue exploring</p>
+          <div className="flex flex-col gap-5 pb-2 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <div className="flex items-center gap-3">
+                <span aria-hidden="true" className="h-px w-8 bg-champagne-600" />
+                <p className="eyebrow-dark">Explore more sessions</p>
+              </div>
+              <h2 className="mt-4 font-display text-4xl font-light tracking-tightest text-charcoal sm:text-5xl">Browse by category</h2>
+              <p className="mt-3 text-sm leading-7 text-muted sm:text-base">
+                Find the right session style for you. Pick a category to see matching packages.
+              </p>
             </div>
-            <h2 className="display-md mt-4 text-charcoal">Browse by category</h2>
+            <div className="rounded-2xl border border-line bg-white px-4 py-3 shadow-sm">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Showing</p>
+              <p className="mt-1 text-sm font-medium text-charcoal">
+                <span className="font-display text-2xl font-light">{filteredPackages.length}</span>{' '}
+                {filteredPackages.length === 1 ? 'session' : 'sessions'} in <span className="text-champagne-700">{activeCategoryLabel}</span>
+              </p>
+            </div>
           </div>
-          {filteredPackages.length > 0 && (
-            <p className="text-xs uppercase tracking-wide2 text-muted">
-              Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filteredPackages.length)} of {filteredPackages.length}
-            </p>
-          )}
-        </motion.div>
 
-        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label="Package categories">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={category === 'all'}
-            onClick={() => chooseCategory('all')}
-            className={`min-h-11 shrink-0 border px-5 text-xs font-medium uppercase tracking-wide2 transition-all ${
-              category === 'all'
-                ? 'border-charcoal bg-charcoal text-ivory-100'
-                : 'border-line bg-ivory-50 text-charcoal-700 hover:border-champagne-400 hover:text-charcoal'
-            }`}
-          >
-            All
-          </button>
-          {categories.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              role="tab"
-              aria-selected={category === item.value}
-              onClick={() => chooseCategory(item.value)}
-              className={`min-h-11 shrink-0 border px-5 text-xs font-medium uppercase tracking-wide2 transition-all ${
-                category === item.value
-                  ? 'border-charcoal bg-charcoal text-ivory-100'
-                  : 'border-line bg-ivory-50 text-charcoal-700 hover:border-champagne-400 hover:text-charcoal'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        {pageItems.length === 0 ? (
-          <div className="mt-8">
-            <EmptyState
-              title={category === 'all' ? 'No other sessions yet' : 'No sessions in this category'}
-              description={category === 'all' ? 'More packages will show up here when the studio adds them.' : 'Choose another category to see more packages.'}
-            />
-          </div>
-        ) : (
-          <div className="mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {pageItems.map((item, index) => (
-              <Link
-                key={item.id}
-                to={inDashboard ? '/dashboard/services/$slug' : '/packages/$slug'}
-                params={{ slug: item.slug }}
-                className="group block min-w-0"
-              >
-                <div className={`relative overflow-hidden bg-ivory-200 ${index % 2 === 1 ? 'aspect-[5/4]' : 'aspect-[4/5]'}`}>
-                  {item.cover_image_url ? (
-                    <img
-                      src={item.cover_image_url}
-                      alt={item.name}
-                      loading="lazy"
-                      className={`h-full w-full object-cover object-[50%_35%] ${
-                        reduceMotion ? '' : 'transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04]'
-                      }`}
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-muted">
-                      <Camera className="h-8 w-8" />
-                    </div>
-                  )}
-                </div>
-                <div className="mt-4 border-t border-line pt-4">
-                  <p className="eyebrow-dark">{item.categories?.name ?? 'Session'}</p>
-                  <div className="mt-2 flex items-start justify-between gap-3">
-                    <h3 className="font-display text-2xl font-light leading-tight text-charcoal">{item.name}</h3>
-                    <span className="shrink-0 font-display text-xl font-medium text-charcoal">{formatPrice(item.price_pence)}</span>
-                  </div>
-                  <div className="mt-3 flex items-center justify-between gap-3 text-xs uppercase tracking-wide2 text-muted">
-                    <span>{formatDuration(item.duration_minutes)} · {item.num_edited_photos} edited photos</span>
-                    <ArrowRight className={`h-4 w-4 shrink-0 text-champagne-600 ${reduceMotion ? '' : 'transition-transform duration-500 group-hover:translate-x-0.5'}`} />
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-
-        {filteredPackages.length > 0 && (
-          <nav className="mt-12 flex items-center justify-center gap-2" aria-label="Session pages">
-            <button
-              type="button"
-              onClick={() => setPage(currentPage - 1)}
-              disabled={currentPage === 1}
-              aria-label="Previous page"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-charcoal transition-colors hover:border-champagne-400 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            {pageNumbers.map((number) => (
+          <div className="mt-6">
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Shoot type / category</p>
+            <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-2 sm:flex-wrap" role="tablist" aria-label="Package categories">
               <button
-                key={number}
                 type="button"
-                onClick={() => setPage(number)}
-                aria-label={`Page ${number}`}
-                aria-current={number === currentPage ? 'page' : undefined}
-                className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-sm font-semibold transition-colors ${
-                  number === currentPage
-                    ? 'bg-charcoal text-ivory-100'
-                    : 'border border-line bg-white text-charcoal hover:border-champagne-400'
+                role="tab"
+                aria-selected={category === 'all'}
+                onClick={() => chooseCategory('all')}
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-5 text-sm font-medium transition-all ${
+                  category === 'all'
+                    ? 'border-charcoal bg-charcoal text-ivory-100 shadow-sm'
+                    : 'border-line bg-white text-charcoal-700 hover:border-champagne-400 hover:text-charcoal'
                 }`}
               >
-                {number}
+                <span>All</span>
+                <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${category === 'all' ? 'bg-white/15 text-ivory-100' : 'bg-ivory-100 text-charcoal-600'}`}>
+                  {otherPackages.length}
+                </span>
               </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setPage(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              aria-label="Next page"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-charcoal transition-colors hover:border-champagne-400 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </nav>
-        )}
+              {categories.map((item) => {
+                const count = categoryCounts.get(item.value) ?? 0;
+                const active = category === item.value;
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => chooseCategory(item.value)}
+                    className={`inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-5 text-sm font-medium transition-all ${
+                      active
+                        ? 'border-charcoal bg-charcoal text-ivory-100 shadow-sm'
+                        : 'border-line bg-white text-charcoal-700 hover:border-champagne-400 hover:text-charcoal'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${active ? 'bg-white/15 text-ivory-100' : 'bg-ivory-100 text-charcoal-600'}`}>
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {pageItems.length === 0 ? (
+            <div className="mt-8 rounded-3xl border border-dashed border-line bg-white px-6 py-14 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ivory-100 text-charcoal-600">
+                <Camera className="h-6 w-6" />
+              </div>
+              <p className="mt-4 font-display text-2xl font-light text-charcoal">
+                {category === 'all' ? 'No other sessions yet' : `No sessions in ${activeCategoryLabel}`}
+              </p>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
+                {category === 'all' ? 'More packages will appear here when the studio adds them.' : 'Try another category to discover more available sessions.'}
+              </p>
+              {category !== 'all' && (
+                <button type="button" onClick={() => chooseCategory('all')} className="mt-5 inline-flex min-h-11 items-center rounded-full border border-line bg-white px-5 text-sm font-semibold text-charcoal hover:border-champagne-400">
+                  View all sessions
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="mt-8 grid gap-x-6 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
+              {pageItems.map((item) => (
+                <Link
+                  key={item.id}
+                  to={inDashboard ? '/dashboard/services/$slug' : '/packages/$slug'}
+                  params={{ slug: item.slug }}
+                  className="group flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] border border-line bg-white shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-luxury"
+                >
+                  <div className="relative aspect-[4/5] overflow-hidden bg-ivory-200">
+                    {item.cover_image_url ? (
+                      <img
+                        src={item.cover_image_url}
+                        alt={item.name}
+                        loading="lazy"
+                        className={`h-full w-full object-cover object-[50%_35%] ${reduceMotion ? '' : 'transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]'}`}
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-muted">
+                        <Camera className="h-8 w-8" />
+                      </div>
+                    )}
+                    <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4">
+                      <span className="rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide2 text-charcoal shadow-sm backdrop-blur-sm">
+                        {item.categories?.name ?? 'Session'}
+                      </span>
+                      {item.featured && (
+                        <span className="rounded-full bg-champagne-400 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide2 text-charcoal shadow-sm">
+                          Featured
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-1 flex-col p-5 sm:p-6">
+                    <div className="flex items-start justify-between gap-4">
+                      <h3 className="font-display text-2xl font-light leading-tight text-charcoal">{item.name}</h3>
+                      <span className="shrink-0 font-display text-2xl text-charcoal">{formatPrice(item.price_pence)}</span>
+                    </div>
+                    <p className="mt-3 line-clamp-2 text-sm leading-6 text-muted">
+                      {item.tagline || item.description || 'A session tailored to you.'}
+                    </p>
+
+                    <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-medium uppercase tracking-wide2 text-charcoal-600">
+                      <span className="rounded-full bg-ivory-100 px-3 py-1.5">{formatDuration(item.duration_minutes)}</span>
+                      <span className="rounded-full bg-ivory-100 px-3 py-1.5">{item.num_edited_photos} edited photos</span>
+                    </div>
+
+                    <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4 text-sm font-semibold text-charcoal">
+                      <span>View details</span>
+                      <span className={`inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-ivory-50 text-champagne-700 ${reduceMotion ? '' : 'transition-transform duration-300 group-hover:translate-x-0.5'}`}>
+                        <ArrowRight className="h-4 w-4" />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {filteredPackages.length > 0 && (
+            <nav className="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="Session pages">
+              <button
+                type="button"
+                onClick={() => setPage(currentPage - 1)}
+                disabled={currentPage === 1}
+                aria-label="Previous page"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-charcoal transition-colors hover:border-champagne-400 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              {pageNumbers.map((number) => (
+                <button
+                  key={number}
+                  type="button"
+                  onClick={() => setPage(number)}
+                  aria-label={`Page ${number}`}
+                  aria-current={number === currentPage ? 'page' : undefined}
+                  className={`inline-flex h-11 min-w-11 items-center justify-center rounded-full px-3 text-sm font-semibold transition-colors ${
+                    number === currentPage
+                      ? 'bg-charcoal text-ivory-100'
+                      : 'border border-line bg-white text-charcoal hover:border-champagne-400'
+                  }`}
+                >
+                  {number}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setPage(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                aria-label="Next page"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-charcoal transition-colors hover:border-champagne-400 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </nav>
+          )}
+        </motion.div>
       </div>
     </section>
   );
@@ -511,9 +533,24 @@ export function PackageDetailPage() {
 
   if (inDashboard) {
     return (
-      <div className="space-y-8">
-        {backLink}
-        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-12">
+      <div className="space-y-8 sm:space-y-10">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            {backLink}
+            <p className="eyebrow-dark mt-5">Service details</p>
+            <h1 className="mt-3 font-display text-4xl font-light tracking-tightest text-charcoal sm:text-5xl">{pkg.name}</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-7 text-muted">
+              Review what is included, then explore more sessions by category below.
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-charcoal shadow-sm">
+              {formatPrice(pkg.price_pence)}
+            </span>
+          </div>
+        </div>
+
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-10">
           {showcase}
           {details}
         </div>

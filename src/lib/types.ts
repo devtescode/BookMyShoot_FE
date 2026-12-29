@@ -27,6 +27,7 @@ export interface Package {
   description: string;
   price_pence: number;
   duration_minutes: number;
+  created_at?: string;
   num_edited_photos: number;
   inclusions: string[];
   cover_image_url: string | null;
