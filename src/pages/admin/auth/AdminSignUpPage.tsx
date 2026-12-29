@@ -1,7 +1,7 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Aperture, Lock, Loader2, Shield } from 'lucide-react';
+import { Camera, Lock, Loader2, Shield } from 'lucide-react';
 import { Input, Button } from '@/components/ui/Button';
 import { adminSignUp, getAdminSetupStatus } from '@/lib/adminAuthService';
 import { useAdminAuthStore } from '@/stores/adminAuthStore';
@@ -85,7 +85,7 @@ export function AdminSignUpPage() {
         >
           <Link to="/" className="mb-9 inline-flex items-center gap-2.5 lg:hidden">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-charcoal text-champagne-400">
-              <Aperture className="h-5 w-5" aria-hidden="true" />
+              <Camera className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-charcoal">BookMyShoot</p>

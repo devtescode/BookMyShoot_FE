@@ -2,7 +2,7 @@
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-  Aperture,
+  
   LayoutDashboard,
   CalendarDays,
   CreditCard,
@@ -212,7 +212,7 @@ export function DashboardLayout() {
       <div className="relative border-b border-white/[0.08] px-6 pb-6 pt-7">
         <Link to="/" className="group inline-flex items-center gap-3" aria-label="BookMyShoot home">
           <span className="flex h-10 w-10 items-center justify-center rounded-full border border-honey-300/30 bg-honey-300/10 text-honey-300 transition-all duration-300 group-hover:border-honey-300/50 group-hover:bg-honey-300/[0.15]">
-            <Aperture className="h-[18px] w-[18px]" aria-hidden="true" />
+            <Camera className="h-[18px] w-[18px]" aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <p className="font-display text-[1.35rem] font-semibold leading-none tracking-tight text-white">BookMyShoot</p>

@@ -1,7 +1,7 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Aperture, Lock, Shield } from 'lucide-react';
+import { Camera, Lock, Shield } from 'lucide-react';
 import { Input, Button } from '@/components/ui/Button';
 import { adminSignIn } from '@/lib/adminAuthService';
 import { useAdminAuthStore } from '@/stores/adminAuthStore';
@@ -30,7 +30,7 @@ export function AdminAuthPanel({ title, subtitle }: { title: string; subtitle: s
       <div className="relative flex h-full flex-col justify-between p-10 xl:p-12">
         <Link to="/" className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-champagne-400/15 text-champagne-300 ring-1 ring-champagne-400/25">
-            <Aperture className="h-5 w-5" aria-hidden="true" />
+            <Camera className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold tracking-[0.01em] text-ivory-100">
@@ -68,7 +68,7 @@ export function AdminAuthPanel({ title, subtitle }: { title: string; subtitle: s
 
         <div className="flex items-center gap-2.5 text-xs text-ivory-200/40">
           <Lock className="h-3.5 w-3.5 shrink-0 text-champagne-400/70" aria-hidden="true" />
-          <span>Secure access — restricted to studio administrators</span>
+          <span>Secure access � restricted to studio administrators</span>
         </div>
       </div>
     </div>
@@ -122,7 +122,7 @@ export function AdminSignInPage() {
         >
           <Link to="/" className="mb-9 inline-flex items-center gap-2.5 lg:hidden">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-charcoal text-champagne-400">
-              <Aperture className="h-5 w-5" aria-hidden="true" />
+              <Camera className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-charcoal">BookMyShoot</p>

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Aperture, Instagram, Facebook, Twitter, Mail, Phone, MapPin } from 'lucide-react';
+import { Camera, Instagram, Facebook, Twitter, Mail, Phone, MapPin } from 'lucide-react';
 import { useBusinessSettings } from '@/lib/publicQueries';
 
 const exploreLinks = [
@@ -38,7 +38,7 @@ export function Footer() {
         <div className="flex flex-col gap-6 border-b border-hairline pb-10 sm:flex-row sm:items-center sm:justify-between">
           <Link to="/" className="group inline-flex items-center gap-3.5 self-start">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-honey-300/40 bg-honey-300/5 text-honey-300 transition-colors duration-500 group-hover:border-honey-300 group-hover:bg-honey-300/10">
-              <Aperture className="h-5 w-5" />
+              <Camera className="h-5 w-5" />
             </span>
             <span className="font-display text-2xl font-medium tracking-tight text-cream transition-colors duration-500 group-hover:text-honey-200">
               BookMyShoot

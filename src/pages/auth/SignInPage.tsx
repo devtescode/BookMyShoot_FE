@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Aperture, Eye, EyeOff } from 'lucide-react';
+import { Camera, Eye, EyeOff } from 'lucide-react';
 import { Input, Button } from '@/components/ui/Button';
 import { signIn } from '@/lib/authService';
 import { useAuthStore } from '@/stores/authStore';
@@ -78,7 +78,7 @@ export function AuthVisual({ title, subtitle }: { title: string; subtitle: strin
         <div className="relative z-10 flex h-full flex-col justify-between gap-12 p-12 xl:p-16">
           <Link to="/" className="group flex w-fit items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-ivory-100/5 text-champagne-300 transition-colors duration-300 group-hover:border-champagne-400/70">
-              <Aperture className="h-5 w-5" />
+              <Camera className="h-5 w-5" />
             </span>
             <span className="font-display text-lg font-medium tracking-wide2 text-ivory-100">
               BookMyShoot
@@ -225,7 +225,7 @@ export function SignInPage() {
         >
           <Link to="/" className="mb-9 inline-flex items-center gap-2.5 lg:hidden">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-charcoal text-champagne-400">
-              <Aperture className="h-5 w-5" />
+              <Camera className="h-5 w-5" />
             </span>
             <span className="font-display text-lg font-medium text-charcoal">BookMyShoot</span>
           </Link>

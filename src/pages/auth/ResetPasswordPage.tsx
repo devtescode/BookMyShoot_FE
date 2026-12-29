@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Aperture, ShieldCheck } from 'lucide-react';
+import { Camera, ShieldCheck } from 'lucide-react';
 import { updatePassword } from '@/lib/authService';
 import { AuthVisual, PasswordInput, PasswordStrength } from './SignInPage';
 import { Button } from '@/components/ui/Button';
@@ -55,7 +55,7 @@ export function ResetPasswordPage() {
         >
           <Link to="/" className="mb-9 inline-flex items-center gap-2.5 lg:hidden">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-charcoal text-champagne-400">
-              <Aperture className="h-5 w-5" aria-hidden="true" />
+              <Camera className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="font-display text-lg font-semibold text-charcoal">BookMyShoot</span>
           </Link>

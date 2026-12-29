@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Aperture } from 'lucide-react';
+import { Camera } from 'lucide-react';
 import { signUp } from '@/lib/authService';
 import { useAuthStore } from '@/stores/authStore';
 import { AuthVisual, PasswordInput, PasswordStrength } from './SignInPage';
@@ -92,7 +92,7 @@ export function SignUpPage() {
         >
           <Link to="/" className="mb-9 inline-flex items-center gap-2.5 lg:hidden">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-charcoal text-champagne-400">
-              <Aperture className="h-5 w-5" />
+              <Camera className="h-5 w-5" />
             </span>
             <span className="font-display text-lg font-medium text-charcoal">BookMyShoot</span>
           </Link>

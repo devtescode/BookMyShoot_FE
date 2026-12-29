@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Aperture, Menu, X, LayoutDashboard, LogOut, ChevronDown } from 'lucide-react';
+import { Menu, X, LayoutDashboard, LogOut, ChevronDown, Camera } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { signOut } from '@/lib/authService';
 
@@ -62,7 +62,7 @@ export function Navbar() {
         <div className={`container-app relative z-10 flex items-center justify-between gap-3 transition-[padding] duration-500 ${scrolled ? 'py-3' : 'py-4 sm:py-5'}`}>
           <Link to="/" className={`group flex min-h-11 shrink-0 items-center gap-3 ${ring}`} aria-label="BookMyShoot — The Art of Being Seen">
             <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-500 ${scrolled ? 'border-terracotta/40' : 'border-honey-300/60'}`}>
-              <Aperture className={`h-[18px] w-[18px] transition-transform duration-700 group-hover:rotate-45 ${accent}`} strokeWidth={1.25} />
+              <Camera className={`h-[18px] w-[18px] transition-transform duration-700 group-hover:rotate-45 ${accent}`} strokeWidth={1.25} />
             </span>
             <span className="flex min-w-0 flex-col leading-none">
               <span className={`font-display text-[22px] font-medium tracking-editorial transition-colors duration-500 sm:text-2xl ${scrolled ? 'text-espresso' : 'text-cream'}`}>

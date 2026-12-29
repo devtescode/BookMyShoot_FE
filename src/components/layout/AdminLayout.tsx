@@ -2,7 +2,7 @@
 import { Link, Outlet, useNavigate, useMatchRoute } from '@tanstack/react-router';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-  Aperture,
+  Camera,
   LayoutDashboard,
   CalendarDays,
   Users,
@@ -104,7 +104,7 @@ export function AdminLayout() {
       <div className="flex h-[68px] items-center border-b border-white/[0.07] px-5">
         <Link to="/" className="flex min-w-0 items-center gap-3" aria-label="BookMyShoot home">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-honey-300/15 text-honey-300 ring-1 ring-honey-300/25">
-            <Aperture className="h-[18px] w-[18px]" />
+            <Camera className="h-[18px] w-[18px]" />
           </span>
           <div className="min-w-0">
             <p className="truncate font-sans text-[13px] font-semibold tracking-[0.01em] text-white">
