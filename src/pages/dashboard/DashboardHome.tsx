@@ -108,7 +108,7 @@ export function DashboardHome() {
                   {next.packages?.cover_image_url ? (
                     <img src={next.packages.cover_image_url} alt="" className="h-full w-full object-cover" />
                   ) : (
-                    <Camera className="h-6 w-6 text-champagne-600" aria-hidden="true" />
+                    <Camera className="h-6 w-6 text-terracotta" aria-hidden="true" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1 basis-48">

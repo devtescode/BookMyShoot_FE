@@ -321,7 +321,7 @@ export function DashboardLayout() {
           >
             <button
               type="button"
-              className="absolute inset-0 bg-charcoal-950/55 backdrop-blur-[3px]"
+              className="absolute inset-0 bg-espresso-950/50 backdrop-blur-xl"
               aria-label="Close navigation menu"
               onClick={() => setMobileOpen(false)}
             />

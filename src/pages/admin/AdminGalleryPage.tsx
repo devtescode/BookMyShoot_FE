@@ -101,14 +101,14 @@ export function AdminGalleryPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-8">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-champagne-700">Portfolio</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-terracotta">Portfolio</p>
         <h1 className="mt-2 font-display text-3xl font-semibold text-charcoal">Gallery</h1>
         <p className="mt-1 text-sm text-muted">{counts} photos in your portfolio. Upload work and tag each image with a category (e.g. Wedding, Newborn, Portrait).</p>
       </div>
 
       <section className="rounded-2xl border border-line bg-white p-6 shadow-card">
         <div onDragOver={(e) => { e.preventDefault(); setDragOver(true); }} onDragLeave={() => setDragOver(false)} onDrop={(e) => { e.preventDefault(); setDragOver(false); addFiles(e.dataTransfer.files); }} className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors ${dragOver ? 'border-champagne-400 bg-champagne-50' : 'border-line bg-cream'}`}>
-          <UploadCloud className="h-10 w-10 text-champagne-600" />
+          <UploadCloud className="h-10 w-10 text-terracotta" />
           <p className="mt-4 font-medium text-charcoal">Drag & drop portfolio photos here</p>
           <p className="mt-1 text-xs text-muted">JPG, PNG or WebP up to 10MB each</p>
           <label className="mt-5 cursor-pointer rounded-full bg-terracotta px-6 py-3 text-sm font-medium uppercase tracking-wide2 text-white transition-colors hover:bg-terracotta-600">Choose files<input type="file" accept="image/*" multiple className="hidden" onChange={(e) => addFiles(e.target.files)} /></label>
@@ -139,7 +139,7 @@ export function AdminGalleryPage() {
             <div key={img.id} className="group overflow-hidden rounded-2xl border border-line bg-white shadow-card">
               <div className="relative aspect-square overflow-hidden bg-ivory-200">
                 <img src={img.image_url} alt={img.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-                {img.featured && <span className="absolute left-3 top-3 rounded-full bg-champagne-400 p-1.5 text-charcoal"><Star className="h-3.5 w-3.5 fill-charcoal" /></span>}
+                {img.featured && <span className="absolute left-3 top-3 rounded-full bg-terracotta p-1.5 text-white shadow-card"><Star className="h-3.5 w-3.5 fill-white" /></span>}
               </div>
               <div className="p-4">
                 <p className="truncate text-sm font-medium text-charcoal">{img.title}</p>

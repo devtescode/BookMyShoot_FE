@@ -291,7 +291,7 @@ const paginatedSpecialRequests = (specialRequests ?? []).slice(
               className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta sm:rounded-full ${view === v.key ? v.active : 'text-charcoal hover:bg-white/80'}`}
             >
               <span>{v.label}</span>
-              <span className={`inline-flex min-w-[1.35rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold ${view === v.key ? 'bg-white/20 text-current' : 'bg-white text-charcoal-600'}`}>
+              <span className={`inline-flex min-w-[1.35rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold ${view === v.key ? 'bg-white text-terracotta' : 'bg-blush-100 text-espresso'}`}>
                 {v.count}
               </span>
             </button>
@@ -364,24 +364,25 @@ const paginatedSpecialRequests = (specialRequests ?? []).slice(
             {visible.map((b) => {
               const isDone = b.booking_status === 'completed';
               const imageUrl = b.packages?.cover_image_url ?? null;
+              const galleryItems: GalleryImage[] = visible
+                .filter((item) => Boolean(item.packages?.cover_image_url))
+                .map((item) => ({
+                  id: item.id,
+                  title: item.packages?.name ?? 'Photoshoot',
+                  caption: `${formatDate(item.booking_date)} · ${formatTime(item.start_time)} - ${formatTime(item.end_time)} · Ref ${item.booking_reference}`,
+                  image_url: item.packages!.cover_image_url!,
+                  category_id: null,
+                  featured: false,
+                  sort_order: 0,
+                  created_at: item.created_at,
+                }));
               const openPhoto = () => {
                 if (!imageUrl) return;
-                setPhotoViewer({
-                  index: 0,
-                  images: [{
-                    id: b.id,
-                    title: b.packages?.name ?? 'Photoshoot',
-                    caption: `${formatDate(b.booking_date)} · ${formatTime(b.start_time)} - ${formatTime(b.end_time)} · Ref ${b.booking_reference}`,
-                    image_url: imageUrl,
-                    category_id: null,
-                    featured: false,
-                    sort_order: 0,
-                    created_at: b.created_at,
-                  }],
-                });
+                const idx = galleryItems.findIndex((item) => item.id === b.id);
+                setPhotoViewer({ index: idx >= 0 ? idx : 0, images: galleryItems });
               };
               return (
-                <li key={b.id} className={`group flex flex-col overflow-hidden rounded-md border bg-white shadow transition-shadow duration-300 hover:shadow-luxury sm:flex-row ${isDone ? 'border-success/25 ring-1 ring-success/10' : 'border-line'}`}>
+                <li key={b.id} className={`group flex flex-col overflow-hidden rounded-2xl border bg-white shadow-card transition-shadow duration-300 hover:shadow-card-hover sm:flex-row ${isDone ? 'border-success/25 ring-1 ring-success/10' : 'border-line'}`}>
                   <div className="relative h-52 shrink-0 overflow-hidden bg-ivory-200 sm:h-auto sm:w-60">
                     {imageUrl ? (
                       <button
@@ -392,14 +393,14 @@ const paginatedSpecialRequests = (specialRequests ?? []).slice(
                       >
                         <img src={imageUrl} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
                         <span className="absolute inset-0 bg-gradient-to-t from-charcoal-950/45 via-transparent to-charcoal-950/5" />
-                        {/* <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-charcoal shadow-sm backdrop-blur-sm">
-                          <Images className="h-3.5 w-3.5" />
+                        <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-espresso shadow-card backdrop-blur-sm">
+                          <Images className="h-3.5 w-3.5 text-terracotta" />
                           View photo
-                        </span> */}
+                        </span>
                       </button>
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <Camera className="h-7 w-7 text-champagne-600" aria-hidden="true" />
+                        <Camera className="h-7 w-7 text-terracotta" aria-hidden="true" />
                       </div>
                     )}
                     <p className="pointer-events-none absolute left-3 top-3 rounded-2xl bg-white/95 px-3 py-2 text-center text-charcoal shadow-card backdrop-blur-sm">
@@ -429,15 +430,15 @@ const paginatedSpecialRequests = (specialRequests ?? []).slice(
 
                     <div className="mt-4 grid gap-2 text-sm text-charcoal-700 sm:grid-cols-2">
                       <p className="flex items-start gap-2">
-                        <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-champagne-600" aria-hidden="true" />
+                        <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" aria-hidden="true" />
                         <span>{formatDate(b.booking_date)}</span>
                       </p>
                       <p className="flex items-start gap-2">
-                        <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-champagne-600" aria-hidden="true" />
+                        <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" aria-hidden="true" />
                         <span>{formatTime(b.start_time)} to {formatTime(b.end_time)}</span>
                       </p>
                       <p className="flex items-start gap-2 sm:col-span-2">
-                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-champagne-600" aria-hidden="true" />
+                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" aria-hidden="true" />
                         <span className="break-words">{b.location}</span>
                       </p>
                     </div>
@@ -532,13 +533,13 @@ const paginatedSpecialRequests = (specialRequests ?? []).slice(
             {paginatedSpecialRequests.map((r) => {
               const step = ['pending', 'quoted', 'accepted', 'completed'].indexOf(r.status);
               const tone =
-                r.status === 'quoted' ? 'bg-champagne-400 text-ink'
+                r.status === 'quoted' ? 'bg-blush text-espresso'
                   : r.status === 'accepted' || r.status === 'completed' ? 'bg-success-light text-success-dark'
                     : r.status === 'declined' ? 'bg-error-light text-error-dark'
-                      : 'bg-ivory-200 text-charcoal';
+                      : 'bg-cream text-muted';
 
               return (
-                <li key={r.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white shadow-card">
+                <li key={r.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card transition-shadow hover:shadow-card-hover">
                   {r.reference_image_url && (
                     <button
                       type="button"
@@ -592,7 +593,7 @@ const paginatedSpecialRequests = (specialRequests ?? []).slice(
                         <ol aria-label="Progress" className="mb-3 grid grid-cols-4 gap-1">
                           {['Sent', 'Quoted', 'Accepted', 'Done'].map((label, i) => (
                             <li key={label} aria-current={i === step ? 'step' : undefined} className={`text-xs ${i <= step ? 'font-semibold text-charcoal' : 'text-muted'}`}>
-                              <span className={`mb-1 block h-1.5 rounded-full ${i <= step ? 'bg-champagne-400' : 'bg-ivory-200'}`} />
+                              <span className={`mb-1 block h-1.5 rounded-full ${i <= step ? 'bg-terracotta' : 'bg-blush'}`} />
                               {label}
                             </li>
                           ))}

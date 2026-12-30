@@ -82,9 +82,9 @@ export function PackagesPage() {
                   <Link
                     to="/packages/$slug"
                     params={{ slug: featured.slug }}
-                    className="group grid min-w-0 gap-8 border-b border-line pb-14 lg:grid-cols-12 lg:items-center lg:gap-14 lg:pb-20"
+                    className="group grid min-w-0 gap-6 rounded-3xl border border-line bg-white p-4 shadow-card transition-shadow duration-500 hover:shadow-card-hover sm:p-6 lg:grid-cols-12 lg:items-center lg:gap-10 lg:p-8"
                   >
-                    <div className="relative min-w-0 overflow-hidden bg-ivory-200 lg:col-span-7">
+                    <div className="relative min-w-0 overflow-hidden rounded-2xl bg-blush-100 lg:col-span-7">
                       <div className="aspect-[4/5] w-full overflow-hidden sm:aspect-[5/4] lg:aspect-[6/5]">
                         {featured.cover_image_url ? (
                           <img
@@ -111,12 +111,12 @@ export function PackagesPage() {
                     <div className="min-w-0 lg:col-span-5">
                       <div className="flex items-center gap-3">
                         <span className="font-display text-sm italic text-terracotta">01</span>
-                        <span aria-hidden="true" className="h-px w-6 bg-champagne-600/60" />
+                        <span aria-hidden="true" className="h-px w-6 bg-terracotta/40" />
                         <p className="eyebrow-dark">{featured.categories?.name ?? 'Signature session'}</p>
                       </div>
-                      <h3 className="display-md mt-5 text-charcoal">{featured.name}</h3>
+                      <h3 className="display-md mt-5 text-espresso">{featured.name}</h3>
                       {featured.tagline && (
-                        <p className="mt-3 font-display text-xl font-light italic leading-snug text-charcoal-700">
+                        <p className="mt-3 font-display text-xl font-light italic leading-snug text-espresso-700">
                           {featured.tagline}
                         </p>
                       )}
@@ -124,7 +124,7 @@ export function PackagesPage() {
 
                       <div className="mt-8 border-t border-line pt-6">
                         <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
-                          <p className="font-display text-4xl font-light tracking-tightest text-charcoal sm:text-5xl">
+                          <p className="font-display text-4xl font-light tracking-tightest text-espresso sm:text-5xl">
                             {formatPrice(featured.price_pence)}
                           </p>
                           <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wide2 text-muted">
@@ -134,12 +134,12 @@ export function PackagesPage() {
                           </div>
                         </div>
                         <div className="mt-7 flex items-center justify-between gap-4 border-t border-line pt-5">
-                          <span className="text-xs font-medium uppercase tracking-wide4 text-charcoal-700 transition-colors duration-500 group-hover:text-terracotta">
+                          <span className="text-xs font-medium uppercase tracking-wide4 text-espresso-700 transition-colors duration-500 group-hover:text-terracotta">
                             View this session
                           </span>
                           <span
                             aria-hidden="true"
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line text-charcoal transition-all duration-500 group-hover:border-terracotta group-hover:bg-terracotta group-hover:text-white"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line text-espresso transition-all duration-500 group-hover:border-terracotta group-hover:bg-terracotta group-hover:text-white"
                           >
                             <ArrowRight className={`h-4 w-4 ${reduce ? '' : 'transition-transform duration-500 group-hover:translate-x-0.5'}`} />
                           </span>
@@ -163,15 +163,15 @@ export function PackagesPage() {
                       }
                       className={`min-w-0 ${index % 2 === 1 ? 'lg:mt-24' : ''}`}
                     >
-                      <Link to="/packages/$slug" params={{ slug: pkg.slug }} className="group block min-w-0">
-                        <div className="flex items-center justify-between gap-4 border-t border-line pt-4">
+                      <Link to="/packages/$slug" params={{ slug: pkg.slug }} className="group flex h-full min-w-0 flex-col rounded-3xl border border-line bg-white p-4 shadow-card transition-shadow duration-300 hover:shadow-card-hover sm:p-5">
+                        <div className="flex items-center justify-between gap-4 px-1">
                           <span className="font-display text-sm italic text-terracotta">
                             {String(index + 2).padStart(2, '0')}
                           </span>
                           <p className="eyebrow-dark text-right">{pkg.categories?.name ?? 'Session'}</p>
                         </div>
 
-                        <div className={`relative mt-5 overflow-hidden bg-ivory-200 ${index % 3 === 0 ? 'aspect-[4/5]' : 'aspect-[5/4]'}`}>
+                        <div className={`relative mt-4 overflow-hidden rounded-2xl bg-blush-100 ${index % 3 === 0 ? 'aspect-[4/5]' : 'aspect-[5/4]'}`}>
                           {pkg.cover_image_url ? (
                             <img
                               src={pkg.cover_image_url}
@@ -182,7 +182,7 @@ export function PackagesPage() {
                               }`}
                             />
                           ) : (
-                            <div className="flex h-full items-center justify-center bg-charcoal-800 text-stone">
+                            <div className="flex h-full items-center justify-center bg-blush-100 text-terracotta/60">
                               <Camera className="h-9 w-9" strokeWidth={1} />
                             </div>
                           )}
@@ -193,12 +193,12 @@ export function PackagesPage() {
                           )}
                         </div>
 
-                        <div className="mt-6">
-                          <h3 className="display-md text-charcoal">{pkg.name}</h3>
+                        <div className="mt-5 flex flex-1 flex-col px-1">
+                          <h3 className="display-md text-espresso">{pkg.name}</h3>
                           {pkg.tagline && <p className="mt-2 text-sm leading-6 text-muted">{pkg.tagline}</p>}
 
                           <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 border-t border-line pt-4">
-                            <p className="font-display text-3xl font-light tracking-tightest text-charcoal">
+                            <p className="font-display text-3xl font-light tracking-tightest text-espresso">
                               {formatPrice(pkg.price_pence)}
                             </p>
                             <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wide2 text-muted">
@@ -208,7 +208,7 @@ export function PackagesPage() {
                             </div>
                           </div>
 
-                          <div className="mt-4 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wide4 text-charcoal-700 transition-colors duration-500 group-hover:text-terracotta">
+                          <div className="mt-auto inline-flex items-center gap-2 pt-5 text-xs font-medium uppercase tracking-wide4 text-terracotta transition-colors duration-500">
                             Discover the session
                             <ArrowRight className={`h-3.5 w-3.5 ${reduce ? '' : 'transition-transform duration-500 group-hover:translate-x-0.5'}`} />
                           </div>

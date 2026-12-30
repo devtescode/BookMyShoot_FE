@@ -25,7 +25,7 @@ const STATUS_OPTIONS: { value: SpecialRequestStatus; label: string }[] = [
 ];
 
 const statusClasses: Record<SpecialRequestStatus, string> = {
-  pending: 'bg-amber-50 text-amber-800 ring-amber-200',
+  pending: 'bg-blush text-espresso ring-blush-300',
   quoted: 'bg-blush-100 text-terracotta-700 ring-blush-300',
   accepted: 'bg-success-light text-success-dark ring-success/30',
   declined: 'bg-error-light text-error-dark ring-red-200',
@@ -228,7 +228,7 @@ export function AdminSpecialRequestsPage() {
 
   const stats = [
     { label: 'All requests', value: counts.all, icon: Star, tone: 'bg-ivory-100 text-charcoal', filter: 'all' as const },
-    { label: 'Pending', value: counts.pending, icon: Hourglass, tone: 'bg-amber-50 text-amber-800', filter: 'pending' as const },
+    { label: 'Pending', value: counts.pending, icon: Hourglass, tone: 'bg-blush text-espresso', filter: 'pending' as const },
     { label: 'Accepted', value: counts.accepted, icon: CircleCheck, tone: 'bg-success-light text-success-dark', filter: 'accepted' as const },
     { label: 'Completed', value: counts.completed, icon: BadgeCheck, tone: 'bg-champagne-100 text-champagne-800', filter: 'completed' as const },
   ];

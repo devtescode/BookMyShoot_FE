@@ -3,6 +3,9 @@ import { X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
+import { lockBodyScroll, unlockBodyScroll } from '@/lib/scrollLock';
+
+const modalStack: symbol[] = [];
 
 interface ModalProps {
   open: boolean;
@@ -28,6 +31,19 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg', i
   const closeRef = useRef<HTMLButtonElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
   const reduceMotion = useReducedMotion();
+  const idRef = useRef<symbol>(Symbol('modal'));
+
+  useEffect(() => {
+    if (!open) return;
+    const id = idRef.current;
+    modalStack.push(id);
+    lockBodyScroll();
+    return () => {
+      const idx = modalStack.lastIndexOf(id);
+      if (idx !== -1) modalStack.splice(idx, 1);
+      unlockBodyScroll();
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -45,6 +61,7 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg', i
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (modalStack[modalStack.length - 1] !== idRef.current) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose();
@@ -84,7 +101,7 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg', i
           transition={{ duration: reduceMotion ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }}
         >
           <div
-            className="absolute inset-0 bg-espresso-950/60 backdrop-blur-md"
+            className="absolute inset-0 bg-espresso-950/50 backdrop-blur-xl"
             onClick={onClose}
             aria-hidden="true"
           />

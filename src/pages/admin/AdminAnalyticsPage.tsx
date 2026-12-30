@@ -216,7 +216,7 @@ export function AdminAnalyticsPage() {
       <section className="min-w-0 rounded-xl border border-line bg-white shadow-card">
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2">
-            <BarChart3 className="h-4 w-4 shrink-0 text-champagne-600" aria-hidden="true" />
+            <BarChart3 className="h-4 w-4 shrink-0 text-terracotta" aria-hidden="true" />
             <h2 className="truncate text-[13px] font-semibold tracking-tight text-charcoal">Booking trends</h2>
           </div>
           <span className="shrink-0 text-xs font-medium uppercase tracking-wide2 text-muted">Last 6 months</span>

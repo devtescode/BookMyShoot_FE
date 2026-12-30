@@ -157,7 +157,7 @@ export function AdminPackagesPage() {
   const formFields = (f: FormState, set: (patch: Partial<FormState>) => void) => (
     <div className="space-y-6">
       <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-700">Shoot details</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-terracotta">Shoot details</p>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
           <div>
             <Select label="Shoot type" value={f.shoot_type} onChange={(e) => set({ shoot_type: e.target.value })}>
@@ -185,7 +185,7 @@ export function AdminPackagesPage() {
       </div>
 
       <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-700">Pricing & session</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-terracotta">Pricing & session</p>
         <div className="mt-4 grid gap-5 sm:grid-cols-3">
           <div>
             <Input label="Price (GBP)" type="number" min={0} step="0.01" value={f.price_pounds} onChange={(e) => set({ price_pounds: e.target.value })} placeholder="0.00" />
@@ -200,7 +200,7 @@ export function AdminPackagesPage() {
       </div>
 
       <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-700">Cover image</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-terracotta">Cover image</p>
         <p className="mt-1 text-xs text-muted">This photo is shown on the packages/services cards.</p>
         <div className="mt-4">
           {f.cover_image_url ? (
@@ -219,7 +219,7 @@ export function AdminPackagesPage() {
             </div>
           ) : (
             <label className={`flex w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-ivory-300 bg-ivory-100/60 px-4 py-10 text-center transition-colors hover:border-champagne-400 hover:bg-champagne-50 ${uploadingCover ? 'opacity-60' : ''}`}>
-              <UploadCloud className="h-7 w-7 text-champagne-600" />
+              <UploadCloud className="h-7 w-7 text-terracotta" />
               <span className="mt-2 text-sm font-medium text-charcoal">{uploadingCover ? 'Uploading image...' : 'Click to upload cover image'}</span>
               <span className="mt-1 text-xs text-muted">JPG, PNG or WebP, up to 10MB</span>
               <input type="file" accept="image/*" className="hidden" disabled={uploadingCover} onChange={(e) => { const file = e.target.files?.[0]; e.target.value=''; if (file) uploadCover(file, (url, publicId) => set({ cover_image_url: url, cover_image_public_id: publicId })); }} />
@@ -229,20 +229,20 @@ export function AdminPackagesPage() {
       </div>
 
       <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-700">Display settings</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-terracotta">Display settings</p>
         <p className="mt-1 text-xs text-muted">Control where this shoot package appears on the website.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-4 transition-colors ${f.available ? 'border-terracotta/50 bg-blush-100' : 'border-line bg-white hover:bg-ivory-50'}`}>
             <input type="checkbox" checked={f.available} onChange={(e) => set({ available: e.target.checked })} className="mt-0.5 h-4 w-4 rounded border-line accent-terracotta" />
             <div>
-              <span className="flex items-center gap-2 text-sm font-medium text-charcoal">{f.available ? <Eye className="h-4 w-4 text-champagne-700" /> : <EyeOff className="h-4 w-4 text-muted" />}Available for booking</span>
+              <span className="flex items-center gap-2 text-sm font-medium text-charcoal">{f.available ? <Eye className="h-4 w-4 text-terracotta" /> : <EyeOff className="h-4 w-4 text-muted" />}Available for booking</span>
               <span className="mt-1 block text-xs leading-relaxed text-muted">Show this package on the website and let customers book it.</span>
             </div>
           </label>
           <label className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-4 transition-colors ${f.featured ? 'border-terracotta/50 bg-blush-100' : 'border-line bg-white hover:bg-ivory-50'}`}>
             <input type="checkbox" checked={f.featured} onChange={(e) => set({ featured: e.target.checked })} className="mt-0.5 h-4 w-4 rounded border-line accent-terracotta" />
             <div>
-              <span className="flex items-center gap-2 text-sm font-medium text-charcoal"><Sparkles className="h-4 w-4 text-champagne-700" />Feature on homepage</span>
+              <span className="flex items-center gap-2 text-sm font-medium text-charcoal"><Sparkles className="h-4 w-4 text-terracotta" />Feature on homepage</span>
               <span className="mt-1 block text-xs leading-relaxed text-muted">Highlight this shoot in the homepage featured packages section.</span>
             </div>
           </label>
@@ -257,7 +257,7 @@ export function AdminPackagesPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-champagne-700">Services</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta">Services</p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-charcoal">Shoot Packages</h1>
           <p className="mt-1 text-sm text-muted">Add shoot types, set prices, upload cover photos, and control what customers can book.</p>
         </div>
@@ -275,7 +275,7 @@ export function AdminPackagesPage() {
         </div>
         <div className="rounded-2xl border border-line bg-white px-4 py-4 shadow-card">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Featured</p>
-          <p className="mt-2 font-display text-2xl font-semibold text-champagne-700">{(packages ?? []).filter((p) => p.featured).length}</p>
+          <p className="mt-2 font-display text-2xl font-semibold text-terracotta">{(packages ?? []).filter((p) => p.featured).length}</p>
         </div>
       </div>
 
@@ -291,7 +291,7 @@ export function AdminPackagesPage() {
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <div className="h-12 w-12 overflow-hidden rounded-xl border border-line bg-ivory-100">
-                        {p.cover_image_url ? <img src={p.cover_image_url} alt={p.name} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-champagne-600"><Camera className="h-4 w-4" /></div>}
+                        {p.cover_image_url ? <img src={p.cover_image_url} alt={p.name} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-terracotta"><Camera className="h-4 w-4" /></div>}
                       </div>
                       <div className="min-w-0">
                         <p className="font-medium text-charcoal">{p.name}</p>
@@ -300,7 +300,7 @@ export function AdminPackagesPage() {
                     </div>
                   </td>
                   <td className="px-6 py-4">
-                    <p className="inline-flex items-center gap-1.5 font-semibold text-charcoal"><PoundSterling className="h-3.5 w-3.5 text-champagne-700" />{formatPrice(p.price_pence)}</p>
+                    <p className="inline-flex items-center gap-1.5 font-semibold text-charcoal"><PoundSterling className="h-3.5 w-3.5 text-terracotta" />{formatPrice(p.price_pence)}</p>
                   </td>
                   <td className="px-6 py-4 text-charcoal-700">
                     <div className="space-y-1 text-xs">
@@ -311,13 +311,13 @@ export function AdminPackagesPage() {
                   <td className="px-6 py-4">
                     <div className="flex flex-wrap gap-1.5">
                       <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${p.available ? 'bg-success-light text-success-dark' : 'bg-ivory-200 text-charcoal-600'}`}>{p.available ? 'Live on site' : 'Hidden'}</span>
-                      {p.featured && <span className="inline-flex items-center gap-1 rounded-full bg-champagne-100 px-2.5 py-1 text-xs font-medium text-champagne-700"><Star className="h-3 w-3" /> Homepage</span>}
+                      {p.featured && <span className="inline-flex items-center gap-1 rounded-full bg-blush px-2.5 py-1 text-xs font-medium text-espresso"><Star className="h-3 w-3" /> Homepage</span>}
                     </div>
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="inline-flex gap-1">
                       <button onClick={() => { setError(''); setEditTarget(p); setEditForm(toFormState(p)); }} className="rounded-lg p-2 text-charcoal hover:bg-ivory-200" aria-label="Edit shoot package" title="Edit"><Pencil className="h-4 w-4" /></button>
-                      <button onClick={() => toggleFeatured(p)} className={`rounded-lg p-2 hover:bg-champagne-50 ${p.featured ? 'text-champagne-600' : 'text-muted'}`} aria-label="Toggle homepage feature" title={p.featured ? 'Remove from homepage' : 'Feature on homepage'}><Star className="h-4 w-4" /></button>
+                      <button onClick={() => toggleFeatured(p)} className={`rounded-lg p-2 hover:bg-champagne-50 ${p.featured ? 'text-terracotta' : 'text-muted'}`} aria-label="Toggle homepage feature" title={p.featured ? 'Remove from homepage' : 'Feature on homepage'}><Star className="h-4 w-4" /></button>
                       <button onClick={() => toggleArchive(p)} className="rounded-lg p-2 text-charcoal hover:bg-ivory-200" aria-label={p.available ? 'Hide package' : 'Show package'} title={p.available ? 'Hide from site' : 'Show on site'}>{p.available ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
                       <button onClick={() => setDeleteTarget(p)} className="rounded-lg p-2 text-muted hover:bg-error-light hover:text-error" aria-label="Delete shoot package" title="Delete"><Trash2 className="h-4 w-4" /></button>
                     </div>

@@ -207,7 +207,7 @@ export function AdminLayout() {
           >
             <button
               type="button"
-              className="absolute inset-0 bg-espresso-950/55"
+              className="absolute inset-0 bg-espresso-950/50 backdrop-blur-xl"
               onClick={() => setMobileOpen(false)}
               aria-label="Close menu overlay"
             />

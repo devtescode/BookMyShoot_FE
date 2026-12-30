@@ -67,7 +67,7 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="rounded-3xl bg-cream p-5 text-espresso shadow-card">
+          <div className="rounded-3xl border border-line bg-white p-5 text-espresso shadow-card">
             <h2 className="text-base font-semibold">What’s your moment?</h2>
             <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Choose a shoot type">
               {types.map((c) => (
@@ -156,7 +156,7 @@ export function HomePage() {
             ['Book', 'Select a date, time and place, then pay online.'],
             ['Shoot', 'Meet the studio and enjoy your session. Edited photos follow.'],
           ].map(([title, text], i) => (
-            <li key={title} className="rounded-2xl bg-white p-5 shadow-card">
+            <li key={title} className="rounded-2xl border border-line bg-white p-5 shadow-card">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-terracotta text-sm font-semibold text-white">{i + 1}</span>
               <h3 className="mt-3 text-base font-semibold">{title}</h3>
               <p className="mt-1 text-sm leading-6 text-muted">{text}</p>
@@ -170,7 +170,7 @@ export function HomePage() {
           <h2 className={heading}>From our clients</h2>
           <ul className="mt-6 grid gap-4 md:grid-cols-3">
             {quotes.map((q) => (
-              <li key={q.id} className="rounded-2xl bg-white p-5 shadow-card">
+              <li key={q.id} className="rounded-2xl border border-line bg-white p-5 shadow-card">
                 <div className="flex gap-1" role="img" aria-label={`${q.rating} out of 5 stars`}>
                   {[1, 2, 3, 4, 5].map((n) => (
                     <Star key={n} className={`h-4 w-4 ${n <= q.rating ? 'fill-terracotta text-terracotta' : 'text-line'}`} aria-hidden="true" />

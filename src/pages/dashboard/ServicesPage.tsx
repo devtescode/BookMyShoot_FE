@@ -192,16 +192,16 @@ export function DashboardServicesPage() {
           <p className="text-sm text-muted" aria-live="polite">
             {items.length} {items.length === 1 ? 'package' : 'packages'}
           </p>
-          <ul className={list ? 'space-y-3' : 'grid gap-4 sm:grid-cols-2 xl:grid-cols-4'}>
+          <ul className={list ? 'space-y-3' : 'grid gap-1 sm:grid-cols-2 xl:grid-cols-4'}>
             {visible.map((pkg) => {
               const saved = favouriteIds.has(pkg.id);
               return (
-                <li key={pkg.id} className={`flex min-w-0 overflow-hidden rounded-2xl border border-line bg-white shadow-card ${list ? 'flex-col sm:flex-row' : 'flex-col'}`}>
+                <li key={pkg.id} className={`flex min-w-0 overflow-hidden rounded-md border border-line bg-white shadow-card ${list ? 'flex-col sm:flex-row' : 'flex-col'}`}>
                   <div className={`relative shrink-0 bg-ivory-200 ${list ? 'h-44 sm:h-auto sm:min-h-40 sm:w-48' : 'aspect-[4/3]'}`}>
                     {pkg.cover_image_url ? (
                       <img src={pkg.cover_image_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
                     ) : (
-                      <Camera className="absolute inset-0 m-auto h-8 w-8 text-champagne-600" strokeWidth={1.25} aria-hidden="true" />
+                      <Camera className="absolute inset-0 m-auto h-8 w-8 text-terracotta" strokeWidth={1.25} aria-hidden="true" />
                     )}
                     {pkg.featured && (
                       <span className="absolute left-2 top-2 rounded-full bg-terracotta px-2.5 py-1 text-xs font-semibold text-white shadow-card">Featured</span>

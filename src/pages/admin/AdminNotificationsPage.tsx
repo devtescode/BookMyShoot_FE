@@ -201,7 +201,7 @@ export function AdminNotificationsPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-champagne-700">Customer messaging</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-terracotta">Customer messaging</p>
           <h1 className="mt-2 font-display text-3xl font-semibold text-charcoal">Notifications</h1>
           <p className="mt-1 text-sm text-muted">Send, edit, and remove in-app announcements for your customers.</p>
         </div>
@@ -217,7 +217,7 @@ export function AdminNotificationsPage() {
                   <div className="rounded-[24px] border border-line bg-white p-4 shadow-card sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne-700">Inbox</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-terracotta">Inbox</p>
             <h2 className="mt-1.5 font-display text-xl font-semibold text-charcoal">Admin notifications</h2>
             <p className="mt-1 text-xs text-muted">Live updates · Special request chats stay inside their request.</p>
           </div>
@@ -225,7 +225,7 @@ export function AdminNotificationsPage() {
             <span className="rounded-full bg-champagne-50 px-3 py-1.5 text-xs font-semibold text-champagne-800 ring-1 ring-champagne-200">
               {unreadInboxCount ?? inboxQuery.data?.unreadCount ?? 0} unread
             </span>
-            <button type="button" onClick={() => void markAllRead()} disabled={(unreadInboxCount ?? 0) === 0} className="rounded-full border border-line bg-white px-4 py-2 text-xs font-medium text-charcoal transition-colors hover:border-champagne-300 disabled:opacity-50">Mark all read</button>
+            <button type="button" onClick={() => void markAllRead()} disabled={(unreadInboxCount ?? 0) === 0} className="rounded-full border border-line bg-white px-4 py-2 text-xs font-medium text-charcoal transition-colors hover:border-terracotta/40 disabled:opacity-50">Mark all read</button>
           </div>
         </div>
 
@@ -237,7 +237,7 @@ export function AdminNotificationsPage() {
               role="tab"
               aria-selected={notifFilter === tab}
               onClick={() => { setNotifFilter(tab); setNotifPage(1); }}
-              className={`rounded-full px-4 py-2 text-xs font-semibold capitalize transition-all ${notifFilter === tab ? 'bg-blush text-espresso shadow-sm' : 'border border-line bg-ivory-50 text-charcoal-700 hover:border-champagne-300 hover:bg-white'}`}
+              className={`rounded-full px-4 py-2 text-xs font-semibold capitalize transition-all ${notifFilter === tab ? 'bg-blush text-espresso shadow-sm' : 'border border-line bg-ivory-50 text-charcoal-700 hover:border-terracotta/40 hover:bg-white'}`}
             >
               {tab === 'all' ? 'All' : tab === 'unread' ? 'Unread' : 'Read'}
               {tab === 'unread' && (unreadInboxCount ?? 0) > 0 ? ` (${unreadInboxCount})` : ''}
@@ -284,7 +284,7 @@ export function AdminNotificationsPage() {
                   <button
                     type="button"
                     onClick={() => void setNotificationReadState(n, !n.is_read)}
-                    className="inline-flex items-center rounded-full border border-line bg-white px-3 py-1.5 text-[11px] font-medium text-charcoal transition-colors hover:border-champagne-300"
+                    className="inline-flex items-center rounded-full border border-line bg-white px-3 py-1.5 text-[11px] font-medium text-charcoal transition-colors hover:border-terracotta/40"
                   >
                     {n.is_read ? 'Mark unread' : 'Mark read'}
                   </button>
@@ -304,7 +304,7 @@ export function AdminNotificationsPage() {
                 type="button"
                 disabled={notifPage <= 1 || inboxQuery.isFetching}
                 onClick={() => setNotifPage((p) => Math.max(1, p - 1))}
-                className="rounded-full border border-line px-3.5 py-1.5 text-xs font-medium text-charcoal transition-colors hover:border-champagne-300 disabled:opacity-40"
+                className="rounded-full border border-line px-3.5 py-1.5 text-xs font-medium text-charcoal transition-colors hover:border-terracotta/40 disabled:opacity-40"
               >
                 Previous
               </button>
@@ -313,7 +313,7 @@ export function AdminNotificationsPage() {
                 type="button"
                 disabled={notifPage >= (inboxQuery.data?.totalPages ?? 1) || inboxQuery.isFetching}
                 onClick={() => setNotifPage((p) => p + 1)}
-                className="rounded-full border border-line px-3.5 py-1.5 text-xs font-medium text-charcoal transition-colors hover:border-champagne-300 disabled:opacity-40"
+                className="rounded-full border border-line px-3.5 py-1.5 text-xs font-medium text-charcoal transition-colors hover:border-terracotta/40 disabled:opacity-40"
               >
                 Next
               </button>
@@ -326,7 +326,7 @@ export function AdminNotificationsPage() {
         <form onSubmit={submit} className="space-y-5 rounded-[24px] border border-line bg-white p-6 shadow-card sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-champagne-700">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-terracotta">
                 {editingId ? 'Edit announcement' : 'Compose'}
               </p>
               <h2 className="mt-2 font-display text-xl font-semibold text-charcoal">
@@ -337,7 +337,7 @@ export function AdminNotificationsPage() {
               <button
                 type="button"
                 onClick={() => { resetForm(); setMessage(''); setError(''); }}
-                className="rounded-full border border-line px-4 py-2 text-xs font-medium text-muted transition-colors hover:border-champagne-300 hover:text-charcoal"
+                className="rounded-full border border-line px-4 py-2 text-xs font-medium text-muted transition-colors hover:border-terracotta/40 hover:text-charcoal"
               >
                 Cancel edit
               </button>
@@ -356,7 +356,7 @@ export function AdminNotificationsPage() {
                 <button
                   type="button"
                   onClick={() => { setAudience('all'); setMessage(''); setError(''); }}
-                  className={`rounded-xl border p-4 text-left transition-all ${audience === 'all' ? 'border-terracotta/50 bg-blush-100 ring-1 ring-terracotta/20' : 'border-line bg-white hover:border-champagne-300'}`}
+                  className={`rounded-xl border p-4 text-left transition-all ${audience === 'all' ? 'border-terracotta/50 bg-blush-100 ring-1 ring-terracotta/20' : 'border-line bg-white hover:border-terracotta/40'}`}
                 >
                   <p className="text-sm font-medium text-charcoal">Everyone</p>
                   <p className="mt-1 text-xs text-muted">Send to all {(customers ?? []).length} customers</p>
@@ -364,7 +364,7 @@ export function AdminNotificationsPage() {
                 <button
                   type="button"
                   onClick={() => { setAudience('selected'); setMessage(''); setError(''); }}
-                  className={`rounded-xl border p-4 text-left transition-all ${audience === 'selected' ? 'border-terracotta/50 bg-blush-100 ring-1 ring-terracotta/20' : 'border-line bg-white hover:border-champagne-300'}`}
+                  className={`rounded-xl border p-4 text-left transition-all ${audience === 'selected' ? 'border-terracotta/50 bg-blush-100 ring-1 ring-terracotta/20' : 'border-line bg-white hover:border-terracotta/40'}`}
                 >
                   <p className="text-sm font-medium text-charcoal">Selected customers</p>
                   <p className="mt-1 text-xs text-muted">Choose specific recipients below</p>
@@ -468,7 +468,7 @@ export function AdminNotificationsPage() {
                         <button
                           type="button"
                           onClick={() => setResultLimit((n) => n + 8)}
-                          className="mt-3 w-full rounded-lg border border-line bg-white py-2 text-xs font-medium text-charcoal transition-colors hover:border-champagne-300"
+                          className="mt-3 w-full rounded-lg border border-line bg-white py-2 text-xs font-medium text-charcoal transition-colors hover:border-terracotta/40"
                         >
                           Show more ({matches.length - shownCustomers.length} remaining)
                         </button>
@@ -505,7 +505,7 @@ export function AdminNotificationsPage() {
 
         <aside className="space-y-5">
           <div className="rounded-[24px] border border-line bg-white p-6 shadow-card">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-champagne-700">Live preview</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-terracotta">Live preview</p>
             <p className="mt-2 text-sm text-muted">This is how it will look in the customer dashboard.</p>
             <div className="mt-5 rounded-2xl border border-line bg-ivory-50/50 p-4">
               <div className="flex items-start gap-3">

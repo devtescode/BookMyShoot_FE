@@ -11,7 +11,7 @@ import { useMySpecialRequests, useCustomerSpecialRequestMessages, useCustomerMes
 import { formatDate, formatPrice } from '@/lib/format';
 import type { SpecialRequest, SpecialRequestStatus } from '@/lib/types';
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 4;
 const OTHER = 'Other (describe below)';
 const SHOOT_TYPES = ['Portrait session', 'Couple / engagement', 'Family', 'Birthday / celebration', 'Maternity', 'Brand / content', 'Event coverage', OTHER];
 const STATUS: Record<SpecialRequestStatus, { label: string; classes: string }> = {
@@ -211,7 +211,7 @@ export function MySpecialRequestsPage() {
                     <img src={r.reference_image_url} alt={`Reference for ${r.shoot_type}`} loading="lazy" className="h-24 w-20 shrink-0 rounded-2xl object-cover sm:h-36 sm:w-28" />
                   ) : (
                     <div className="flex h-24 w-20 shrink-0 items-center justify-center rounded-2xl bg-blush-100 sm:h-36 sm:w-28">
-                      <ImageIcon className="h-6 w-6 text-champagne-600" aria-hidden="true" />
+                      <ImageIcon className="h-6 w-6 text-terracotta" aria-hidden="true" />
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
@@ -289,7 +289,7 @@ export function MySpecialRequestsPage() {
                     </>
                   ) : (
                     <span className="flex flex-col items-center gap-3 p-4 text-center text-sm font-semibold text-charcoal">
-                      <ImageIcon className="h-8 w-8 text-champagne-600" strokeWidth={1.25} aria-hidden="true" />
+                      <ImageIcon className="h-8 w-8 text-terracotta" strokeWidth={1.25} aria-hidden="true" />
                       Add a picture
                       <span className="font-normal text-muted">Click here or drop an image</span>
                     </span>

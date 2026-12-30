@@ -155,7 +155,7 @@ export function AdminCustomersPage() {
                       </span>
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <button onClick={() => setDetail(c)} className="text-sm font-medium text-champagne-700 hover:underline">View</button>
+                      <button onClick={() => setDetail(c)} className="text-sm font-medium text-terracotta hover:text-terracotta-600 hover:underline">View</button>
                     </td>
                   </tr>
                 );

@@ -222,7 +222,7 @@ export function AdminOverviewPage() {
         <section className="min-w-0 rounded-xl border border-line bg-white shadow-card">
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5">
             <div className="flex min-w-0 items-center gap-2">
-              <TrendingUp className="h-4 w-4 shrink-0 text-champagne-600" aria-hidden="true" />
+              <TrendingUp className="h-4 w-4 shrink-0 text-terracotta" aria-hidden="true" />
               <h2 className="truncate text-[13px] font-semibold tracking-tight text-charcoal">Monthly revenue</h2>
             </div>
             <span className="shrink-0 text-xs font-medium uppercase tracking-wide2 text-muted">Last 6 months</span>
@@ -295,7 +295,7 @@ export function AdminOverviewPage() {
             <h2 className="text-[13px] font-semibold tracking-tight text-charcoal">Recent bookings</h2>
             <Link
               to="/admin/dashboard/bookings"
-              className="shrink-0 text-[12px] font-medium text-champagne-700 transition-colors hover:text-champagne-800"
+              className="shrink-0 text-[12px] font-medium text-terracotta transition-colors hover:text-terracotta-600"
             >
               View all
             </Link>
@@ -346,7 +346,7 @@ export function AdminOverviewPage() {
             <h2 className="text-[13px] font-semibold tracking-tight text-charcoal">Recent transactions</h2>
             <Link
               to="/admin/dashboard/payments"
-              className="shrink-0 text-[12px] font-medium text-champagne-700 transition-colors hover:text-champagne-800"
+              className="shrink-0 text-[12px] font-medium text-terracotta transition-colors hover:text-terracotta-600"
             >
               View all
             </Link>
