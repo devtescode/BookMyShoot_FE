@@ -1,7 +1,8 @@
 ﻿import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Baby, Briefcase, Cake, Check, CheckCircle2, Circle, Heart, ImagePlus, PartyPopper, Image, User, Users } from 'lucide-react';
+import { Baby, Briefcase, Cake, Check, CheckCircle2, Circle, Heart, ImagePlus, PartyPopper, Image, User, Users, Maximize2 } from 'lucide-react';
+import { Lightbox, useImageViewer } from '@/components/Lightbox';
 import { useAuthStore } from '@/stores/authStore';
 import { api } from '@/lib/api';
 import { formatDate } from '@/lib/format';
@@ -33,6 +34,15 @@ export function SpecialRequestPage() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
+  const { viewerProps, openViewer } = useImageViewer();
+
+  const openPreviewViewer = () => {
+    if (!preview) return;
+    openViewer(
+      [{ id: 'reference-preview', image_url: preview, title: form.type || form.custom || 'Reference picture', caption: 'Your reference photo' }],
+      0
+    );
+  };
 
   useEffect(() => {
     if (!image) return setPreview('');
@@ -162,7 +172,20 @@ export function SpecialRequestPage() {
 
         <aside aria-label="Your request" className={`${card} space-y-3 lg:sticky lg:top-4`}>
           <h2 className="text-sm font-semibold text-charcoal">Your request</h2>
-          {preview && <img src={preview} alt="" className="h-32 w-full rounded-lg object-cover" />}
+          {preview && (
+            <button
+              type="button"
+              onClick={openPreviewViewer}
+              aria-label="View reference photo full size"
+              className={`group relative block w-full cursor-zoom-in overflow-hidden rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta ${focusRing}`}
+            >
+              <img src={preview} alt="Reference preview" className="h-32 w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+              <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-espresso shadow-sm">
+                <Maximize2 className="h-3 w-3 text-terracotta" aria-hidden="true" />
+                View
+              </span>
+            </button>
+          )}
           <dl className="space-y-2 text-sm">
             {[
               ['Shoot', shootType || 'Not chosen yet'],
@@ -197,6 +220,7 @@ export function SpecialRequestPage() {
           <p className="text-xs text-muted">Next, the studio reviews it and sends a price to your dashboard.</p>
         </aside>
       </form>
+      <Lightbox {...viewerProps} />
     </div>
   );
 }

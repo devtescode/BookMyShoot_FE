@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Image as ImageIcon, MessageCircle, Plus } from 'lucide-react';
+import { Image as ImageIcon, Maximize2, MessageCircle, Plus } from 'lucide-react';
 import { Button, ButtonLink, Input, Textarea } from '@/components/ui/Button';
 import { EmptyState, Notice, TableSkeleton } from '@/components/ui/Feedback';
 import { ConfirmDialog, Modal } from '@/components/ui/Modal';
 import { SpecialRequestChat } from '@/components/dashboard/SpecialRequestChat';
+import { Lightbox, useImageViewer } from '@/components/Lightbox';
 import { useAuthStore } from '@/stores/authStore';
 import { api, apiClient } from '@/lib/api';
 import { useMySpecialRequests, useCustomerSpecialRequestMessages, useCustomerMessageUnreadSummary } from '@/lib/dashboardQueries';
@@ -45,6 +46,7 @@ export function MySpecialRequestsPage() {
   const queryClient = useQueryClient();
   const { data, isLoading, isError } = useMySpecialRequests(customer?.id);
   const { data: unread } = useCustomerMessageUnreadSummary(customer?.id);
+  const { viewerProps, openViewer } = useImageViewer();
 
   const [filter, setFilter] = useState<'all' | SpecialRequestStatus>('all');
   const [page, setPage] = useState(1);
@@ -97,6 +99,14 @@ export function MySpecialRequestsPage() {
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const visible = list.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const photoItems = visible
+    .filter((r): r is SpecialRequest & { reference_image_url: string } => Boolean(r.reference_image_url))
+    .map((r) => ({
+      id: r.id,
+      image_url: r.reference_image_url,
+      title: r.shoot_type,
+      caption: r.location || STATUS[r.status].label,
+    }));
 
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ['my-special-requests', customer?.id] });
@@ -208,7 +218,20 @@ export function MySpecialRequestsPage() {
               <li key={r.id} className={`rounded border bg-white p-5 shadow-card sm:p-6 ${r.status === 'quoted' ? 'border-terracotta/40 ring-2 ring-terracotta/15' : 'border-line'}`}>
                 <div className="flex gap-4">
                   {r.reference_image_url ? (
-                    <img src={r.reference_image_url} alt={`Reference for ${r.shoot_type}`} loading="lazy" className="h-24 w-20 shrink-0 rounded-2xl object-cover sm:h-36 sm:w-28" />
+                    <button
+                      type="button"
+                      className="group relative block h-24 w-20 shrink-0 cursor-zoom-in overflow-hidden rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta sm:h-36 sm:w-28"
+                      aria-label={`View reference picture for ${r.shoot_type} full size`}
+                      onClick={() => {
+                        const idx = photoItems.findIndex((item) => item.id === r.id);
+                        openViewer(photoItems, idx >= 0 ? idx : 0);
+                      }}
+                    >
+                      <img src={r.reference_image_url} alt={`Reference for ${r.shoot_type}`} loading="lazy" className="h-full w-full object-cover" />
+                      <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-white/95 text-terracotta">
+                        <Maximize2 className="h-3 w-3" />
+                      </span>
+                    </button>
                   ) : (
                     <div className="flex h-24 w-20 shrink-0 items-center justify-center rounded-2xl bg-blush-100 sm:h-36 sm:w-28">
                       <ImageIcon className="h-6 w-6 text-terracotta" aria-hidden="true" />
@@ -274,27 +297,43 @@ export function MySpecialRequestsPage() {
             <div className="grid gap-6 md:grid-cols-[17rem_minmax(0,1fr)]">
               <div>
                 <p className="mb-2 text-sm font-semibold text-charcoal">Reference picture</p>
-                <label
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => { e.preventDefault(); pickImage(e.dataTransfer.files[0]); }}
-                  className="relative flex aspect-[4/3] cursor-pointer items-center justify-center overflow-hidden rounded-3xl bg-blush-100 focus-within:outline focus-within:outline-2 focus-within:outline-terracotta md:aspect-[4/5]"
-                >
-                  <input type="file" accept="image/*" className="sr-only" onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ''; }} />
-                  {shownImage ? (
-                    <>
-                      <img src={shownImage} alt="Reference picture" className="absolute inset-0 h-full w-full object-cover" />
-                      <span className="absolute bottom-2 left-2 rounded bg-white px-3 py-2.5 text-xs font-semibold text-charcoal shadow-card">
-                        Replace picture
+                <div className="relative">
+                  <label
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => { e.preventDefault(); pickImage(e.dataTransfer.files[0]); }}
+                    className="relative flex aspect-[4/3] cursor-pointer items-center justify-center overflow-hidden rounded-3xl bg-blush-100 focus-within:outline focus-within:outline-2 focus-within:outline-terracotta md:aspect-[4/5]"
+                  >
+                    <input type="file" accept="image/*" className="sr-only" onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ''; }} />
+                    {shownImage ? (
+                      <>
+                        <img src={shownImage} alt="Reference picture" className="absolute inset-0 h-full w-full object-cover" />
+                        <span className="absolute bottom-2 left-2 rounded bg-white px-3 py-2.5 text-xs font-semibold text-charcoal shadow-card">
+                          Replace picture
+                        </span>
+                      </>
+                    ) : (
+                      <span className="flex flex-col items-center gap-3 p-4 text-center text-sm font-semibold text-charcoal">
+                        <ImageIcon className="h-8 w-8 text-terracotta" strokeWidth={1.25} aria-hidden="true" />
+                        Add a picture
+                        <span className="font-normal text-muted">Click here or drop an image</span>
                       </span>
-                    </>
-                  ) : (
-                    <span className="flex flex-col items-center gap-3 p-4 text-center text-sm font-semibold text-charcoal">
-                      <ImageIcon className="h-8 w-8 text-terracotta" strokeWidth={1.25} aria-hidden="true" />
-                      Add a picture
-                      <span className="font-normal text-muted">Click here or drop an image</span>
-                    </span>
+                    )}
+                  </label>
+                  {shownImage && (
+                    <button
+                      type="button"
+                      className="absolute right-2 top-2 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-espresso shadow-card hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        openViewer([{ id: 'modal-reference', image_url: shownImage, title: 'Reference picture', caption: 'Full size preview' }], 0);
+                      }}
+                    >
+                      <Maximize2 className="h-3.5 w-3.5 text-terracotta" />
+                      View full size
+                    </button>
                   )}
-                </label>
+                </div>
                 {form.image && (
                   <div className="mt-3 flex items-center justify-between gap-3 text-sm">
                     <p className="text-muted" role="status">New picture, not saved yet</p>
@@ -372,6 +411,8 @@ export function MySpecialRequestsPage() {
           />
         )}
       </Modal>
+
+      <Lightbox {...viewerProps} />
     </div>
   );
 }

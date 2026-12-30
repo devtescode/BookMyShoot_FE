@@ -3,8 +3,9 @@ import { motion, useReducedMotion } from 'framer-motion';
 import {
   Star, Image as ImageIcon, Clock, MapPin, Calendar, PoundSterling,
   Send, X, CheckCircle2, Bell, Hourglass, TrendingUp, CircleCheck, CircleX,
-  Search, UserRound, Mail, Phone, BadgeCheck, CircleDot, MessageSquare,
+  Search, UserRound, Mail, Phone, BadgeCheck, CircleDot, MessageSquare, Maximize2,
 } from 'lucide-react';
+import { Lightbox, useImageViewer } from '@/components/Lightbox';
 import { useQueryClient } from '@tanstack/react-query';
 import { adminApiClient } from '@/lib/api';
 import { useAdminSpecialRequestMessages, useAdminSpecialRequests, useAdminMessageUnreadSummary } from '@/lib/dashboardQueries';
@@ -49,6 +50,7 @@ function hasProfile(r: SpecialRequest) {
 }
 
 export function AdminSpecialRequestsPage() {
+  const { viewerProps, openViewer } = useImageViewer();
   const { data, isLoading } = useAdminSpecialRequests();
   const queryClient = useQueryClient();
   const reduce = useReducedMotion();
@@ -93,6 +95,18 @@ export function AdminSpecialRequestsPage() {
       return name.includes(q) || email.includes(q) || phone.includes(q) || shoot.includes(q);
     });
   }, [all, filter, search]);
+
+  const refItems = useMemo(
+    () => items
+      .filter((r) => Boolean(r.reference_image_url))
+      .map((r) => ({
+        id: r.id,
+        image_url: r.reference_image_url!,
+        title: r.shoot_type,
+        caption: [customerName(r), r.location].filter(Boolean).join(' · '),
+      })),
+    [items],
+  );
 
   // Deep-link: /admin/dashboard/special-requests?request=<id>
   useEffect(() => {
@@ -233,6 +247,24 @@ export function AdminSpecialRequestsPage() {
     { label: 'Completed', value: counts.completed, icon: BadgeCheck, tone: 'bg-champagne-100 text-champagne-800', filter: 'completed' as const },
   ];
 
+  const detailRefImages = selected?.reference_image_url
+    ? [{
+        id: selected.id,
+        image_url: selected.reference_image_url,
+        title: selected.shoot_type,
+        caption: `Reference photo · ${customerName(selected)}`,
+      }]
+    : [];
+  const avatarUrl = selected?.customers?.avatar_url ?? '';
+  const avatarImages = selected && avatarUrl
+    ? [{
+        id: `${selected.id}-avatar`,
+        image_url: avatarUrl,
+        title: customerName(selected),
+        caption: selected.customers?.email || 'Customer photo',
+      }]
+    : [];
+
   return (
     <motion.div initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -311,7 +343,21 @@ export function AdminSpecialRequestsPage() {
               >
                 <div className="h-44 w-full shrink-0 overflow-hidden rounded-xl bg-ivory-100 ring-1 ring-line sm:h-24 sm:w-24">
                   {r.reference_image_url ? (
-                    <img src={r.reference_image_url} alt={r.shoot_type} className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openViewer(refItems, Math.max(0, refItems.findIndex((item) => item.id === r.id)));
+                      }}
+                      onKeyDown={(e) => e.stopPropagation()}
+                      className="group relative block h-full w-full cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta"
+                      aria-label={`View reference image for ${r.shoot_type}`}
+                    >
+                      <img src={r.reference_image_url} alt={r.shoot_type} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                      <span className="pointer-events-none absolute bottom-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/95 text-espresso shadow-sm">
+                        <Maximize2 className="h-3 w-3 text-terracotta" />
+                      </span>
+                    </button>
                   ) : (
                     <div className="flex h-full items-center justify-center text-muted"><ImageIcon className="h-6 w-6" /></div>
                   )}
@@ -398,9 +444,17 @@ export function AdminSpecialRequestsPage() {
                 <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ring-1 ${statusClasses[selected.status]}`}>{selected.status}</span>
 
                 {selected.reference_image_url && (
-                  <a href={selected.reference_image_url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-line bg-ivory-100">
-                    <img src={selected.reference_image_url} alt="Reference" className="max-h-64 w-full object-contain" />
-                  </a>
+                  <button
+                    type="button"
+                    onClick={() => openViewer(detailRefImages, 0)}
+                    className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-line bg-blush-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta"
+                  >
+                    <img src={selected.reference_image_url} alt={customerName(selected)} className="max-h-64 w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]" />
+                    <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-espresso shadow-card">
+                      <Maximize2 className="h-3.5 w-3.5 text-terracotta" />
+                      View full size
+                    </span>
+                  </button>
                 )}
 
                 <div className="rounded-xl bg-ivory-50 p-4">
@@ -419,7 +473,14 @@ export function AdminSpecialRequestsPage() {
                   <div className="mt-3 flex items-start gap-3">
                     <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-line bg-ivory-100">
                       {selected.customers?.avatar_url ? (
-                        <img src={selected.customers.avatar_url} alt={customerName(selected)} className="h-full w-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => openViewer(avatarImages, 0)}
+                          className="group relative block h-full w-full cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta"
+                          aria-label="View customer photo"
+                        >
+                          <img src={selected.customers.avatar_url} alt={customerName(selected)} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                        </button>
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-champagne-700">{initials(selected)}</div>
                       )}
@@ -586,6 +647,8 @@ export function AdminSpecialRequestsPage() {
         confirmLabel="Yes, complete"
         loading={completingId === completeTarget?.id}
       />
+
+      <Lightbox {...viewerProps} />
     </motion.div>
   );
 }

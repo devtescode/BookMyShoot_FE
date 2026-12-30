@@ -7,6 +7,7 @@ import { formatPrice, formatDate, formatTime } from '@/lib/format';
 import { BookingStatusBadge, TransactionStatusBadge } from '@/components/ui/StatusBadge';
 import { DashboardStatsSkeleton } from '@/components/ui/Feedback';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import { Lightbox, useImageViewer } from '@/components/Lightbox';
 
 const ACTIVE = ['confirmed', 'pending', 'awaiting_payment'];
 const card = 'rounded-xl border border-line bg-white shadow-card';
@@ -49,6 +50,7 @@ export function DashboardHome() {
   const customer = useAuthStore((s) => s.customer);
   const { data: bookings, isLoading, isError, refetch } = useCustomerBookings(customer?.id);
   const { data: payments } = useCustomerPayments(customer?.id);
+  const { viewerProps, openViewer } = useImageViewer();
 
   const today = localToday();
   const all = bookings ?? [];
@@ -106,7 +108,26 @@ export function DashboardHome() {
               <div className="flex flex-wrap items-center gap-4">
                 <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-ivory-200">
                   {next.packages?.cover_image_url ? (
-                    <img src={next.packages.cover_image_url} alt="" className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openViewer(
+                          [
+                            {
+                              id: next.id,
+                              image_url: next.packages!.cover_image_url!,
+                              title: next.packages?.name ?? 'Your next shoot',
+                              caption: `${formatDate(next.booking_date)} at ${formatTime(next.start_time)}`,
+                            },
+                          ],
+                          0,
+                        )
+                      }
+                      className="block h-full w-full cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta"
+                      aria-label="View next shoot photo full size"
+                    >
+                      <img src={next.packages.cover_image_url} alt="" className="h-full w-full object-cover" />
+                    </button>
                   ) : (
                     <Camera className="h-6 w-6 text-terracotta" aria-hidden="true" />
                   )}
@@ -161,6 +182,7 @@ export function DashboardHome() {
           </div>
         </>
       )}
+      <Lightbox {...viewerProps} />
     </div>
   );
 }

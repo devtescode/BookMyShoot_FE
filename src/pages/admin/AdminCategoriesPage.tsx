@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Plus, Pencil, Trash2, Tags, UploadCloud, X } from 'lucide-react';
+import { Maximize2, Plus, Pencil, Trash2, Tags, UploadCloud, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCategories, useGallery, usePackages } from '@/lib/publicQueries';
 import { API_BASE_URL, adminApiClient as apiClient, getAdminToken } from '@/lib/api';
@@ -7,6 +7,7 @@ import type { Category } from '@/lib/types';
 import { TableSkeleton, EmptyState } from '@/components/ui/Feedback';
 import { Button, Input } from '@/components/ui/Button';
 import { Modal, ConfirmDialog } from '@/components/ui/Modal';
+import { Lightbox, useImageViewer } from '@/components/Lightbox';
 
 interface FormState {
   name: string;
@@ -50,13 +51,21 @@ function CoverImageField({
   onRemove: () => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const { viewerProps, openViewer } = useImageViewer();
   return (
     <div>
       <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-espresso">{label}</label>
       {imageUrl ? (
         <div className="relative overflow-hidden rounded-xl border border-line bg-cream">
-          <img src={imageUrl} alt="Category cover" className="h-44 w-full object-cover" />
-          <div className="absolute right-2 top-2 flex gap-2">
+          <button
+            type="button"
+            onClick={() => openViewer([{ id: 'category-cover', image_url: imageUrl, title: label || 'Category cover' }], 0)}
+            className="block h-44 w-full cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta"
+            aria-label={`View ${label} full size`}
+          >
+            <img src={imageUrl} alt="Category cover" className="h-full w-full object-cover" />
+          </button>
+          <div className="absolute right-2 top-2 z-10 flex gap-2">
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
@@ -75,6 +84,9 @@ function CoverImageField({
               <X className="h-4 w-4" />
             </button>
           </div>
+          <span className="pointer-events-none absolute bottom-2 left-2 z-10 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-espresso shadow-sm">
+            View full size
+          </span>
         </div>
       ) : (
         <button
@@ -99,6 +111,7 @@ function CoverImageField({
           if (file) onSelect(file);
         }}
       />
+      <Lightbox {...viewerProps} />
     </div>
   );
 }
@@ -108,6 +121,7 @@ export function AdminCategoriesPage() {
   const { data: gallery } = useGallery();
   const { data: packages } = usePackages();
   const queryClient = useQueryClient();
+  const { viewerProps, openViewer } = useImageViewer();
 
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
@@ -117,6 +131,15 @@ export function AdminCategoriesPage() {
   const [saving, setSaving] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [error, setError] = useState('');
+
+  const coverImages = (categories ?? [])
+    .filter((cat) => cat.cover_image_url)
+    .map((cat) => ({
+      id: String(cat.id),
+      image_url: cat.cover_image_url!,
+      title: cat.name,
+      caption: cat.description || undefined,
+    }));
 
   const slugify = (v: string) => v.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -228,10 +251,21 @@ export function AdminCategoriesPage() {
           {(categories ?? []).map((c) => {
             const imgCount = (gallery ?? []).filter((g) => g.category_id === c.id).length;
             const pkgCount = (packages ?? []).filter((p) => p.category_id === c.id).length;
+            const coverIndex = coverImages.findIndex((img) => img.id === String(c.id));
             return (
               <div key={c.id} className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
                 {c.cover_image_url && (
-                  <img src={c.cover_image_url} alt="" className="aspect-[3/2] w-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => openViewer(coverImages, Math.max(0, coverIndex))}
+                    aria-label={`View ${c.name} cover image`}
+                    className="group relative block aspect-[3/2] w-full cursor-zoom-in overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta"
+                  >
+                    <img src={c.cover_image_url} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-espresso shadow-card">
+                      <Maximize2 className="h-3.5 w-3.5 text-terracotta" /> View photo
+                    </span>
+                  </button>
                 )}
                 <div className="p-5">
                   <h3 className="font-display text-lg font-semibold text-espresso">{c.name}</h3>
@@ -314,6 +348,7 @@ export function AdminCategoriesPage() {
         destructive
         loading={saving}
       />
+      <Lightbox {...viewerProps} />
     </div>
   );
 }

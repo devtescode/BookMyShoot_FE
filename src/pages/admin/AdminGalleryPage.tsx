@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { UploadCloud, Trash2, Star, X, Images } from 'lucide-react';
+import { UploadCloud, Trash2, Star, X, Images, Maximize2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useGallery } from '@/lib/publicQueries';
 import { API_BASE_URL, adminApiClient as apiClient, getAdminToken } from '@/lib/api';
@@ -8,6 +8,7 @@ import type { GalleryImage } from '@/lib/types';
 import { TableSkeleton, EmptyState } from '@/components/ui/Feedback';
 import { Button, Input } from '@/components/ui/Button';
 import { Modal, ConfirmDialog } from '@/components/ui/Modal';
+import { Lightbox, useImageViewer } from '@/components/Lightbox';
 
 interface PendingImage {
   file: File;
@@ -31,8 +32,12 @@ export function AdminGalleryPage() {
   const [deleteTarget, setDeleteTarget] = useState<GalleryImage | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const { viewerProps, openViewer } = useImageViewer();
 
   const counts = useMemo(() => images?.length ?? 0, [images]);
+  const portfolioViewerImages = (images ?? [])
+    .filter((img) => Boolean(img.image_url))
+    .map((img) => ({ id: img.id, image_url: img.image_url, title: img.title, caption: img.category_label || img.categories?.name || undefined }));
 
   const addFiles = (files: FileList | null) => {
     if (!files) return;
@@ -118,7 +123,20 @@ export function AdminGalleryPage() {
           <div className="mt-6 space-y-4">
             {pending.map((item, idx) => (
               <div key={idx} className="flex flex-wrap items-center gap-4 rounded-2xl border border-line p-4">
-                <img src={item.previewUrl} alt="" className="h-16 w-16 rounded-xl object-cover" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const queue = pending.filter((p) => Boolean(p.previewUrl));
+                    openViewer(
+                      queue.map((p) => ({ id: p.previewUrl, image_url: p.previewUrl, title: p.title || p.file.name, caption: p.caption || undefined })),
+                      queue.findIndex((p) => p.previewUrl === item.previewUrl),
+                    );
+                  }}
+                  aria-label={`View ${item.title || item.file.name} full size`}
+                  className="h-16 w-16 shrink-0 cursor-zoom-in overflow-hidden rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta"
+                >
+                  <img src={item.previewUrl} alt="" className="h-16 w-16 object-cover" />
+                </button>
                 <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-3">
                   <Input label="Title" value={item.title} onChange={(e) => setPending((p) => p.map((x, i) => (i === idx ? { ...x, title: e.target.value } : x)))} />
                   <Input label="Category" value={item.categoryLabel} onChange={(e) => setPending((p) => p.map((x, i) => (i === idx ? { ...x, categoryLabel: e.target.value } : x)))} placeholder="e.g. Wedding, Newborn" />
@@ -138,8 +156,16 @@ export function AdminGalleryPage() {
           {(images ?? []).map((img) => (
             <div key={img.id} className="group overflow-hidden rounded-2xl border border-line bg-white shadow-card">
               <div className="relative aspect-square overflow-hidden bg-ivory-200">
-                <img src={img.image_url} alt={img.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-                {img.featured && <span className="absolute left-3 top-3 rounded-full bg-terracotta p-1.5 text-white shadow-card"><Star className="h-3.5 w-3.5 fill-white" /></span>}
+                <button
+                  type="button"
+                  onClick={() => openViewer(portfolioViewerImages, portfolioViewerImages.findIndex((x) => x.id === img.id))}
+                  aria-label={`View ${img.title} full size`}
+                  className="block h-full w-full cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta"
+                >
+                  <img src={img.image_url} alt={img.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                  <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-espresso shadow-card"><Images className="h-3.5 w-3.5 text-terracotta" />View photo</span>
+                </button>
+                {img.featured && <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-full bg-terracotta p-1.5 text-white shadow-card"><Star className="h-3.5 w-3.5 fill-white" /></span>}
               </div>
               <div className="p-4">
                 <p className="truncate text-sm font-medium text-charcoal">{img.title}</p>
@@ -158,7 +184,15 @@ export function AdminGalleryPage() {
       <Modal open={Boolean(detail)} onClose={() => setDetail(null)} title="Edit image">
         {detail && (
           <div className="space-y-5">
-            <img src={detail.image_url} alt="" className="max-h-64 w-full rounded-xl object-cover" />
+            <button
+              type="button"
+              onClick={() => openViewer([{ id: detail.id, image_url: detail.image_url, title: detail.title, caption: 'Click X or press Esc to return to editing' }], 0)}
+              aria-label={`View ${detail.title} full size`}
+              className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta"
+            >
+              <img src={detail.image_url} alt="" className="max-h-64 w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+              <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-espresso shadow-card"><Maximize2 className="h-3.5 w-3.5 text-terracotta" />View full size</span>
+            </button>
             <Input label="Title" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} />
             <Input label="Category" value={editCategory} onChange={(e) => setEditCategory(e.target.value)} placeholder="e.g. Wedding, Newborn" />
             <Input label="Caption" value={editCaption} onChange={(e) => setEditCaption(e.target.value)} />
@@ -168,6 +202,8 @@ export function AdminGalleryPage() {
       </Modal>
 
       <ConfirmDialog open={Boolean(deleteTarget)} onClose={() => setDeleteTarget(null)} onConfirm={deleteImage} title="Delete this image?" message={`"${deleteTarget?.title}" will be removed from the gallery. This cannot be undone.`} confirmLabel="Delete image" destructive loading={deleting} />
+
+      <Lightbox {...viewerProps} />
     </div>
   );
 }

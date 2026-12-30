@@ -1,6 +1,7 @@
 ﻿import { useState } from 'react';
-import { Camera, Heart } from 'lucide-react';
+import { Camera, Heart, Maximize2 } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
+import { Lightbox, useImageViewer } from '@/components/Lightbox';
 import { useCustomerFavourites, useToggleFavourite } from '@/lib/dashboardQueries';
 import { useAuthStore } from '@/stores/authStore';
 import { formatPrice, formatDuration } from '@/lib/format';
@@ -15,6 +16,7 @@ export function FavouritesPage() {
   const customer = useAuthStore((s) => s.customer);
   const { data: favourites, isLoading, isError, refetch } = useCustomerFavourites(customer?.id);
   const toggle = useToggleFavourite(customer?.id);
+  const { viewerProps, openViewer } = useImageViewer();
   const [page, setPage] = useState(1);
   const [removed, setRemoved] = useState<{ id: string; name: string } | null>(null);
 
@@ -22,6 +24,14 @@ export function FavouritesPage() {
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const visible = list.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const photoItems = list
+    .filter((entry) => entry.packages?.cover_image_url)
+    .map((entry) => ({
+      id: entry.packages!.id,
+      image_url: entry.packages!.cover_image_url!,
+      title: entry.packages!.name,
+      caption: entry.packages!.tagline || undefined,
+    }));
 
   const remove = (id: string, name: string) => {
     setRemoved(null);
@@ -84,16 +94,32 @@ export function FavouritesPage() {
               <li key={f.id} className="group flex min-w-0 flex-col rounded-[2rem] border border-line bg-white p-2 shadow-card transition-shadow hover:shadow-card-hover">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-espresso">
                   {pkg?.cover_image_url ? (
-                    <img src={pkg.cover_image_url} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const idx = photoItems.findIndex((item) => item.id === pkg.id);
+                        openViewer(photoItems, idx >= 0 ? idx : 0);
+                      }}
+                      aria-label={`View ${name} photo full size`}
+                      className="group/img absolute inset-0 block h-full w-full cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-terracotta"
+                    >
+                      <img src={pkg.cover_image_url} alt={name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover/img:scale-105 motion-reduce:transform-none motion-reduce:transition-none" />
+                    </button>
                   ) : (
                     <Camera className="absolute inset-0 m-auto h-8 w-8 text-honey-300" strokeWidth={1.25} aria-hidden="true" />
+                  )}
+                  {pkg?.cover_image_url && (
+                    <span className="pointer-events-none absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-espresso shadow-card">
+                      <Maximize2 className="h-4 w-4 text-terracotta" aria-hidden="true" />
+                      View photo
+                    </span>
                   )}
                   <button
                     type="button"
                     disabled={toggle.isPending}
                     onClick={() => remove(f.package_id, name)}
                     aria-label={`Remove ${name} from favourites`}
-                    className={`absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-card disabled:opacity-60 ${focusRing}`}
+                    className={`absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-card disabled:opacity-60 ${focusRing}`}
                   >
                     <Heart className="h-5 w-5 fill-terracotta text-terracotta" aria-hidden="true" />
                   </button>
@@ -141,6 +167,7 @@ export function FavouritesPage() {
           <Button variant="ghost" size="sm" disabled={current === pages} onClick={() => setPage(current + 1)}>Next</Button>
         </nav>
       )}
+      <Lightbox {...viewerProps} />
     </div>
   );
 }

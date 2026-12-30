@@ -1,13 +1,14 @@
 ﻿import { useEffect, useState } from 'react';
 import { useBlocker } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Camera, Check, Plus, UserRound } from 'lucide-react';
+import { Camera, Check, Maximize2, Plus, UserRound } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { updateProfileMultipart } from '@/lib/authService';
 import { BILLING_COUNTRIES } from '@/lib/countries';
 import { Input, Select, Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/Modal';
 import { Notice, ProfilePageSkeleton } from '@/components/ui/Feedback';
+import { Lightbox, useImageViewer } from '@/components/Lightbox';
 
 type Values = { firstName: string; lastName: string; phone: string; billingCountry: string };
 type Errors = Partial<Record<keyof Values | 'avatar', string>>;
@@ -49,6 +50,7 @@ export function ProfilePage() {
   const customer = useAuthStore((s) => s.customer);
   const setCustomer = useAuthStore((s) => s.setCustomer);
   const queryClient = useQueryClient();
+  const { viewerProps, openViewer } = useImageViewer();
 
   const first = customer?.first_name ?? '';
   const last = customer?.last_name ?? '';
@@ -182,29 +184,44 @@ export function ProfilePage() {
         </div>
 
         <div className="flex flex-col items-center gap-4 px-6 pb-6 text-center sm:flex-row sm:items-end sm:gap-6 sm:px-8 sm:text-left">
-          <label
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => { e.preventDefault(); pickPhoto(e.dataTransfer.files[0]); }}
-            className="relative -mt-16 h-32 w-32 shrink-0 cursor-pointer rounded-full bg-ivory-200 ring-4 ring-white focus-within:outline focus-within:outline-2 focus-within:outline-terracotta sm:h-40 sm:w-40"
-          >
-            <input
-              type="file"
-              accept="image/*"
-              className="sr-only"
-              aria-label="Change profile photo"
-              onChange={(e) => { pickPhoto(e.target.files?.[0]); e.target.value = ''; }}
-            />
-            {showPhoto ? (
-              <img src={src} alt="Your profile photo" onError={() => setBrokenSrc(src)} className="h-full w-full rounded-full object-cover" />
-            ) : (
-              <span className="flex h-full w-full items-center justify-center font-display text-4xl text-charcoal">
-                {initials || <UserRound className="h-12 w-12" aria-hidden="true" />}
+          <div className="relative -mt-16 h-32 w-32 shrink-0 sm:h-40 sm:w-40">
+            <label
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => { e.preventDefault(); pickPhoto(e.dataTransfer.files[0]); }}
+              className="relative flex h-full w-full cursor-pointer rounded-full bg-ivory-200 ring-4 ring-white focus-within:outline focus-within:outline-2 focus-within:outline-terracotta"
+            >
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                aria-label="Change profile photo"
+                onChange={(e) => { pickPhoto(e.target.files?.[0]); e.target.value = ''; }}
+              />
+              {showPhoto ? (
+                <img src={src} alt="Your profile photo" onError={() => setBrokenSrc(src)} className="h-full w-full rounded-full object-cover" />
+              ) : (
+                <span className="flex h-full w-full items-center justify-center font-display text-4xl text-charcoal">
+                  {initials || <UserRound className="h-12 w-12" aria-hidden="true" />}
+                </span>
+              )}
+              <span className="absolute bottom-1 left-1 flex h-10 w-10 items-center justify-center rounded-full bg-white text-charcoal shadow-card">
+                <Camera className="h-4 w-4" aria-hidden="true" />
               </span>
+            </label>
+            {showPhoto && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (src) openViewer([{ id: 'profile-photo', image_url: src, title: fullName || customer.email || 'My profile photo', caption: 'Profile photo' }], 0);
+                }}
+                aria-label="View profile photo full size"
+                title="View full size"
+                className="absolute bottom-2 right-2 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-terracotta shadow-card transition-colors hover:bg-blush-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta"
+              >
+                <Maximize2 className="h-4 w-4" aria-hidden="true" />
+              </button>
             )}
-            <span className="absolute bottom-1 left-1 flex h-10 w-10 items-center justify-center rounded-full bg-white text-charcoal shadow-card">
-              <Camera className="h-4 w-4" aria-hidden="true" />
-            </span>
-          </label>
+          </div>
 
           <div className="min-w-0 flex-1">
             <h2 className="break-words font-display text-3xl font-light text-charcoal">{fullName || 'Your name'}</h2>
@@ -300,6 +317,7 @@ export function ProfilePage() {
 
       <ConfirmDialog open={confirmReset} onClose={() => setConfirmReset(false)} onConfirm={reset} title="Discard profile changes?" message="Your unsaved edits will be lost." confirmLabel="Discard changes" destructive />
       <ConfirmDialog open={blocker.status === 'blocked'} onClose={() => blocker.reset?.()} onConfirm={() => blocker.proceed?.()} title="Leave without saving?" message="Your unsaved profile changes will be lost." confirmLabel="Leave page" destructive />
+      <Lightbox {...viewerProps} />
     </div>
   );
 }

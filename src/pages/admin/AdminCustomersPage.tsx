@@ -8,24 +8,51 @@ import type { Customer } from '@/lib/types';
 import { TableSkeleton, EmptyState } from '@/components/ui/Feedback';
 import { Button } from '@/components/ui/Button';
 import { Modal, ConfirmDialog } from '@/components/ui/Modal';
+import { Lightbox, useImageViewer } from '@/components/Lightbox';
 
 function initialsFor(customer: Pick<Customer, 'first_name' | 'last_name'>) {
   return `${customer.first_name?.[0] ?? ''}${customer.last_name?.[0] ?? ''}`.toUpperCase() || '?';
 }
 
-function CustomerAvatar({ customer, className = 'h-10 w-10 text-xs' }: { customer: Pick<Customer, 'first_name' | 'last_name' | 'avatar_url'>; className?: string }) {
+function CustomerAvatar({
+  customer,
+  className = 'h-10 w-10 text-xs',
+  onPreview,
+}: {
+  customer: Pick<Customer, 'first_name' | 'last_name' | 'avatar_url'>;
+  className?: string;
+  onPreview?: () => void;
+}) {
   const [broken, setBroken] = useState(false);
   const src = customer.avatar_url?.trim();
+  const name = [customer.first_name, customer.last_name].filter(Boolean).join(' ');
   if (src && !broken) {
-    return (
+    const img = (
       <img
         key={src}
         src={src}
-        alt={`${customer.first_name} ${customer.last_name}`}
+        alt={name}
         onError={() => setBroken(true)}
         className={`${className} rounded-full border border-line object-cover bg-blush-100`}
       />
     );
+    if (onPreview) {
+      return (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onPreview();
+          }}
+          onKeyDown={(e) => e.stopPropagation()}
+          aria-label={`View ${name || 'customer'}'s photo`}
+          className="shrink-0 cursor-zoom-in rounded-full transition-shadow hover:ring-2 hover:ring-terracotta/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta"
+        >
+          {img}
+        </button>
+      );
+    }
+    return img;
   }
   return (
     <div className={`${className} flex items-center justify-center rounded-full border border-blush-300 bg-blush font-semibold text-espresso`}>
@@ -39,6 +66,7 @@ export function AdminCustomersPage() {
   const { data: bookings } = useAllBookingsForAdmin();
   const { data: payments } = useAllPaymentsForAdmin();
   const queryClient = useQueryClient();
+  const { viewerProps, openViewer } = useImageViewer();
 
   const [search, setSearch] = useState('');
   const [regFrom, setRegFrom] = useState('');
@@ -72,6 +100,24 @@ export function AdminCustomersPage() {
   const customerSpend = customerPayments
     .filter((p) => p.payment_status === 'successful')
     .reduce((s, p) => s + p.amount_pence, 0);
+
+  const previewAvatar = (customer: Customer, list: Customer[]) => {
+    const toImage = (c: Customer) => ({
+      id: c.id,
+      image_url: c.avatar_url!.trim(),
+      title: [c.first_name, c.last_name].filter(Boolean).join(' ') || 'Customer',
+      caption: c.email || undefined,
+    });
+    const images = list.filter((c) => c.avatar_url?.trim()).map(toImage);
+    let index = images.findIndex((x) => x.id === customer.id);
+    if (index < 0 && customer.avatar_url?.trim()) {
+      images.unshift(toImage(customer));
+      index = 0;
+    }
+    if (index >= 0) openViewer(images, index);
+  };
+
+  const openDetailPreview = detail ? () => previewAvatar(detail, filtered) : undefined;
 
   const toggleSuspension = async () => {
     if (!suspendTarget) return;
@@ -142,7 +188,7 @@ export function AdminCustomersPage() {
                   <tr key={c.id} className="hover:bg-ivory-100/60">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <CustomerAvatar customer={c} />
+                        <CustomerAvatar customer={c} onPreview={() => previewAvatar(c, filtered)} />
                         <span className="font-medium text-espresso">{c.first_name} {c.last_name}</span>
                       </div>
                     </td>
@@ -169,7 +215,7 @@ export function AdminCustomersPage() {
         {detail && (
           <div className="space-y-6">
             <div className="flex items-center gap-4 rounded-2xl bg-ivory-100 p-5">
-              <CustomerAvatar key={detail.id} customer={detail} className="h-16 w-16 text-base" />
+              <CustomerAvatar key={detail.id} customer={detail} className="h-16 w-16 text-base" onPreview={openDetailPreview} />
               <div className="min-w-0">
                 <p className="font-display text-xl font-semibold text-espresso">{detail.first_name} {detail.last_name}</p>
                 <p className="truncate text-sm text-muted">{detail.email}</p>
@@ -242,6 +288,8 @@ export function AdminCustomersPage() {
         destructive={suspendTarget?.account_status === 'active'}
         loading={saving}
       />
+
+      <Lightbox {...viewerProps} />
     </div>
   );
 }

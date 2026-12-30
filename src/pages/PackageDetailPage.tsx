@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { formatPrice, formatDuration } from '@/lib/format';
 import { EmptyState } from '@/components/ui/Feedback';
 import { ButtonLink } from '@/components/ui/Button';
+import { Lightbox, useImageViewer } from '@/components/Lightbox';
 
 const PAGE_SIZE = 3;
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -52,6 +53,7 @@ export function PackageDetailPage() {
   const [category, setCategory] = useState('all');
   const [page, setPage] = useState(1);
   const heroRef = useRef<HTMLElement>(null);
+  const { viewerProps, openViewer } = useImageViewer();
 
   useEffect(() => {
     setCategory('all');
@@ -110,6 +112,18 @@ export function PackageDetailPage() {
   }
 
   const saved = (favourites ?? []).some((f) => f.package_id === pkg.id);
+  const openCover = () => {
+    if (!pkg.cover_image_url) return;
+    openViewer(
+      [{
+        id: pkg.id,
+        image_url: pkg.cover_image_url,
+        title: pkg.name,
+        caption: pkg.tagline || pkg.categories?.name || undefined,
+      }],
+      0
+    );
+  };
 
   const chooseCategory = (value: string) => {
     setCategory(value);
@@ -142,13 +156,20 @@ export function PackageDetailPage() {
     >
       <div className="aspect-[4/5] w-full overflow-hidden sm:aspect-[5/4]">
         {pkg.cover_image_url ? (
-          <img
-            src={pkg.cover_image_url}
-            alt={pkg.name}
-            className={`h-full w-full object-cover object-[50%_35%] ${
-              reduceMotion ? '' : 'transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04]'
-            }`}
-          />
+          <button
+            type="button"
+            onClick={openCover}
+            aria-label={`View ${pkg.name} cover photo full size`}
+            className="block h-full w-full cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-terracotta"
+          >
+            <img
+              src={pkg.cover_image_url}
+              alt={pkg.name}
+              className={`h-full w-full object-cover object-[50%_35%] ${
+                reduceMotion ? '' : 'transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04]'
+              }`}
+            />
+          </button>
         ) : (
           <div className="flex h-full items-center justify-center bg-blush text-espresso/50">
             <Images className="h-10 w-10" strokeWidth={1} />
@@ -156,7 +177,13 @@ export function PackageDetailPage() {
         )}
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-espresso/75 via-transparent to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
+      {pkg.cover_image_url && (
+        <span className="pointer-events-none absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-espresso shadow-card">
+          <Images className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+          View photo
+        </span>
+      )}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5 sm:p-7">
         <p className="eyebrow !text-honey-300">{pkg.categories?.name ?? 'Photography session'}</p>
         <p className="mt-2 max-w-xl font-display text-3xl font-light leading-tight text-cream sm:text-4xl">
           {pkg.name}
@@ -166,7 +193,7 @@ export function PackageDetailPage() {
         <button
           type="button"
           onClick={() => toggleFavourite.mutate({ packageId: pkg.id, favourited: saved })}
-          className="absolute right-4 top-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-espresso shadow-card backdrop-blur transition-transform hover:scale-105"
+          className="absolute right-4 top-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-espresso shadow-card backdrop-blur transition-transform hover:scale-105"
           aria-label={saved ? `Remove ${pkg.name} from favourites` : `Save ${pkg.name} to favourites`}
           aria-pressed={saved}
         >
@@ -526,6 +553,16 @@ export function PackageDetailPage() {
               Manchester &amp; nearby
             </span>
           </div>
+          {pkg.cover_image_url && (
+            <button
+              type="button"
+              onClick={openCover}
+              className="mt-6 inline-flex items-center gap-2 rounded-full border border-cream/25 bg-espresso/45 px-4 py-2.5 text-xs font-medium uppercase tracking-wide2 text-cream backdrop-blur-sm transition-colors duration-300 hover:border-honey-300 hover:text-honey-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-300"
+            >
+              <Images className="h-3.5 w-3.5 text-honey-300" aria-hidden="true" />
+              View cover photo
+            </button>
+          )}
         </motion.div>
       </div>
     </section>
@@ -555,6 +592,7 @@ export function PackageDetailPage() {
           {details}
         </div>
         {relatedSection}
+        <Lightbox {...viewerProps} />
       </div>
     );
   }
@@ -580,6 +618,7 @@ export function PackageDetailPage() {
         </div>
       </div>
       <div className="h-20 lg:hidden" aria-hidden="true" />
+      <Lightbox {...viewerProps} />
     </div>
   );
 }

@@ -1,7 +1,8 @@
 ﻿import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Camera, Heart, LayoutGrid, List, Search } from 'lucide-react';
+import { Camera, Heart, Images, LayoutGrid, List, Search } from 'lucide-react';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import { Lightbox, useImageViewer } from '@/components/Lightbox';
 import { usePackages, useCategories } from '@/lib/publicQueries';
 import { useCustomerFavourites, useToggleFavourite } from '@/lib/dashboardQueries';
 import { useAuthStore } from '@/stores/authStore';
@@ -40,6 +41,7 @@ export function DashboardServicesPage() {
   const { data: categoryList } = useCategories();
   const { data: favourites } = useCustomerFavourites(customer?.id);
   const toggleFavourite = useToggleFavourite(customer?.id);
+  const { viewerProps, openViewer } = useImageViewer();
 
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState('');
@@ -95,6 +97,14 @@ export function DashboardServicesPage() {
   const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const visible = items.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const photoItems = visible
+    .filter((pkg) => pkg.cover_image_url)
+    .map((pkg) => ({
+      id: pkg.id,
+      image_url: pkg.cover_image_url!,
+      title: pkg.name,
+      caption: pkg.tagline || (pkg.categories?.name ?? undefined),
+    }));
   const goTo = (n: number) => {
     setPage(n);
     window.scrollTo({ top: 0 });
@@ -199,12 +209,27 @@ export function DashboardServicesPage() {
                 <li key={pkg.id} className={`flex min-w-0 overflow-hidden rounded-md border border-line bg-white shadow-card ${list ? 'flex-col sm:flex-row' : 'flex-col'}`}>
                   <div className={`relative shrink-0 bg-ivory-200 ${list ? 'h-44 sm:h-auto sm:min-h-40 sm:w-48' : 'aspect-[4/3]'}`}>
                     {pkg.cover_image_url ? (
-                      <img src={pkg.cover_image_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                      <button
+                        type="button"
+                        aria-label={`View ${pkg.name} photo full size`}
+                        onClick={() => {
+                          const idx = photoItems.findIndex((item) => item.id === pkg.id);
+                          openViewer(photoItems, idx >= 0 ? idx : 0);
+                        }}
+                        className="group/img absolute inset-0 block h-full w-full cursor-zoom-in text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-terracotta"
+                      >
+                        <img
+                          src={pkg.cover_image_url}
+                          alt={pkg.name}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover/img:scale-105 motion-reduce:transform-none"
+                        />
+                      </button>
                     ) : (
                       <Camera className="absolute inset-0 m-auto h-8 w-8 text-terracotta" strokeWidth={1.25} aria-hidden="true" />
                     )}
                     {pkg.featured && (
-                      <span className="absolute left-2 top-2 rounded-full bg-terracotta px-2.5 py-1 text-xs font-semibold text-white shadow-card">Featured</span>
+                      <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-full bg-terracotta px-2.5 py-1 text-xs font-semibold text-white shadow-card">Featured</span>
                     )}
                     <button
                       type="button"
@@ -212,10 +237,16 @@ export function DashboardServicesPage() {
                       onClick={() => toggleFavourite.mutate({ packageId: pkg.id, favourited: saved })}
                       aria-label={saved ? `Remove ${pkg.name} from saved` : `Save ${pkg.name}`}
                       aria-pressed={saved}
-                      className={`absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-card disabled:opacity-60 ${focusRing}`}
+                      className={`absolute right-2 top-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-card disabled:opacity-60 ${focusRing}`}
                     >
                       <Heart className={`h-4 w-4 ${saved ? 'fill-error text-error' : 'text-charcoal'}`} aria-hidden="true" />
                     </button>
+                    {pkg.cover_image_url && (
+                      <span className="pointer-events-none absolute bottom-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-espresso shadow-card">
+                        <Images className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+                        View photo
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex min-w-0 flex-1 flex-col p-4">
@@ -251,6 +282,7 @@ export function DashboardServicesPage() {
           )}
         </>
       )}
+      <Lightbox {...viewerProps} />
     </div>
   );
 }

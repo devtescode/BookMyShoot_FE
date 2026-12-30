@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, CheckCheck, Clock, Loader2, Send, AlertCircle, MessageSquare, ShieldCheck } from 'lucide-react';
+import { Lightbox, useImageViewer } from '@/components/Lightbox';
 import { formatDateTime } from '@/lib/format';
 import type { SpecialRequestMessage } from '@/lib/types';
 import { getAdminSocketBus, getCustomerSocketBus } from '@/lib/realtime';
@@ -145,6 +146,8 @@ export function SpecialRequestChat({
         transition: { duration: 0.45, ease: EASE } as const,
       };
 
+  const { viewerProps, openViewer } = useImageViewer();
+
   return (
     <div className="flex min-h-[420px] max-h-[70vh] flex-col overflow-hidden rounded-2xl border border-line bg-white text-espresso shadow-card">
       {/* Warm editorial header */}
@@ -153,13 +156,20 @@ export function SpecialRequestChat({
           <div className="absolute -right-10 -top-12 h-32 w-32 rounded-full bg-blush/60 blur-2xl" />
         </div>
         <div className="relative flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blush-100 text-terracotta ring-1 ring-blush-300">
-            {otherAvatarUrl ? (
+          {otherAvatarUrl ? (
+            <button
+              type="button"
+              onClick={() => openViewer([{ id: `chat-avatar-${otherName}`, image_url: otherAvatarUrl, title: otherName, caption: 'Conversation participant' }], 0)}
+              aria-label={`View ${otherName}'s photo full size`}
+              className="flex h-10 w-10 shrink-0 cursor-zoom-in items-center justify-center overflow-hidden rounded-full bg-blush-100 text-terracotta ring-1 ring-blush-300 transition-shadow hover:ring-2 hover:ring-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta"
+            >
               <img src={otherAvatarUrl} alt={otherName} className="h-full w-full object-cover" />
-            ) : (
+            </button>
+          ) : (
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blush-100 text-terracotta ring-1 ring-blush-300">
               <span className="text-xs font-semibold tracking-wide" aria-hidden="true">{initials(otherName)}</span>
-            )}
-          </div>
+            </div>
+          )}
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-espresso">{otherName}</p>
             <p className="mt-0.5 truncate text-xs font-medium uppercase tracking-[0.18em] text-muted">
@@ -320,6 +330,7 @@ export function SpecialRequestChat({
           <p className="text-xs text-muted" aria-hidden="true">{draft.length}/2000</p>
         </div>
       </div>
+      <Lightbox {...viewerProps} />
     </div>
   );
 }
