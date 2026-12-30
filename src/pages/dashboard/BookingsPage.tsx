@@ -267,7 +267,7 @@ export function BookingsPage() {
         <div className="grid grid-cols-3 gap-1 rounded-2xl bg-ivory-200 p-1 sm:rounded-full">
           {([
             { key: 'upcoming', label: 'Upcoming', count: counts.upcoming, active: 'bg-ink text-ivory-100 shadow-sm' },
-            { key: 'completed', label: 'Completed', count: counts.completed, active: 'bg-success-dark text-white shadow-sm' },
+            { key: 'completed', label: 'Completed', count: counts.completed, active: 'bg-charcoal text-ivory-100 shadow-sm' },
             { key: 'past', label: 'Past & cancelled', count: counts.past, active: 'bg-charcoal text-ivory-100 shadow-sm' },
           ] as const).map((v) => (
             <button
