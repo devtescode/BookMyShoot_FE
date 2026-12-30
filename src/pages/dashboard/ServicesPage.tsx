@@ -31,8 +31,7 @@ const SHOOT_TYPES = [
 const focusRing =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400';
 const chip = (active: boolean) =>
-  `min-h-11 rounded-full border px-4 text-sm transition-colors ${focusRing} ${
-    active ? 'border-ink bg-ink text-ivory-100' : 'border-line bg-white text-charcoal hover:border-champagne-400'
+  `min-h-11 rounded-full border px-4 text-sm transition-colors ${focusRing} ${active ? 'border-ink bg-ink text-ivory-100' : 'border-line bg-white text-charcoal hover:border-champagne-400'
   }`;
 
 export function DashboardServicesPage() {
@@ -134,21 +133,21 @@ export function DashboardServicesPage() {
         </label>
 
         <div className="flex items-center gap-2">
-        <select
-  aria-label="Sort packages"
-  value={sort}
-  onChange={(e) => {
-    setSort(e.target.value as Sort);
-    setPage(1);
-  }}
-  className={`h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-white px-4 pr-10 text-base font-normal text-charcoal outline-none sm:w-48 sm:text-sm ${focusRing}`}
->
-  <option value="newest">Newest</option>
-  <option value="featured">Featured first</option>
-  <option value="price-asc">Price, low to high</option>
-  <option value="price-desc">Price, high to low</option>
-  <option value="duration">Shortest first</option>
-</select>
+          <select
+            aria-label="Sort packages"
+            value={sort}
+            onChange={(e) => {
+              setSort(e.target.value as Sort);
+              setPage(1);
+            }}
+            className={`h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-white px-4 pr-10 text-base font-normal text-charcoal outline-none sm:w-48 sm:text-sm ${focusRing}`}
+          >
+            <option value="newest">Newest</option>
+            <option value="featured">Featured first</option>
+            <option value="price-asc">Price, low to high</option>
+            <option value="price-desc">Price, high to low</option>
+            <option value="duration">Shortest first</option>
+          </select>
 
           <div role="group" aria-label="Layout" className="flex shrink-0 gap-1 rounded-2xl border border-line bg-white p-1">
             {([['grid', LayoutGrid, 'Grid view'], ['list', List, 'List view']] as const).map(([value, Icon, label]) => (
@@ -159,9 +158,8 @@ export function DashboardServicesPage() {
                 title={label}
                 aria-pressed={view === value}
                 onClick={() => changeView(value)}
-                className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${focusRing} ${
-                  view === value ? 'bg-ink text-champagne-300' : 'text-muted hover:bg-ivory-200'
-                }`}
+                className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${focusRing} ${view === value ? 'bg-ink text-champagne-300' : 'text-muted hover:bg-ivory-200'
+                  }`}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </button>

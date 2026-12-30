@@ -229,7 +229,7 @@ export function SignInPage() {
             </span>
             <span className="font-display text-lg font-medium text-charcoal">BookMyShoot</span>
           </Link>
-          <span className="eyebrow-dark">Member Access</span>
+          {/* <span className="eyebrow-dark">Member Access</span> */}
           <h1 className="mt-4 font-display text-4xl font-light leading-[1.05] text-charcoal sm:text-[2.75rem]">
             Sign in
           </h1>
