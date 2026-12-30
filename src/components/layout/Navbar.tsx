@@ -42,33 +42,27 @@ export function Navbar() {
     ? `${customer.first_name[0] ?? ''}${customer.last_name[0] ?? ''}`.toUpperCase()
     : '';
 
-  // Header colours depend on whether the page has scrolled.
-  const ring = scrolled
-    ? 'focus-visible:outline-2 focus-visible:outline-terracotta'
-    : 'focus-visible:outline-2 focus-visible:outline-honey-300';
-  const accent = scrolled ? 'text-terracotta' : 'text-honey-300';
+  const ring = 'focus-visible:outline-2 focus-visible:outline-terracotta';
+  const accent = 'text-terracotta';
 
   return (
     <>
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${
-          scrolled ? 'border-b border-line bg-cream/95 shadow-card backdrop-blur-xl' : 'border-b border-transparent bg-transparent'
+          scrolled ? 'border-b border-line bg-cream/95 shadow-card backdrop-blur-xl' : 'border-b border-line/60 bg-cream/95 backdrop-blur-xl'
         }`}
       >
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 bg-gradient-to-b from-espresso/80 via-espresso/25 to-transparent transition-opacity duration-500 ${scrolled ? 'opacity-0' : 'opacity-100'}`}
-        />
+        
         <div className={`container-app relative z-10 flex items-center justify-between gap-3 transition-[padding] duration-500 ${scrolled ? 'py-3' : 'py-4 sm:py-5'}`}>
           <Link to="/" className={`group flex min-h-11 shrink-0 items-center gap-3 ${ring}`} aria-label="BookMyShoot — The Art of Being Seen">
-            <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-500 ${scrolled ? 'border-terracotta/40' : 'border-honey-300/60'}`}>
+            <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-500 ${'border-terracotta/40'}`}>
               <Camera className={`h-[18px] w-[18px] transition-transform duration-700 group-hover:rotate-45 ${accent}`} strokeWidth={1.25} />
             </span>
             <span className="flex min-w-0 flex-col leading-none">
-              <span className={`font-display text-[22px] font-medium tracking-editorial transition-colors duration-500 sm:text-2xl ${scrolled ? 'text-espresso' : 'text-cream'}`}>
+              <span className={`font-display text-[22px] font-medium tracking-editorial transition-colors duration-500 sm:text-2xl ${'text-espresso'}`}>
                 BookMyShoot
               </span>
-              <span className={`mt-1.5 hidden text-[8px] font-medium uppercase tracking-wide4 md:block ${scrolled ? 'text-terracotta' : 'text-honey-200'}`}>
+              <span className={`mt-1.5 hidden text-[8px] font-medium uppercase tracking-wide4 md:block ${'text-terracotta'}`}>
                 The Art of Being Seen
               </span>
             </span>
@@ -79,8 +73,8 @@ export function Navbar() {
               <Link
                 key={link.to}
                 to={link.to}
-                className={`group relative flex min-h-11 items-center text-xs font-medium uppercase tracking-wide3 transition-colors duration-300 ${ring} ${scrolled ? 'text-espresso/85 hover:text-terracotta' : 'text-cream/85 hover:text-honey-300'}`}
-                activeProps={{ className: scrolled ? '!text-terracotta' : '!text-honey-300' }}
+                className={`group relative flex min-h-11 items-center text-xs font-medium uppercase tracking-wide3 transition-colors duration-300 ${ring} ${'text-espresso/85 hover:text-terracotta'}`}
+                activeProps={{ className: '!text-terracotta' }}
               >
                 {link.label}
                 <span className="pointer-events-none absolute inset-x-0 bottom-2 h-px origin-left scale-x-0 bg-terracotta transition-transform duration-500 group-hover:scale-x-100 group-data-[status=active]:scale-x-100" />
@@ -95,9 +89,9 @@ export function Navbar() {
                   onClick={() => setMenuOpen((o) => !o)}
                   aria-expanded={menuOpen}
                   aria-label="Account menu"
-                  className={`flex min-h-11 items-center gap-2.5 text-xs font-medium transition-colors ${ring} ${scrolled ? 'text-espresso hover:text-terracotta' : 'text-cream/90 hover:text-honey-300'}`}
+                  className={`flex min-h-11 items-center gap-2.5 text-xs font-medium transition-colors ${ring} ${'text-espresso hover:text-terracotta'}`}
                 >
-                  <span className={`flex h-9 w-9 items-center justify-center rounded-full border text-xs font-semibold tracking-wide2 ${scrolled ? 'border-terracotta/30 bg-blush text-terracotta' : 'border-honey-300/50 bg-white/10 text-honey-300'}`}>
+                  <span className={`flex h-9 w-9 items-center justify-center rounded-full border text-xs font-semibold tracking-wide2 ${'border-terracotta/30 bg-blush text-terracotta'}`}>
                     {initials || 'C'}
                   </span>
                   <span className="hidden xl:block">{customer.first_name}</span>
@@ -126,17 +120,17 @@ export function Navbar() {
                 </AnimatePresence>
               </div>
             ) : (
-              <Link to="/signin" className={`flex min-h-10 items-center border px-4 text-xs font-medium uppercase tracking-wide2 transition-colors xl:px-5 ${ring} ${scrolled ? 'border-line bg-white text-espresso hover:text-terracotta' : 'border-white/40 text-white hover:text-honey-300'}`}>
+              <Link to="/signin" className={`flex min-h-10 items-center border px-4 text-xs font-medium uppercase tracking-wide2 transition-colors xl:px-5 ${ring} ${'border-line bg-white text-espresso hover:bg-blush-100 hover:text-terracotta'}`}>
                 Sign In
               </Link>
             )}
-            <Link to="/packages" className="flex min-h-10 items-center bg-terracotta px-5 text-xs font-semibold uppercase tracking-wide2 text-white hover:bg-terracotta-600 xl:px-6">
+            <Link to="/packages" className="flex min-h-10 items-center bg-terracotta px-5 text-xs font-semibold uppercase tracking-wide2 text-white transition-colors hover:bg-terracotta-600 xl:px-6">
               Book a Shoot
             </Link>
           </div>
 
           <button
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors lg:hidden ${ring} ${scrolled ? 'border-line bg-white text-espresso' : 'border-white/25 text-white'}`}
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors lg:hidden ${ring} ${'border-line bg-white text-espresso hover:border-terracotta hover:text-terracotta'}`}
             onClick={() => setDrawerOpen(true)}
             aria-label="Open menu"
             aria-expanded={drawerOpen}

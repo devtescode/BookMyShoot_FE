@@ -336,7 +336,7 @@ export function DashboardLayout() {
             >
               <button
                 onClick={() => setMobileOpen(false)}
-                className="absolute right-3 top-5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full text-ivory-300 transition-colors hover:bg-white/10 hover:text-ivory-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
+                className="absolute right-3 top-5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-300"
                 aria-label="Close menu"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -348,11 +348,11 @@ export function DashboardLayout() {
       </AnimatePresence>
 
       <div className="flex min-h-screen min-w-0 flex-col lg:pl-[18.5rem]">
-        <header className="sticky top-0 z-30 border-b border-line/80 bg-ivory-50/92 backdrop-blur-md">
+        <header className="sticky top-0 z-30 border-b border-line/80 bg-cream/95 backdrop-blur-md">
           <div className="mx-auto flex min-h-[4.75rem] w-full max-w-[96rem] items-center gap-4 px-4 py-3 sm:px-6 lg:px-10">
             <button
               onClick={() => setMobileOpen(true)}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-white/70 text-charcoal transition-colors hover:border-champagne-300 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 lg:hidden"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-white text-espresso transition-colors hover:border-terracotta/40 hover:bg-blush-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta lg:hidden"
               aria-label="Open navigation menu"
               aria-expanded={mobileOpen}
               aria-controls="mobile-dashboard-nav"
@@ -380,12 +380,12 @@ export function DashboardLayout() {
             <div className="ml-auto flex items-center gap-2 sm:gap-3">
               <Link
                 to="/dashboard/notifications"
-                className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white/70 text-charcoal-700 transition-all duration-200 hover:border-champagne-300 hover:bg-white hover:text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
+                className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-espresso transition-all duration-200 hover:border-terracotta/40 hover:bg-blush-100 hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta"
                 aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
               >
                 <Bell className="h-[18px] w-[18px]" aria-hidden="true" strokeWidth={1.6} />
                 {unread > 0 && (
-                  <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-champagne-400 px-1 text-[10px] font-bold leading-none text-charcoal-950 ring-2 ring-ivory-50">
+                  <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-terracotta px-1 text-[10px] font-bold leading-none text-white ring-2 ring-cream">
                     {unread > 9 ? '9+' : unread}
                   </span>
                 )}
@@ -393,10 +393,10 @@ export function DashboardLayout() {
 
               <Link
                 to="/dashboard/services"
-                className="group inline-flex h-11 items-center gap-2.5 rounded-full bg-ink px-4 text-xs font-semibold uppercase tracking-[0.16em] text-ivory-100 transition-all duration-200 hover:bg-charcoal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 sm:px-5"
+                className="group inline-flex h-11 items-center gap-2.5 rounded-full bg-terracotta px-4 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-all duration-200 hover:bg-terracotta-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta sm:px-5"
                 aria-label="Book a photoshoot"
               >
-                <Camera className="h-4 w-4 shrink-0 text-champagne-400 transition-transform duration-200 group-hover:scale-105" aria-hidden="true" strokeWidth={1.6} />
+                <Camera className="h-4 w-4 shrink-0 text-white transition-transform duration-200 group-hover:scale-105" aria-hidden="true" strokeWidth={1.6} />
                 <span className="hidden sm:inline">Book a shoot</span>
                 <span className="sm:hidden">Book</span>
               </Link>
@@ -405,12 +405,12 @@ export function DashboardLayout() {
                 <button
                   type="button"
                   onClick={() => setUserMenuOpen((v) => !v)}
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white/70 px-1.5 pr-2.5 text-sm text-charcoal transition-all duration-200 hover:border-champagne-300 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400 sm:px-2 sm:pr-3"
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-1.5 pr-2.5 text-sm text-espresso transition-all duration-200 hover:border-terracotta/40 hover:bg-blush-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta sm:px-2 sm:pr-3"
                   aria-haspopup="menu"
                   aria-expanded={userMenuOpen}
                   aria-label="Open account menu"
                 >
-                  <Avatar src={customer?.avatar_url} alt={avatarAlt} initials={initials} size="sm" className="ring-charcoal/5" />
+                  <Avatar src={customer?.avatar_url} alt={avatarAlt} initials={initials} size="sm" className="ring-espresso/10" />
                   <span className="hidden max-w-[8rem] truncate text-sm font-medium text-charcoal-800 md:block">
                     {customer?.first_name ?? 'Account'}
                   </span>
@@ -427,13 +427,13 @@ export function DashboardLayout() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
                       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                      className="absolute right-0 top-[calc(100%+0.75rem)] w-72 rounded-2xl border border-line/90 bg-white/95 p-2 shadow-[0_18px_50px_rgba(16,16,16,0.10)] backdrop-blur-sm"
+                      className="absolute right-0 top-[calc(100%+0.75rem)] w-72 rounded-2xl border border-line bg-white p-2 shadow-[0_18px_50px_rgba(43,29,22,0.12)] backdrop-blur-sm"
                       role="menu"
                       aria-label="Account menu"
                     >
                       <div className="border-b border-line/80 px-3 py-3.5">
                         <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted">Signed in</p>
-                        <p className="mt-1.5 truncate text-sm font-semibold text-charcoal">{fullName}</p>
+                        <p className="mt-1.5 truncate text-sm font-semibold text-espresso">{fullName}</p>
                         <p className="truncate text-xs text-muted">{customer?.email}</p>
                       </div>
                       <div className="py-1.5">
@@ -441,7 +441,7 @@ export function DashboardLayout() {
                           to="/dashboard/profile"
                           role="menuitem"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-charcoal-700 transition-colors hover:bg-ivory-100 hover:text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
+                          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-espresso transition-colors hover:bg-blush-100 hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta"
                         >
                           <UserRound className="h-4 w-4 text-muted" aria-hidden="true" />
                           Profile
@@ -450,12 +450,12 @@ export function DashboardLayout() {
                           to="/dashboard/notifications"
                           role="menuitem"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-charcoal-700 transition-colors hover:bg-ivory-100 hover:text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
+                          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-espresso transition-colors hover:bg-blush-100 hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta"
                         >
                           <Bell className="h-4 w-4 text-muted" aria-hidden="true" />
                           Notifications
                           {unread > 0 && (
-                            <span className="ml-auto rounded-full bg-champagne-100 px-2 py-0.5 text-xs font-semibold tracking-wide text-champagne-700">
+                            <span className="ml-auto rounded-full bg-blush px-2 py-0.5 text-xs font-semibold tracking-wide text-terracotta-700">
                               {unread} new
                             </span>
                           )}
@@ -466,7 +466,7 @@ export function DashboardLayout() {
                           type="button"
                           role="menuitem"
                           onClick={handleSignOut}
-                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-charcoal-700 transition-colors hover:bg-ivory-100 hover:text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-espresso transition-colors hover:bg-blush-100 hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta"
                         >
                           <LogOut className="h-4 w-4 text-muted" aria-hidden="true" />
                           Sign out

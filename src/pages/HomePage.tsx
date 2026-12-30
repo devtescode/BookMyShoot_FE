@@ -6,7 +6,7 @@ import { Lightbox } from '@/components/Lightbox';
 import { formatDuration, formatPrice } from '@/lib/format';
 import type { Review } from '@/lib/types';
 
-const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-300';
+const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta';
 const primary = `inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-terracotta px-6 text-sm font-semibold text-white transition-colors hover:bg-terracotta-600 ${focusRing}`;
 const heading = 'font-display text-3xl font-light sm:text-4xl';
 const rail = 'no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2';
@@ -76,7 +76,7 @@ export function HomePage() {
                   type="button"
                   aria-pressed={choice === c.id}
                   onClick={() => setChoice(choice === c.id ? null : c.id)}
-                  className={`min-h-11 rounded-full px-4 text-sm ${focusRing} ${choice === c.id ? 'bg-espresso font-semibold text-cream' : 'bg-blush'}`}
+                  className={`min-h-11 rounded-full px-4 text-sm ${focusRing} ${choice === c.id ? 'bg-blush font-semibold text-espresso ring-2 ring-terracotta/40' : 'bg-white text-espresso hover:bg-blush-100'}`}
                 >
                   {c.name}
                 </button>
@@ -109,7 +109,7 @@ export function HomePage() {
                 <ul key={copy} className={`flex gap-2 pr-2 ${copy ? 'film-copy' : ''}`} aria-hidden={copy === 1}>
                   {frames.map((photo, i) => (
                     <li key={photo.id} className="film-frame w-44 shrink-0 py-4 sm:w-56">
-                      <button type="button" tabIndex={copy ? -1 : 0} onClick={() => setLightbox(i)} aria-label={`Open ${photo.title || 'photo'}`} className={`block aspect-[4/5] w-full overflow-hidden rounded-md ${focusRing}`}>
+                      <button type="button" tabIndex={copy ? -1 : 0} onClick={() => setLightbox(i)} aria-label={`Open ${photo.title || 'photo'}`} className="block aspect-[4/5] w-full overflow-hidden rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-300">
                         <img src={photo.image_url} alt="" loading="lazy" className="h-full w-full object-cover" />
                       </button>
                     </li>
@@ -132,10 +132,10 @@ export function HomePage() {
           </div>
           <ul className={`${rail} mt-6 lg:grid lg:grid-cols-4`}>
             {featured.map((pkg) => (
-              <li key={pkg.id} className="flex w-[75%] shrink-0 snap-start flex-col overflow-hidden rounded-md bg-white shadow-sm sm:w-72 lg:w-auto">
+              <li key={pkg.id} className="flex w-[75%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card sm:w-72 lg:w-auto">
                 <Link to="/packages/$slug" params={{ slug: pkg.slug }} aria-label={`Details for ${pkg.name}`} className={`group relative block aspect-[4/5] overflow-hidden bg-blush ${focusRing}`}>
                   {pkg.cover_image_url && <img src={pkg.cover_image_url} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />}
-                  <span className="absolute bottom-3 left-3 rounded-full bg-cream px-3 py-1 text-base font-semibold">{formatPrice(pkg.price_pence)}</span>
+                  <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1 text-sm font-semibold text-espresso shadow-card">{formatPrice(pkg.price_pence)}</span>
                 </Link>
                 <div className="flex flex-1 flex-col p-4">
                   <h3 className="text-base font-semibold">{pkg.name}</h3>

@@ -29,7 +29,7 @@ export function PackagesPage() {
     <main className="overflow-x-hidden bg-cream text-espresso">
       <PageHero
         eyebrow="BookMyShoot — Services"
-        title={<>Services &amp; <span className="italic font-light text-champagne-300">Pricing</span></>}
+        title={<>Services &amp; <span className="italic font-light text-honey-300">Pricing</span></>}
         description="Choose a package that fits your moment. From intimate portraits to joyful celebrations, every session includes a calm experience and beautifully edited images."
         image={items[0]?.cover_image_url ?? undefined}
       >
@@ -95,22 +95,22 @@ export function PackagesPage() {
                             }`}
                           />
                         ) : (
-                          <div className="flex h-full items-center justify-center bg-charcoal-800 text-stone">
+                          <div className="flex h-full items-center justify-center bg-blush-100 text-terracotta/60">
                             <Camera className="h-10 w-10" strokeWidth={1} />
                           </div>
                         )}
                       </div>
                       {featured.featured && (
-                        <span className="absolute left-5 top-5 border border-champagne-300/60 bg-ink/70 px-3 py-1.5 text-[10px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
+                        <span className="absolute left-5 top-5 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide3 text-terracotta shadow-card backdrop-blur-sm">
                           Featured session
                         </span>
                       )}
-                      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-champagne-400/50" />
+                      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-terracotta/50" />
                     </div>
 
                     <div className="min-w-0 lg:col-span-5">
                       <div className="flex items-center gap-3">
-                        <span className="font-display text-sm italic text-champagne-600">01</span>
+                        <span className="font-display text-sm italic text-terracotta">01</span>
                         <span aria-hidden="true" className="h-px w-6 bg-champagne-600/60" />
                         <p className="eyebrow-dark">{featured.categories?.name ?? 'Signature session'}</p>
                       </div>
@@ -129,17 +129,17 @@ export function PackagesPage() {
                           </p>
                           <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wide2 text-muted">
                             <span>{formatDuration(featured.duration_minutes)}</span>
-                            <span aria-hidden="true" className="h-1 w-1 rounded-full bg-champagne-500" />
+                            <span aria-hidden="true" className="h-1 w-1 rounded-full bg-terracotta" />
                             <span>{featured.num_edited_photos} edited photos</span>
                           </div>
                         </div>
                         <div className="mt-7 flex items-center justify-between gap-4 border-t border-line pt-5">
-                          <span className="text-xs font-medium uppercase tracking-wide4 text-charcoal-700 transition-colors duration-500 group-hover:text-champagne-600">
+                          <span className="text-xs font-medium uppercase tracking-wide4 text-charcoal-700 transition-colors duration-500 group-hover:text-terracotta">
                             View this session
                           </span>
                           <span
                             aria-hidden="true"
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line text-charcoal transition-all duration-500 group-hover:border-champagne-400 group-hover:bg-champagne-400"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line text-charcoal transition-all duration-500 group-hover:border-terracotta group-hover:bg-terracotta group-hover:text-white"
                           >
                             <ArrowRight className={`h-4 w-4 ${reduce ? '' : 'transition-transform duration-500 group-hover:translate-x-0.5'}`} />
                           </span>
@@ -165,7 +165,7 @@ export function PackagesPage() {
                     >
                       <Link to="/packages/$slug" params={{ slug: pkg.slug }} className="group block min-w-0">
                         <div className="flex items-center justify-between gap-4 border-t border-line pt-4">
-                          <span className="font-display text-sm italic text-champagne-600">
+                          <span className="font-display text-sm italic text-terracotta">
                             {String(index + 2).padStart(2, '0')}
                           </span>
                           <p className="eyebrow-dark text-right">{pkg.categories?.name ?? 'Session'}</p>
@@ -187,7 +187,7 @@ export function PackagesPage() {
                             </div>
                           )}
                           {pkg.featured && (
-                            <span className="absolute left-4 top-4 border border-champagne-300/60 bg-ink/70 px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
+                            <span className="absolute left-4 top-4 rounded-full bg-white/95 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wide3 text-terracotta shadow-card backdrop-blur-sm">
                               Featured
                             </span>
                           )}
@@ -203,12 +203,12 @@ export function PackagesPage() {
                             </p>
                             <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wide2 text-muted">
                               <span>{formatDuration(pkg.duration_minutes)}</span>
-                              <span aria-hidden="true" className="h-1 w-1 rounded-full bg-champagne-500" />
+                              <span aria-hidden="true" className="h-1 w-1 rounded-full bg-terracotta" />
                               <span>{pkg.num_edited_photos} edited photos</span>
                             </div>
                           </div>
 
-                          <div className="mt-4 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wide4 text-charcoal-700 transition-colors duration-500 group-hover:text-champagne-600">
+                          <div className="mt-4 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wide4 text-charcoal-700 transition-colors duration-500 group-hover:text-terracotta">
                             Discover the session
                             <ArrowRight className={`h-3.5 w-3.5 ${reduce ? '' : 'transition-transform duration-500 group-hover:translate-x-0.5'}`} />
                           </div>
@@ -223,22 +223,22 @@ export function PackagesPage() {
         </div>
       </section>
 
-      <section className="film-grain relative overflow-hidden border-t border-hairline bg-ink text-ivory-100">
+      <section className="relative overflow-hidden border-t border-blush-300 bg-blush text-espresso">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-champagne-400/[0.07] blur-3xl"
+          className="pointer-events-none absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-white/40 blur-3xl"
         />
         <div className="container-app relative z-10 py-20 sm:py-28 lg:py-32">
           <motion.div {...reveal} className="grid gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
               <div className="flex items-center gap-3">
-                <span aria-hidden="true" className="h-px w-8 bg-champagne-400" />
-                <p className="eyebrow">02 — Bespoke Sessions</p>
+                <span aria-hidden="true" className="h-px w-8 bg-terracotta" />
+                <p className="eyebrow-dark">02 — Bespoke Sessions</p>
               </div>
-              <h2 className="display-lg mt-6 max-w-2xl text-ivory-100">
-                Need something <span className="italic font-light text-champagne-300">different</span>?
+              <h2 className="display-lg mt-6 max-w-2xl text-espresso">
+                Need something <span className="italic font-light text-terracotta">different</span>?
               </h2>
-              <p className="mt-6 max-w-xl text-sm leading-7 text-ivory-200/75">
+              <p className="mt-6 max-w-xl text-sm leading-7 text-espresso/80">
                 If you have a specific shoot idea, send us your details and a reference image. The studio will review it and reply with a custom price.
               </p>
             </div>
@@ -251,13 +251,13 @@ export function PackagesPage() {
             </div>
           </motion.div>
 
-          <div className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-hairline pt-6 text-xs uppercase tracking-wide4 text-stone">
+          <div className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-terracotta/20 pt-6 text-xs uppercase tracking-wide4 text-espresso/80">
             <span className="inline-flex items-center gap-2">
-              <Star className="h-3.5 w-3.5 text-champagne-300" />
+              <Star className="h-3.5 w-3.5 text-terracotta" />
               Hand-edited photos
             </span>
             <span className="inline-flex items-center gap-2">
-              <Camera className="h-3.5 w-3.5 text-champagne-300" />
+              <Camera className="h-3.5 w-3.5 text-terracotta" />
               Manchester studio &amp; location
             </span>
           </div>

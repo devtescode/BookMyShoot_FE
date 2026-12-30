@@ -302,13 +302,13 @@ export function SpecialRequestChat({
             maxLength={2000}
             aria-describedby={sendError ? errorId : undefined}
             placeholder={viewerRole === 'admin' ? 'Write a reply to the customer...' : 'Write a message to the studio...'}
-            className="min-h-[52px] w-full min-w-0 flex-1 resize-none rounded-2xl border border-line bg-ivory-50 px-4 py-3 text-sm leading-6 text-charcoal placeholder:text-muted/70 transition-[border-color,background-color,box-shadow] duration-200 focus:border-champagne-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-champagne-200"
+            className="min-h-[52px] w-full min-w-0 flex-1 resize-none rounded-2xl border border-line bg-white px-4 py-3 text-sm leading-6 text-espresso placeholder:text-muted transition-[border-color,background-color,box-shadow] duration-200 focus:border-terracotta focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta/20"
           />
           <button
             type="button"
             onClick={() => void handleSend()}
             disabled={sendMutation.isPending || !draft.trim()}
-            className="inline-flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-2xl bg-champagne-400 text-ink transition-[background-color,transform] duration-200 hover:bg-champagne-300 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-600 disabled:cursor-not-allowed disabled:bg-champagne-200 disabled:text-charcoal-400"
+            className="inline-flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-2xl bg-terracotta text-white transition-[background-color,transform] duration-200 hover:bg-terracotta-600 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta disabled:cursor-not-allowed disabled:bg-blush-300 disabled:text-espresso/50"
             aria-label="Send message"
             title="Send message"
           >
