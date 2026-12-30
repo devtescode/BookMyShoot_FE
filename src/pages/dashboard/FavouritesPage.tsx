@@ -9,7 +9,7 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 
 const PAGE_SIZE = 4;
 const focusRing =
-  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400';
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta';
 
 export function FavouritesPage() {
   const customer = useAuthStore((s) => s.customer);
@@ -34,10 +34,10 @@ export function FavouritesPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">
-      <header className="flex flex-col items-start gap-5 rounded-3xl bg-ink p-6 sm:flex-row sm:items-end sm:justify-between sm:p-10">
+      <header className="flex flex-col items-start gap-5 rounded-3xl border border-line bg-white p-6 shadow-card sm:flex-row sm:items-end sm:justify-between sm:p-10">
         <div>
-          <h1 className="font-display text-4xl font-light text-ivory-50 sm:text-5xl">Favourites</h1>
-          <p className="mt-3 text-base text-champagne-300" aria-live="polite">
+          <h1 className="font-display text-4xl font-light text-espresso sm:text-5xl">Favourites</h1>
+          <p className="mt-3 text-base text-muted" aria-live="polite">
             {isLoading || isError
               ? 'Your saved sessions.'
               : `${list.length} saved ${list.length === 1 ? 'session' : 'sessions'}, ready when you are.`}
@@ -47,16 +47,16 @@ export function FavouritesPage() {
       </header>
 
       {removed && (
-        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ink px-5 py-3 text-sm text-ivory-100">
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blush-300 bg-blush-100 px-5 py-3 text-sm text-espresso">
           <p>{removed.name} was removed.</p>
-          <button type="button" onClick={undo} disabled={toggle.isPending} className={`min-h-11 font-semibold text-champagne-300 underline ${focusRing}`}>
+          <button type="button" onClick={undo} disabled={toggle.isPending} className={`min-h-11 font-semibold text-terracotta underline ${focusRing}`}>
             Undo
           </button>
         </div>
       )}
       {toggle.isError && (
         <p role="alert" className="rounded-2xl bg-error-light p-4 text-sm text-error-dark">
-          We couldn’t update your favourites. Please try again.
+          We couldn't update your favourites. Please try again.
         </p>
       )}
 
@@ -64,7 +64,7 @@ export function FavouritesPage() {
         <PackageGridSkeleton count={4} />
       ) : isError ? (
         <EmptyState
-          title="We couldn’t load your favourites"
+          title="We couldn't load your favourites"
           description="Please try again in a moment."
           action={<Button onClick={() => refetch()}>Try again</Button>}
         />
@@ -81,12 +81,12 @@ export function FavouritesPage() {
             const pkg = f.packages;
             const name = pkg?.name ?? 'Unavailable package';
             return (
-              <li key={f.id} className="group flex min-w-0 flex-col rounded-[2rem] bg-white p-2 shadow-card transition-shadow hover:shadow-card-hover">
-                <div className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-ink">
+              <li key={f.id} className="group flex min-w-0 flex-col rounded-[2rem] border border-line bg-white p-2 shadow-card transition-shadow hover:shadow-card-hover">
+                <div className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-espresso">
                   {pkg?.cover_image_url ? (
                     <img src={pkg.cover_image_url} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none" />
                   ) : (
-                    <Camera className="absolute inset-0 m-auto h-8 w-8 text-champagne-400" strokeWidth={1.25} aria-hidden="true" />
+                    <Camera className="absolute inset-0 m-auto h-8 w-8 text-honey-300" strokeWidth={1.25} aria-hidden="true" />
                   )}
                   <button
                     type="button"
@@ -95,11 +95,11 @@ export function FavouritesPage() {
                     aria-label={`Remove ${name} from favourites`}
                     className={`absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-card disabled:opacity-60 ${focusRing}`}
                   >
-                    <Heart className="h-5 w-5 fill-error text-error" aria-hidden="true" />
+                    <Heart className="h-5 w-5 fill-terracotta text-terracotta" aria-hidden="true" />
                   </button>
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-charcoal-950 via-charcoal-950/70 to-transparent p-4 pt-16">
-                    <h2 className="font-display text-2xl font-light leading-tight text-ivory-50">{name}</h2>
-                    {pkg && <p className="mt-2 font-display text-3xl tabular-nums text-champagne-300">{formatPrice(pkg.price_pence)}</p>}
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-espresso/90 via-espresso/60 to-transparent p-4 pt-16">
+                    <h2 className="font-display text-2xl font-light leading-tight text-cream">{name}</h2>
+                    {pkg && <p className="mt-2 font-display text-3xl tabular-nums text-honey-300">{formatPrice(pkg.price_pence)}</p>}
                   </div>
                 </div>
 
@@ -118,14 +118,14 @@ export function FavouritesPage() {
                           to="/dashboard/services/$slug"
                           params={{ slug: pkg.slug }}
                           aria-label={`View details for ${name}`}
-                          className={`text-sm font-semibold text-champagne-700 underline underline-offset-4 ${focusRing}`}
+                          className={`text-sm font-semibold text-terracotta underline underline-offset-4 hover:text-terracotta-600 ${focusRing}`}
                         >
                           Details
                         </Link>
                       </div>
                     </>
                   ) : (
-                    <p className="text-sm text-muted">This session can’t be booked right now.</p>
+                    <p className="text-sm text-muted">This session can't be booked right now.</p>
                   )}
                 </div>
               </li>

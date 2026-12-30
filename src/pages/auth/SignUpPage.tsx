@@ -78,7 +78,7 @@ export function SignUpPage() {
   };
 
   return (
-    <div className="grid min-h-screen overflow-x-hidden bg-ivory-50 lg:grid-cols-2">
+    <div className="grid min-h-screen overflow-x-hidden bg-cream text-espresso lg:grid-cols-2">
       <AuthVisual
         title="Create your account."
         subtitle="One account for bookings, galleries, receipts and reminders."
@@ -91,13 +91,13 @@ export function SignUpPage() {
           className="w-full max-w-md"
         >
           <Link to="/" className="mb-9 inline-flex items-center gap-2.5 lg:hidden">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-charcoal text-champagne-400">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-espresso text-honey-300">
               <Camera className="h-5 w-5" />
             </span>
-            <span className="font-display text-lg font-medium text-charcoal">BookMyShoot</span>
+            <span className="font-display text-lg font-medium text-espresso">BookMyShoot</span>
           </Link>
           {/* <span className="eyebrow-dark">New Account</span> */}
-          <h1 className="mt-4 font-display text-4xl font-light leading-[1.05] text-charcoal sm:text-[2.75rem]">
+          <h1 className="mt-4 font-display text-4xl font-light leading-[1.05] text-espresso sm:text-[2.75rem]">
             Create your account
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-muted">Takes less than a minute.</p>
@@ -114,7 +114,7 @@ export function SignUpPage() {
                 <PasswordStrength password={form.password} />
               </div>
               <PasswordInput label="Confirm password" value={form.confirm} onChange={set('confirm')} error={errors.confirm} placeholder="Repeat your password" />
-              <label className="flex min-h-10 items-start gap-3 text-sm text-charcoal-700">
+              <label className="flex min-h-10 items-start gap-3 text-sm text-espresso">
                 <input
                   type="checkbox"
                   checked={form.terms}

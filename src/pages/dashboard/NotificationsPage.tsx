@@ -10,12 +10,12 @@ import { Button } from '@/components/ui/Button';
 
 const PAGE_SIZE = 4;
 const focusRing =
-  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400';
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta';
 
 const types: Record<string, { icon: typeof Bell; label: string; tone: string }> = {
-  info: { icon: Info, label: 'Update', tone: 'bg-ivory-200 text-charcoal' },
+  info: { icon: Info, label: 'Update', tone: 'bg-blush text-espresso' },
   success: { icon: CircleCheck, label: 'Confirmed', tone: 'bg-success-light text-success-dark' },
-  warning: { icon: AlertTriangle, label: 'Attention', tone: 'bg-amber-50 text-amber-700' },
+  warning: { icon: AlertTriangle, label: 'Attention', tone: 'bg-blush-100 text-terracotta-700' },
   error: { icon: CircleX, label: 'Action needed', tone: 'bg-error-light text-error-dark' },
 };
 
@@ -44,7 +44,7 @@ export function NotificationsPage() {
       await apiClient.patch(key === 'all' ? '/notifications/read-all' : `/notifications/${key}/read`, {});
       await queryClient.invalidateQueries({ queryKey: ['customer-notifications', customer?.id] });
     } catch {
-      setError('We couldn’t mark that as read. Please try again.');
+      setError('We couldn\'t mark that as read. Please try again.');
     } finally {
       setBusy(null);
     }
@@ -60,15 +60,15 @@ export function NotificationsPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6">
-      <header className="flex flex-col items-start gap-5 rounded-3xl bg-ink p-6 sm:flex-row sm:items-end sm:justify-between sm:p-10">
+      <header className="flex flex-col items-start gap-5 rounded-3xl border border-line bg-white p-6 shadow-card sm:flex-row sm:items-end sm:justify-between sm:p-10">
         <div>
-          <h1 className="font-display text-4xl font-light text-ivory-50 sm:text-5xl">Notifications</h1>
-          <p className="mt-3 text-base text-champagne-300" aria-live="polite">
+          <h1 className="font-display text-4xl font-light text-espresso sm:text-5xl">Notifications</h1>
+          <p className="mt-3 text-base text-muted" aria-live="polite">
             {isLoading || isError
               ? 'Updates from the studio.'
               : unread > 0
                 ? `${unread} unread ${unread === 1 ? 'update' : 'updates'} from the studio.`
-                : 'You’re all caught up.'}
+                : 'You\'re all caught up.'}
           </p>
         </div>
         {unread > 0 && (
@@ -85,7 +85,7 @@ export function NotificationsPage() {
             type="button"
             aria-pressed={filter === v}
             onClick={() => { setFilter(v); setPage(1); }}
-            className={`min-h-11 rounded-full px-5 text-sm font-medium ${focusRing} ${filter === v ? 'bg-ink text-ivory-100' : 'bg-ivory-200 text-charcoal'}`}
+            className={`min-h-11 rounded-full px-5 text-sm font-medium ${focusRing} ${filter === v ? 'border border-blush-300 bg-blush text-espresso' : 'border border-line bg-white text-espresso'}`}
           >
             {v === 'all' ? `All ${list.length}` : `Unread ${unread}`}
           </button>
@@ -98,7 +98,7 @@ export function NotificationsPage() {
         <TableSkeleton rows={4} />
       ) : isError ? (
         <EmptyState
-          title="We couldn’t load your notifications"
+          title="We couldn't load your notifications"
           description="Please try again in a moment."
           action={<Button onClick={() => refetch()}>Try again</Button>}
         />
@@ -114,17 +114,17 @@ export function NotificationsPage() {
             const { icon: Icon, label, tone } = types[n.type] ?? types.info;
             const fresh = isUnread(n);
             return (
-              <li key={n.id} className={`flex gap-4 rounded-3xl p-5 sm:p-6 ${fresh ? 'bg-white shadow-card' : 'bg-ivory-100'}`}>
+              <li key={n.id} className={`flex gap-4 rounded-3xl border p-5 sm:p-6 ${fresh ? 'border-blush-300 border-l-4 border-l-terracotta bg-blush-100' : 'border-line bg-white shadow-card'}`}>
                 <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${tone}`}>
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-3">
-                    <h2 className={`break-words text-base text-charcoal ${fresh ? 'font-semibold' : 'font-normal'}`}>{n.title}</h2>
-                    {fresh && <span className="shrink-0 rounded-full bg-champagne-400 px-3 py-1 text-xs font-semibold text-ink">New</span>}
+                    <h2 className={`break-words text-base text-espresso ${fresh ? 'font-semibold' : 'font-normal'}`}>{n.title}</h2>
+                    {fresh && <span className="shrink-0 rounded-full bg-terracotta px-3 py-1 text-xs font-semibold text-white">New</span>}
                   </div>
                   <p className="mt-1 text-xs text-muted">{label}, {formatDateTime(n.created_at)}</p>
-                  <p className="mt-3 break-words text-sm leading-6 text-charcoal-700">{n.body}</p>
+                  <p className="mt-3 break-words text-sm leading-6 text-espresso">{n.body}</p>
 
                   {(n.link || fresh) && (
                     <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -132,7 +132,7 @@ export function NotificationsPage() {
                         <a
                           href={n.link}
                           onClick={fresh ? (e) => void openLink(e, n.id, n.link as string) : undefined}
-                          className={`inline-flex min-h-11 items-center rounded-full bg-charcoal px-5 text-sm font-semibold text-ivory-100 hover:bg-ink ${focusRing}`}
+                          className={`inline-flex min-h-11 items-center rounded-full bg-terracotta px-5 text-sm font-semibold text-white hover:bg-terracotta-600 ${focusRing}`}
                         >
                           View details
                         </a>
@@ -142,9 +142,9 @@ export function NotificationsPage() {
                           type="button"
                           onClick={() => markRead(n.id)}
                           disabled={busy !== null}
-                          className={`min-h-11 text-sm font-semibold text-champagne-700 underline underline-offset-4 disabled:opacity-60 ${focusRing}`}
+                          className={`min-h-11 text-sm font-semibold text-terracotta underline underline-offset-4 hover:text-terracotta-600 disabled:opacity-60 ${focusRing}`}
                         >
-                          {busy === n.id ? 'Saving…' : 'Mark read'}
+                          {busy === n.id ? 'Saving.' : 'Mark read'}
                         </button>
                       )}
                     </div>

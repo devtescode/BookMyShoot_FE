@@ -23,12 +23,12 @@ function CustomerAvatar({ customer, className = 'h-10 w-10 text-xs' }: { custome
         src={src}
         alt={`${customer.first_name} ${customer.last_name}`}
         onError={() => setBroken(true)}
-        className={`${className} rounded-full border border-line object-cover bg-ivory-100`}
+        className={`${className} rounded-full border border-line object-cover bg-blush-100`}
       />
     );
   }
   return (
-    <div className={`${className} flex items-center justify-center rounded-full border border-champagne-200 bg-ivory-100 font-semibold text-charcoal-700`}>
+    <div className={`${className} flex items-center justify-center rounded-full border border-blush-300 bg-blush font-semibold text-espresso`}>
       {initialsFor(customer) || <UserRound className="h-4 w-4" />}
     </div>
   );
@@ -93,7 +93,7 @@ export function AdminCustomersPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-semibold text-charcoal">Customers</h1>
+        <h1 className="font-display text-3xl font-semibold text-espresso">Customers</h1>
         <p className="mt-1 text-sm text-muted">Everyone registered with the studio.</p>
       </div>
 
@@ -104,16 +104,16 @@ export function AdminCustomersPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name or email…"
-            className="w-full rounded-xl border border-line bg-white py-3 pl-11 pr-4 text-sm placeholder:text-muted/60 focus:border-champagne-400 focus:outline-none"
+            className="w-full rounded-xl border border-line bg-white py-3 pl-11 pr-4 text-sm text-espresso placeholder:text-muted focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20"
           />
         </div>
         <label className="block">
-          <span className="mb-1.5 block text-sm font-medium text-charcoal-700">Registered from</span>
+          <span className="mb-1.5 block text-sm font-medium text-espresso">Registered from</span>
           <input
             type="date"
             value={regFrom}
             onChange={(e) => setRegFrom(e.target.value)}
-            className="rounded-xl border border-line bg-white px-4 py-3 text-sm focus:border-champagne-400 focus:outline-none"
+            className="rounded-xl border border-line bg-white px-4 py-3 text-sm text-espresso focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20"
           />
         </label>
       </div>
@@ -123,10 +123,10 @@ export function AdminCustomersPage() {
       ) : filtered.length === 0 ? (
         <EmptyState title="No customers found" description="Adjust the search or registration filter." />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-white shadow-card">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-white text-espresso shadow-card">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
-              <tr className="border-b border-line text-xs uppercase tracking-wide2 text-muted">
+              <tr className="border-b border-line bg-cream text-xs uppercase tracking-wide2 text-muted">
                 <th className="px-6 py-4 font-medium">Customer</th>
                 <th className="px-6 py-4 font-medium">Email</th>
                 <th className="px-6 py-4 font-medium">Registered</th>
@@ -143,12 +143,12 @@ export function AdminCustomersPage() {
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <CustomerAvatar customer={c} />
-                        <span className="font-medium text-charcoal">{c.first_name} {c.last_name}</span>
+                        <span className="font-medium text-espresso">{c.first_name} {c.last_name}</span>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-charcoal-700">{c.email}</td>
-                    <td className="px-6 py-4 text-charcoal-700">{formatDateTime(c.created_at)}</td>
-                    <td className="px-6 py-4 text-charcoal-700">{count}</td>
+                    <td className="px-6 py-4 text-espresso">{c.email}</td>
+                    <td className="px-6 py-4 text-espresso">{formatDateTime(c.created_at)}</td>
+                    <td className="px-6 py-4 text-espresso">{count}</td>
                     <td className="px-6 py-4">
                       <span className={`rounded-full border px-3 py-1 text-xs font-medium ${c.account_status === 'active' ? 'border-success/20 bg-success-light text-success-dark' : 'border-error/20 bg-error-light text-error-dark'}`}>
                         {c.account_status}
@@ -171,7 +171,7 @@ export function AdminCustomersPage() {
             <div className="flex items-center gap-4 rounded-2xl bg-ivory-100 p-5">
               <CustomerAvatar key={detail.id} customer={detail} className="h-16 w-16 text-base" />
               <div className="min-w-0">
-                <p className="font-display text-xl font-semibold text-charcoal">{detail.first_name} {detail.last_name}</p>
+                <p className="font-display text-xl font-semibold text-espresso">{detail.first_name} {detail.last_name}</p>
                 <p className="truncate text-sm text-muted">{detail.email}</p>
               </div>
             </div>
@@ -186,7 +186,7 @@ export function AdminCustomersPage() {
               ].map(([label, value]) => (
                 <div key={label}>
                   <p className="text-xs uppercase tracking-wide2 text-muted">{label}</p>
-                  <p className="mt-0.5 font-medium capitalize text-charcoal">{value}</p>
+                  <p className="mt-0.5 font-medium capitalize text-espresso">{value}</p>
                 </div>
               ))}
             </div>
@@ -197,10 +197,10 @@ export function AdminCustomersPage() {
                   {customerBookings.map((b) => (
                     <li key={b.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
                       <div>
-                        <p className="font-medium text-charcoal">{b.packages?.name ?? 'Photoshoot'}</p>
+                        <p className="font-medium text-espresso">{b.packages?.name ?? 'Photoshoot'}</p>
                         <p className="text-xs text-muted">{formatDateTime(b.created_at)} · {b.booking_reference}</p>
                       </div>
-                      <span className="text-xs capitalize text-charcoal-700">{b.booking_status.replace('_', ' ')}</span>
+                      <span className="text-xs capitalize text-espresso">{b.booking_status.replace('_', ' ')}</span>
                     </li>
                   ))}
                 </ul>
@@ -212,10 +212,10 @@ export function AdminCustomersPage() {
                 <ul className="divide-y divide-line rounded-2xl border border-line">
                   {customerPayments.map((p) => (
                     <li key={p.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
-                      <span className="text-charcoal-700">{formatDateTime(p.created_at)}</span>
+                      <span className="text-espresso">{formatDateTime(p.created_at)}</span>
                       <span className="flex items-center gap-3">
-                        <span className="font-medium text-charcoal">{formatPrice(p.amount_pence, p.currency)}</span>
-                        <span className="text-xs capitalize text-charcoal-700">{p.payment_status}</span>
+                        <span className="font-medium text-espresso">{formatPrice(p.amount_pence, p.currency)}</span>
+                        <span className="text-xs capitalize text-espresso">{p.payment_status}</span>
                       </span>
                     </li>
                   ))}

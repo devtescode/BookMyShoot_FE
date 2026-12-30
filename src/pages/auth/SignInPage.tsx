@@ -34,15 +34,15 @@ export function AuthVisual({ title, subtitle }: { title: string; subtitle: strin
 
   const overlays = (
     <>
-      <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950 via-charcoal-950/45 to-charcoal-950/70" />
-      <div className="absolute inset-0 bg-gradient-to-r from-charcoal-950/75 via-transparent to-charcoal-950/35" />
+      <div className="absolute inset-0 bg-gradient-to-t from-espresso-950 via-espresso-950/45 to-espresso-950/70" />
+      <div className="absolute inset-0 bg-gradient-to-r from-espresso-950/75 via-transparent to-espresso-950/35" />
     </>
   );
 
   return (
     <>
       {/* Mobile: compact cinematic header band */}
-      <div className="relative h-40 shrink-0 overflow-hidden bg-charcoal-950 film-grain sm:h-44 lg:hidden">
+      <div className="relative h-40 shrink-0 overflow-hidden bg-espresso film-grain sm:h-44 lg:hidden">
         <img
           src={imageSrc}
           alt=""
@@ -56,18 +56,18 @@ export function AuthVisual({ title, subtitle }: { title: string; subtitle: strin
             initial={reduceMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display text-[clamp(1.6rem,7vw,2.4rem)] font-light leading-none text-ivory-100"
+            className="font-display text-[clamp(1.6rem,7vw,2.4rem)] font-light leading-none text-cream"
           >
-            The Art of <span className="italic text-champagne-300">Being Seen</span>
+            The Art of <span className="italic text-honey-300">Being Seen</span>
           </motion.p>
-          <p className="mt-3 text-xs font-medium uppercase tracking-wide4 text-ivory-200/60">
+          <p className="mt-3 text-xs font-medium uppercase tracking-wide4 text-cream/60">
             {title}
           </p>
         </div>
       </div>
 
       {/* Desktop: full-bleed editorial photography panel */}
-      <div className="relative hidden overflow-hidden bg-charcoal-950 film-grain lg:block">
+      <div className="relative hidden overflow-hidden bg-espresso film-grain lg:block">
         <img
           src={imageSrc}
           alt="Atmospheric photography studio session"
@@ -77,10 +77,10 @@ export function AuthVisual({ title, subtitle }: { title: string; subtitle: strin
         {overlays}
         <div className="relative z-10 flex h-full flex-col justify-between gap-12 p-12 xl:p-16">
           <Link to="/" className="group flex w-fit items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-ivory-100/5 text-champagne-300 transition-colors duration-300 group-hover:border-champagne-400/70">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-cream/5 text-honey-300 transition-colors duration-300 group-hover:border-honey-300/70">
               <Camera className="h-5 w-5" />
             </span>
-            <span className="font-display text-lg font-medium tracking-wide2 text-ivory-100">
+            <span className="font-display text-lg font-medium tracking-wide2 text-cream">
               BookMyShoot
             </span>
           </Link>
@@ -92,27 +92,27 @@ export function AuthVisual({ title, subtitle }: { title: string; subtitle: strin
             className="max-w-xl"
           >
             <span className="eyebrow">Manchester — Editorial Studio</span>
-            <h2 className="display-xl mt-6 text-ivory-100">
-              The Art of <span className="italic font-light text-champagne-300">Being Seen</span>
+            <h2 className="display-xl mt-6 text-cream">
+              The Art of <span className="italic font-light text-honey-300">Being Seen</span>
             </h2>
             <div className="mt-8 max-w-md border-t border-hairline pt-6">
-              <p className="font-display text-2xl font-light leading-snug text-ivory-100">{title}</p>
-              <p className="mt-2 text-sm leading-relaxed text-stone">{subtitle}</p>
+              <p className="font-display text-2xl font-light leading-snug text-cream">{title}</p>
+              <p className="mt-2 text-sm leading-relaxed text-cream/70">{subtitle}</p>
             </div>
           </motion.div>
 
           <div className="flex flex-col gap-7">
             <ul className="flex flex-col gap-3 border-t border-hairline pt-6">
               {PERKS.map((p, i) => (
-                <li key={p} className="flex items-baseline gap-4 text-[13px] text-ivory-200/85">
-                  <span className="text-xs font-medium tracking-wide4 text-champagne-400">
+                <li key={p} className="flex items-baseline gap-4 text-[13px] text-cream/85">
+                  <span className="text-xs font-medium tracking-wide4 text-honey-300">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   {p}
                 </li>
               ))}
             </ul>
-            <p className="text-xs font-medium uppercase tracking-wide4 text-ivory-200/45">
+            <p className="text-xs font-medium uppercase tracking-wide4 text-cream/45">
               Manchester, United Kingdom — Discover. Capture. Book.
             </p>
           </div>
@@ -130,13 +130,13 @@ export function PasswordStrength({ password }: { password: string }) {
   ];
   const passed = checks.filter((c) => c.ok).length;
   if (!password) return null;
-  const colour = passed <= 1 ? 'bg-error' : passed === 2 ? 'bg-amber-400' : 'bg-success';
+  const colour = passed <= 1 ? 'bg-error' : passed === 2 ? 'bg-honey-300' : 'bg-success';
   const label = passed <= 1 ? 'Weak' : passed === 2 ? 'Okay' : 'Strong';
   return (
     <div className="mt-2">
       <div className="flex gap-1.5">
         {[0, 1, 2].map((i) => (
-          <span key={i} className={`h-1 flex-1 rounded-full ${i < passed ? colour : 'bg-ivory-300'}`} />
+          <span key={i} className={`h-1 flex-1 rounded-full ${i < passed ? colour : 'bg-line'}`} />
         ))}
       </div>
       <p className="mt-1.5 text-xs text-muted">
@@ -175,7 +175,7 @@ export function PasswordInput({
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
-          className="absolute right-1 top-[26px] flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors duration-200 hover:bg-ivory-200/70 hover:text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400"
+          className="absolute right-1 top-[26px] flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors duration-200 hover:bg-blush/70 hover:text-espresso focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta"
           aria-label={show ? 'Hide password' : 'Show password'}
         >
           {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

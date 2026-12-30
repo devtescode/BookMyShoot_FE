@@ -41,12 +41,12 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <div className="grid min-h-screen overflow-x-hidden lg:grid-cols-2">
+    <div className="grid min-h-screen overflow-x-hidden bg-cream text-espresso lg:grid-cols-2">
       <AuthVisual
         title="Secure your account."
         subtitle="A strong, unique password keeps your bookings and galleries private."
       />
-      <div className="flex min-w-0 items-center justify-center bg-ivory-50 px-6 py-12 sm:px-12 lg:px-14">
+      <div className="flex min-w-0 items-center justify-center bg-white px-6 py-12 sm:px-12 lg:px-14">
         <motion.div
           initial={reduceMotion ? false : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
@@ -54,15 +54,15 @@ export function ResetPasswordPage() {
           className="w-full max-w-md"
         >
           <Link to="/" className="mb-9 inline-flex items-center gap-2.5 lg:hidden">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-charcoal text-champagne-400">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-espresso text-honey-300">
               <Camera className="h-5 w-5" aria-hidden="true" />
             </span>
-            <span className="font-display text-lg font-semibold text-charcoal">BookMyShoot</span>
+            <span className="font-display text-lg font-semibold text-espresso">BookMyShoot</span>
           </Link>
 
           <p className="eyebrow-dark">New credentials</p>
-          <h1 className="mt-4 font-display text-4xl font-light leading-[1.04] tracking-editorial text-charcoal sm:text-5xl">
-            Choose a new <span className="italic text-champagne-600">password</span>.
+          <h1 className="mt-4 font-display text-4xl font-light leading-[1.04] tracking-editorial text-espresso sm:text-5xl">
+            Choose a new <span className="italic text-terracotta">password</span>.
           </h1>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
             Open the reset link from your email first — it signs you in securely so you can set a
@@ -100,19 +100,19 @@ export function ResetPasswordPage() {
 
           <div className="mt-8 border-t border-line pt-6">
             <p className="flex items-center justify-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-muted">
-              <ShieldCheck className="h-3.5 w-3.5 text-champagne-600" aria-hidden="true" />
+              <ShieldCheck className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
               Secure account recovery
             </p>
             <div className="mt-4 space-y-2.5 text-center text-sm text-muted">
               <p>
                 Need a fresh link?{' '}
-                <Link to="/forgot-password" className="font-medium text-champagne-700 hover:underline">
+                <Link to="/forgot-password" className="font-medium text-terracotta transition-colors hover:text-terracotta-600 hover:underline">
                   Forgot password
                 </Link>
               </p>
               <p className="text-xs">
                 Remembered it instead?{' '}
-                <Link to="/signin" className="font-medium text-champagne-700 hover:underline">
+                <Link to="/signin" className="font-medium text-terracotta transition-colors hover:text-terracotta-600 hover:underline">
                   Back to sign in
                 </Link>
               </p>

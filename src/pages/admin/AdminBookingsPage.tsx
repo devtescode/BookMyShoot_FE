@@ -15,7 +15,7 @@ const STATUS_TABS: ('all' | BookingStatus)[] = [
 ];
 const HEADINGS = ['Reference', 'Customer', 'Package', 'Date', 'Amount', 'Status', 'Payment', 'Manage'];
 const PAGE_SIZE = 8;
-const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-400';
+const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta';
 
 const customerName = (b: Booking) => (b.customers ? `${b.customers.first_name} ${b.customers.last_name}` : '—');
 
@@ -95,7 +95,7 @@ export function AdminBookingsPage() {
     <div ref={rootRef} className="mx-auto w-full min-w-0 max-w-6xl space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-xl font-semibold text-charcoal">Bookings</h1>
+          <h1 className="text-xl font-semibold text-espresso">Bookings</h1>
           <p className="text-sm text-muted">Confirm, reschedule or review every booking.</p>
         </div>
         <p className="text-sm text-muted">{filtered.length} of {bookings?.length ?? 0} shown</p>
@@ -117,8 +117,8 @@ export function AdminBookingsPage() {
       }}
       className={`min-h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-sm capitalize ${focusRing} ${
         tab === t
-          ? 'bg-charcoal text-ivory-100'
-          : 'bg-ivory-200 text-charcoal'
+          ? 'border border-blush-300 bg-blush text-espresso'
+          : 'border border-transparent text-muted hover:bg-blush-100 hover:text-espresso'
       }`}
     >
       {t.replace('_', ' ')}
@@ -135,7 +135,7 @@ export function AdminBookingsPage() {
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             placeholder="Reference or customer name"
-            className={`min-h-11 w-full rounded-md border border-line bg-white pl-10 pr-3 text-base sm:text-sm ${focusRing}`}
+            className={`min-h-11 w-full rounded-md border border-line bg-white pl-10 pr-3 text-base text-espresso placeholder:text-muted focus:border-terracotta sm:text-sm ${focusRing}`}
           />
         </label>
         <Input label="From" type="date" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(1); }} />
@@ -160,15 +160,15 @@ export function AdminBookingsPage() {
           {/* Phones: one card per booking */}
           <ul className="space-y-2 md:hidden">
             {visible.map((b) => (
-              <li key={b.id} className="rounded-lg border border-line bg-white p-4 text-sm">
+              <li key={b.id} className="rounded-lg border border-line bg-white p-4 text-sm text-espresso shadow-card">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="break-words font-semibold text-charcoal">{customerName(b)}</p>
+                    <p className="break-words font-semibold text-espresso">{customerName(b)}</p>
                     <p className="break-all text-xs text-muted">{b.booking_reference}</p>
                   </div>
-                  <p className="shrink-0 font-semibold text-charcoal">{formatPrice(b.amount_pence, b.currency)}</p>
+                  <p className="shrink-0 font-semibold text-espresso">{formatPrice(b.amount_pence, b.currency)}</p>
                 </div>
-                <p className="mt-2 text-charcoal">{b.packages?.name ?? '—'}, {formatDate(b.booking_date)}</p>
+                <p className="mt-2 text-espresso">{b.packages?.name ?? '—'}, {formatDate(b.booking_date)}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <BookingStatusBadge status={b.booking_status} />
                   <PaymentStatusBadge status={b.payment_status} />
@@ -193,7 +193,7 @@ export function AdminBookingsPage() {
               <tbody className="divide-y divide-line">
                 {visible.map((b) => (
                   <tr key={b.id} className="hover:bg-ivory-50">
-                    <td className="whitespace-nowrap px-4 py-3 font-medium text-charcoal">{b.booking_reference}</td>
+                    <td className="whitespace-nowrap px-4 py-3 font-medium text-espresso">{b.booking_reference}</td>
                     <td className="px-4 py-3">{customerName(b)}</td>
                     <td className="px-4 py-3">{b.packages?.name ?? '—'}</td>
                     <td className="whitespace-nowrap px-4 py-3">{formatDate(b.booking_date)}</td>
@@ -239,7 +239,7 @@ export function AdminBookingsPage() {
               ].map(([label, value]) => (
                 <div key={label} className="min-w-0">
                   <dt className="text-xs text-muted">{label}</dt>
-                  <dd className="break-words font-medium text-charcoal">{value}</dd>
+                  <dd className="break-words font-medium text-espresso">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -264,7 +264,7 @@ export function AdminBookingsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-charcoal">
+              <label className="block text-sm font-medium text-espresso">
                 Internal notes
                 <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Admin-only notes" className={`mt-1 w-full rounded-md border border-line bg-white p-3 text-base sm:text-sm ${focusRing}`} />
               </label>

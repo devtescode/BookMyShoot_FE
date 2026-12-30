@@ -59,7 +59,7 @@ export function AdminReviewsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-semibold text-charcoal">Reviews</h1>
+        <h1 className="font-display text-3xl font-semibold text-espresso">Reviews</h1>
         <p className="mt-1 text-sm text-muted">Average rating {avgRating} · {(reviews ?? []).length} total</p>
       </div>
 
@@ -72,22 +72,22 @@ export function AdminReviewsPage() {
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <Stars rating={r.rating} />
-                  <p className="mt-2 text-sm font-semibold text-charcoal">
+                  <p className="mt-2 text-sm font-semibold text-espresso">
                     {r.customers ? `${r.customers.first_name} ${r.customers.last_name}` : 'Customer'}
                     {r.packages?.name && <span className="ml-2 font-normal text-muted">· {r.packages.name}</span>}
                   </p>
                   <p className="text-xs text-muted">{formatDateTime(r.created_at)}</p>
                 </div>
-                <span className={`rounded-full px-3 py-1 text-xs font-medium ${r.approved ? 'bg-success-light text-success-dark' : 'bg-amber-50 text-amber-700'}`}>
+                <span className={`rounded-full px-3 py-1 text-xs font-medium ${r.approved ? 'bg-success-light text-success-dark' : 'bg-blush-100 text-terracotta-700'}`}>
                   {r.approved ? 'Published' : 'Pending approval'}
                 </span>
               </div>
-              {r.title && <p className="mt-3 font-medium text-charcoal">{r.title}</p>}
-              <p className="mt-1 text-sm leading-relaxed text-charcoal-700">{r.body}</p>
+              {r.title && <p className="mt-3 font-medium text-espresso">{r.title}</p>}
+              <p className="mt-1 text-sm leading-relaxed text-espresso">{r.body}</p>
               {r.admin_reply && (
-                <div className="mt-4 rounded-xl bg-ivory-200/70 p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide2 text-charcoal">Studio reply</p>
-                  <p className="mt-1 text-sm text-charcoal-700">{r.admin_reply}</p>
+                <div className="mt-4 rounded-xl bg-blush-100 p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide2 text-espresso">Studio reply</p>
+                  <p className="mt-1 text-sm text-espresso">{r.admin_reply}</p>
                 </div>
               )}
               <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
@@ -108,7 +108,7 @@ export function AdminReviewsPage() {
 
       <Modal open={Boolean(replyTarget)} onClose={() => setReplyTarget(null)} title="Reply to review">
         <div className="space-y-5">
-          {replyTarget && <p className="rounded-xl bg-ivory-200/70 p-4 text-sm italic text-charcoal-700">"{replyTarget.body}"</p>}
+          {replyTarget && <p className="rounded-xl bg-blush-100 p-4 text-sm italic text-espresso">"{replyTarget.body}"</p>}
           <Textarea label="Your reply (shown publicly)" rows={4} value={replyText} onChange={(e) => setReplyText(e.target.value)} placeholder="Thank you for your kind words…" />
           {error && <p className="rounded-xl bg-error-light px-4 py-3 text-sm text-error-dark">{error}</p>}
           <Button onClick={saveReply} loading={saving} className="w-full">Save reply</Button>

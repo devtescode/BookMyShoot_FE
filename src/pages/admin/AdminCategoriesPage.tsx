@@ -52,15 +52,15 @@ function CoverImageField({
   const inputRef = useRef<HTMLInputElement>(null);
   return (
     <div>
-      <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-charcoal/70">{label}</label>
+      <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-espresso">{label}</label>
       {imageUrl ? (
-        <div className="relative overflow-hidden rounded-xl border border-line bg-ivory-100">
+        <div className="relative overflow-hidden rounded-xl border border-line bg-cream">
           <img src={imageUrl} alt="Category cover" className="h-44 w-full object-cover" />
           <div className="absolute right-2 top-2 flex gap-2">
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="rounded-full bg-white/95 px-3 py-1.5 text-xs font-medium text-charcoal shadow-sm hover:bg-white"
+              className="rounded-full bg-white/95 px-3 py-1.5 text-xs font-medium text-espresso shadow-sm hover:bg-white"
               disabled={uploading}
             >
               {uploading ? 'Uploading...' : 'Replace'}
@@ -68,7 +68,7 @@ function CoverImageField({
             <button
               type="button"
               onClick={onRemove}
-              className="rounded-full bg-white/95 p-1.5 text-charcoal shadow-sm hover:bg-white hover:text-error"
+              className="rounded-full bg-white/95 p-1.5 text-espresso shadow-sm hover:bg-white hover:text-error"
               aria-label="Remove cover image"
               disabled={uploading}
             >
@@ -81,10 +81,10 @@ function CoverImageField({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-ivory-300 bg-ivory-100/60 px-4 py-8 text-center transition-colors hover:border-champagne-400 hover:bg-champagne-50 disabled:opacity-60"
+          className="flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-blush-300 bg-blush-100/60 px-4 py-8 text-center transition-colors hover:border-terracotta hover:bg-terracotta-50 disabled:opacity-60"
         >
-          <UploadCloud className="h-6 w-6 text-champagne-600" />
-          <span className="mt-2 text-sm font-medium text-charcoal">{uploading ? 'Uploading image...' : 'Click to upload cover image'}</span>
+          <UploadCloud className="h-6 w-6 text-terracotta" />
+          <span className="mt-2 text-sm font-medium text-espresso">{uploading ? 'Uploading image...' : 'Click to upload cover image'}</span>
           <span className="mt-1 text-xs text-muted">JPG, PNG or WebP, up to 10MB</span>
         </button>
       )}
@@ -211,7 +211,7 @@ export function AdminCategoriesPage() {
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-semibold text-charcoal">Categories</h1>
+          <h1 className="font-display text-3xl font-semibold text-espresso">Categories</h1>
           <p className="mt-1 text-sm text-muted">Only these categories appear on the public site.</p>
         </div>
         <Button onClick={() => { setError(''); setCreating(true); }}>
@@ -234,7 +234,7 @@ export function AdminCategoriesPage() {
                   <img src={c.cover_image_url} alt="" className="aspect-[3/2] w-full object-cover" />
                 )}
                 <div className="p-5">
-                  <h3 className="font-display text-lg font-semibold text-charcoal">{c.name}</h3>
+                  <h3 className="font-display text-lg font-semibold text-espresso">{c.name}</h3>
                   {c.description && <p className="mt-1 text-xs text-muted">{c.description}</p>}
                   <p className="mt-2 text-xs text-muted">{imgCount} images · {pkgCount} packages</p>
                   <div className="mt-4 flex gap-2 border-t border-line pt-3">
@@ -251,7 +251,7 @@ export function AdminCategoriesPage() {
                           sort_order: String(c.sort_order),
                         });
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-charcoal hover:bg-ivory-200"
+                      className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-terracotta hover:bg-terracotta-50 hover:text-terracotta-600"
                     >
                       <Pencil className="h-3.5 w-3.5" /> Edit
                     </button>

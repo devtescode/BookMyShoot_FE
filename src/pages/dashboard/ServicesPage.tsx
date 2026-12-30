@@ -29,9 +29,9 @@ const SHOOT_TYPES = [
 ];
 
 const focusRing =
-  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400';
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta';
 const chip = (active: boolean) =>
-  `min-h-11 rounded-full border px-4 text-sm transition-colors ${focusRing} ${active ? 'border-ink bg-ink text-ivory-100' : 'border-line bg-white text-charcoal hover:border-champagne-400'
+  `min-h-11 rounded-full border px-4 text-sm transition-colors ${focusRing} ${active ? 'border-blush-300 bg-blush text-espresso' : 'border-line bg-white text-espresso hover:border-terracotta hover:text-terracotta'
   }`;
 
 export function DashboardServicesPage() {
@@ -113,7 +113,7 @@ export function DashboardServicesPage() {
     <div className="mx-auto w-full max-w-6xl space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-charcoal">Photoshoot packages</h1>
+          <h1 className="text-xl font-semibold text-espresso">Photoshoot packages</h1>
           <p className="text-sm text-muted">Pick a session in Manchester or on location.</p>
         </div>
         <ButtonLink to="/dashboard/special-request" size="sm" variant="secondary">Request a custom shoot</ButtonLink>
@@ -128,7 +128,7 @@ export function DashboardServicesPage() {
             value={query}
             onChange={(e) => { setQuery(e.target.value); setPage(1); }}
             placeholder="Search packages"
-            className={`min-h-11 w-full rounded-full border border-line bg-white pl-11 pr-4 text-base text-charcoal sm:text-sm ${focusRing}`}
+            className={`min-h-11 w-full rounded-full border border-line bg-white pl-11 pr-4 text-base text-espresso placeholder:text-muted focus:border-terracotta focus:ring-2 focus:ring-terracotta/20 sm:text-sm ${focusRing}`}
           />
         </label>
 
