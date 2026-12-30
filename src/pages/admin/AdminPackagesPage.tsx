@@ -43,7 +43,12 @@ const SHOOT_TYPES = [
   'Other (custom)',
 ];
 
-type PackageFilter = 'all' | 'available' | 'hidden' | 'featured';
+type PackageFilter =
+  | 'all'
+  | 'available'
+  | 'hidden'
+  | 'featured'
+  | `shoot:${string}`;
 
 interface FormState {
   shoot_type: string;
@@ -451,7 +456,7 @@ export function AdminPackagesPage() {
 
   const allPackages = packages ?? [];
 
-  // Dynamic counts for every filter option.
+  // Dynamic counts for the overview filters.
   const packageCounts = {
     all: allPackages.length,
     available: allPackages.filter((pkg) => pkg.available).length,
@@ -459,17 +464,48 @@ export function AdminPackagesPage() {
     featured: allPackages.filter((pkg) => pkg.featured).length,
   };
 
-  // Apply selected filter.
+  // Match shoot types without being affected by letter casing or extra spaces.
+  const normalizedShootTypes = SHOOT_TYPES
+    .filter((type) => type !== 'Other (custom)')
+    .map((type) => type.trim().toLowerCase());
+
+  const getShootTypeCount = (shootType: string) => {
+    if (shootType === 'Other (custom)') {
+      return allPackages.filter(
+        (pkg) => !normalizedShootTypes.includes(pkg.name.trim().toLowerCase())
+      ).length;
+    }
+
+    const normalizedType = shootType.trim().toLowerCase();
+
+    return allPackages.filter(
+      (pkg) => pkg.name.trim().toLowerCase() === normalizedType
+    ).length;
+  };
+
+  // Apply the selected overview filter or individual shoot-type filter.
   const filteredPackages = allPackages.filter((pkg) => {
     switch (packageFilter) {
+      case 'all':
+        return true;
       case 'available':
         return pkg.available;
       case 'hidden':
         return !pkg.available;
       case 'featured':
         return pkg.featured;
-      default:
-        return true;
+      default: {
+        const selectedShootType = packageFilter.slice('shoot:'.length);
+
+        if (selectedShootType === 'Other (custom)') {
+          return !normalizedShootTypes.includes(pkg.name.trim().toLowerCase());
+        }
+
+        return (
+          pkg.name.trim().toLowerCase() ===
+          selectedShootType.trim().toLowerCase()
+        );
+      }
     }
   });
 
@@ -757,6 +793,16 @@ export function AdminPackagesPage() {
                     <option value="featured">
                       Featured Packages ({packageCounts.featured})
                     </option>
+                    <optgroup label="Filter by shoot type">
+                      {SHOOT_TYPES.map((shootType) => (
+                        <option
+                          key={shootType}
+                          value={`shoot:${shootType}`}
+                        >
+                          {shootType} ({getShootTypeCount(shootType)})
+                        </option>
+                      ))}
+                    </optgroup>
                   </select>
 
                   <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-terracotta">
@@ -855,7 +901,7 @@ export function AdminPackagesPage() {
 
                       <td className="px-6 py-4">
                         <p className="inline-flex items-center gap-1.5 font-semibold text-charcoal">
-                          <PoundSterling className="h-3.5 w-3.5 text-terracotta" />
+                          {/* <PoundSterling className="h-3.5 w-3.5 text-terracotta" /> */}
                           {formatPrice(p.price_pence)}
                         </p>
                       </td>
