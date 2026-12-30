@@ -68,7 +68,7 @@ export function AdminAuthPanel({ title, subtitle }: { title: string; subtitle: s
 
         <div className="flex items-center gap-2.5 text-xs text-cream/40">
           <Lock className="h-3.5 w-3.5 shrink-0 text-honey-300/70" aria-hidden="true" />
-          <span>Secure access � restricted to studio administrators</span>
+          <span>Secure access · restricted to studio administrators</span>
         </div>
       </div>
     </div>

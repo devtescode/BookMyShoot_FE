@@ -51,9 +51,9 @@ export function AboutPage() {
   });
 
   return (
-    <div className="overflow-x-hidden bg-ink">
+    <div className="overflow-x-hidden bg-cream text-espresso">
       {/* Hero */}
-      <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden bg-ink">
+      <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden bg-espresso">
         <div className="absolute inset-0">
           <motion.img
             initial={reduce ? undefined : { scale: 1.04 }}
@@ -63,8 +63,8 @@ export function AboutPage() {
             alt="Cinematic studio photography by BookMyShoot"
             className="h-full w-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/55 to-ink/20" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-espresso/85 via-espresso/55 to-espresso/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/30 to-transparent" />
         </div>
         <div className="film-grain pointer-events-none absolute inset-0" />
 
@@ -85,13 +85,13 @@ export function AboutPage() {
               className="mt-6 font-display text-[clamp(3rem,8vw,7rem)] font-light leading-[0.9] tracking-[-0.03em] text-ivory"
             >
               The art of
-              <span className="block italic text-champagne-300">being seen.</span>
+              <span className="block italic text-honey-300">being seen.</span>
             </motion.h1>
             <motion.p
               initial={reduce ? { opacity: 1 } : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-8 max-w-xl text-base leading-relaxed text-ivory-200/80 sm:text-lg"
+              className="mt-8 max-w-xl text-base leading-relaxed text-cream/85 sm:text-lg"
             >
               One photographer, one standard — a personal approach to every booking, from the
               first message to the final frame.
@@ -104,10 +104,10 @@ export function AboutPage() {
             transition={{ duration: 0.8, delay: 0.4 }}
             className="mt-14 flex items-center gap-4 border-t border-hairline pt-6"
           >
-            <span className="font-sans text-xs uppercase tracking-wide4 text-stone">Manchester, UK</span>
-            <span className="h-px w-10 bg-champagne-400/60" aria-hidden="true" />
-            <span className="font-sans text-xs uppercase tracking-wide4 text-stone">Est. 2012</span>
-            <span className="ml-auto hidden items-center gap-2 font-sans text-xs uppercase tracking-wide4 text-stone sm:flex">
+            <span className="font-sans text-xs uppercase tracking-wide4 text-cream/75">Manchester, UK</span>
+            <span className="h-px w-10 bg-honey-300/70" aria-hidden="true" />
+            <span className="font-sans text-xs uppercase tracking-wide4 text-cream/75">Est. 2012</span>
+            <span className="ml-auto hidden items-center gap-2 font-sans text-xs uppercase tracking-wide4 text-cream/75 sm:flex">
               Scroll
               <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
@@ -116,16 +116,16 @@ export function AboutPage() {
       </section>
 
       {/* Story / editorial composition */}
-      <section className="bg-ivory py-20 sm:py-28">
+      <section className="bg-cream py-20 sm:py-28">
         <div className="container-app">
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
             <motion.div {...reveal(0)} className="lg:col-span-5">
               <p className="eyebrow-dark">The story</p>
-              <h2 className="mt-5 font-display text-4xl font-light leading-[0.95] tracking-[-0.02em] text-charcoal sm:text-5xl lg:text-6xl">
+              <h2 className="mt-5 font-display text-4xl font-light leading-[0.95] tracking-[-0.02em] text-espresso sm:text-5xl lg:text-6xl">
                 One photographer.
-                <span className="block italic text-champagne-600">Every frame, considered.</span>
+                <span className="block italic text-terracotta">Every frame, considered.</span>
               </h2>
-              <div className="mt-8 space-y-5 text-[15px] leading-[1.85] text-charcoal-700">
+              <div className="mt-8 space-y-5 text-[15px] leading-[1.85] text-espresso/80">
                 <p>
                   BookMyShoot is a one-owner photography studio based in Manchester. There is no
                   marketplace here, no roster of strangers — every booking is taken, shot and
@@ -146,7 +146,7 @@ export function AboutPage() {
               <div className="mt-10 grid grid-cols-3 gap-6 border-t border-line pt-8">
                 {stats.map((stat) => (
                   <div key={stat.label} className="min-w-0">
-                    <p className="font-display text-3xl font-light text-champagne-600 sm:text-4xl">{stat.value}</p>
+                    <p className="font-display text-3xl font-light text-terracotta sm:text-4xl">{stat.value}</p>
                     <p className="mt-2 text-xs uppercase tracking-wide3 text-muted">{stat.label}</p>
                   </div>
                 ))}
@@ -156,7 +156,7 @@ export function AboutPage() {
             <div className="lg:col-span-7">
               <div className="grid grid-cols-12 gap-4 sm:gap-5">
                 <motion.figure {...reveal(0.1)} className="col-span-7 sm:col-span-7">
-                  <div className="overflow-hidden bg-charcoal">
+                  <div className="overflow-hidden rounded-2xl bg-blush-100 shadow-card">
                     <img
                       src={portraitImage}
                       alt="Portrait photography with natural direction"
@@ -165,13 +165,13 @@ export function AboutPage() {
                     />
                   </div>
                   <figcaption className="mt-3 flex items-center gap-3 text-xs uppercase tracking-wide3 text-muted">
-                    <span className="h-px w-6 bg-champagne-400" aria-hidden="true" />
+                    <span className="h-px w-6 bg-terracotta" aria-hidden="true" />
                     Portrait / Manchester
                   </figcaption>
                 </motion.figure>
 
                 <motion.figure {...reveal(0.2)} className="col-span-5 sm:col-span-5 sm:mt-16">
-                  <div className="overflow-hidden bg-charcoal">
+                  <div className="overflow-hidden rounded-2xl bg-blush-100 shadow-card">
                     <img
                       src={detailImage}
                       alt="Editorial detail from a BookMyShoot session"
@@ -180,7 +180,7 @@ export function AboutPage() {
                     />
                   </div>
                   <figcaption className="mt-3 flex items-center gap-3 text-xs uppercase tracking-wide3 text-muted">
-                    <span className="h-px w-6 bg-champagne-400" aria-hidden="true" />
+                    <span className="h-px w-6 bg-terracotta" aria-hidden="true" />
                     The detail
                   </figcaption>
                 </motion.figure>
@@ -191,29 +191,29 @@ export function AboutPage() {
       </section>
 
       {/* Manifesto / values */}
-      <section className="bg-ivory-50 py-20 sm:py-28">
+      <section className="bg-white py-20 sm:py-28">
         <div className="container-app">
           <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
             <motion.div {...reveal(0)} className="lg:col-span-4">
               <p className="eyebrow-dark">The manifesto</p>
-              <h2 className="mt-5 font-display text-4xl font-light leading-[1] tracking-[-0.02em] text-charcoal sm:text-5xl">
+              <h2 className="mt-5 font-display text-4xl font-light leading-[1] tracking-[-0.02em] text-espresso sm:text-5xl">
                 How every shoot
-                <span className="block italic text-champagne-600">is approached.</span>
+                <span className="block italic text-terracotta">is approached.</span>
               </h2>
               <p className="mt-6 max-w-sm text-[15px] leading-[1.85] text-muted">
                 Beautiful photographs are not an accident. They are the result of trust, patience,
                 and a standard that never bends for convenience.
               </p>
               <div className="mt-10 hidden lg:block">
-                <div className="relative overflow-hidden bg-charcoal">
+                <div className="relative overflow-hidden rounded-2xl bg-espresso shadow-card">
                   <img
                     src={heroImage}
                     alt="A quiet moment captured by BookMyShoot"
                     className="aspect-[4/5] w-full object-cover opacity-90 transition-transform duration-700 ease-out hover:scale-[1.03]"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink/50 to-transparent" />
-                  <p className="absolute bottom-5 left-5 font-display text-xl italic text-ivory/90">
+                  <div className="absolute inset-0 bg-gradient-to-t from-espresso/60 to-transparent" />
+                  <p className="absolute bottom-5 left-5 font-display text-xl italic text-cream">
                     &ldquo;Calm behind the lens.&rdquo;
                   </p>
                 </div>
@@ -232,10 +232,10 @@ export function AboutPage() {
                     className="grid gap-4 py-8 sm:grid-cols-12 sm:gap-6 sm:py-10"
                   >
                     <div className="sm:col-span-2">
-                      <span className="font-display text-2xl font-light text-champagne-600">{v.index}</span>
+                      <span className="font-display text-2xl font-light text-terracotta">{v.index}</span>
                     </div>
                     <div className="sm:col-span-4">
-                      <h3 className="font-display text-2xl font-medium leading-tight text-charcoal sm:text-[1.75rem]">
+                      <h3 className="font-display text-2xl font-medium leading-tight text-espresso sm:text-[1.75rem]">
                         {v.title}
                       </h3>
                     </div>
@@ -248,11 +248,11 @@ export function AboutPage() {
 
               <motion.div
                 {...reveal(0.15)}
-                className="mt-10 flex items-start gap-5 border-l border-champagne-400/50 pl-6"
+                className="mt-10 flex items-start gap-5 border-l-2 border-terracotta/50 pl-6"
               >
-                <p className="max-w-xl font-display text-2xl font-light leading-snug text-charcoal sm:text-3xl">
+                <p className="max-w-xl font-display text-2xl font-light leading-snug text-espresso sm:text-3xl">
                   The person who answers your message is the person holding the camera
-                  <span className="italic text-champagne-600"> — and the one who edits every frame.</span>
+                  <span className="italic text-terracotta"> — and the one who edits every frame.</span>
                 </p>
               </motion.div>
             </div>
@@ -261,7 +261,7 @@ export function AboutPage() {
       </section>
 
       {/* Closing CTA */}
-      <section className="relative overflow-hidden bg-ink py-24 sm:py-32">
+      <section className="relative overflow-hidden bg-espresso py-24 sm:py-32">
         <div className="absolute inset-0">
           <img
             src={detailImage}
@@ -270,7 +270,7 @@ export function AboutPage() {
             className="h-full w-full object-cover opacity-20"
             loading="lazy"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/80 to-ink/70" />
+          <div className="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/85 to-espresso/75" />
         </div>
         <div className="film-grain pointer-events-none absolute inset-0" />
         <div className="container-app relative z-10">
@@ -282,11 +282,11 @@ export function AboutPage() {
             className="mx-auto max-w-3xl text-center"
           >
             <p className="eyebrow">Ready when you are</p>
-            <h2 className="mt-6 font-display text-4xl font-light leading-[0.95] tracking-[-0.02em] text-ivory sm:text-5xl lg:text-6xl">
+            <h2 className="mt-6 font-display text-4xl font-light leading-[0.95] tracking-[-0.02em] text-cream sm:text-5xl lg:text-6xl">
               Let&apos;s make something
-              <span className="block italic text-champagne-300">beautiful.</span>
+              <span className="block italic text-honey-300">beautiful.</span>
             </h2>
-            <p className="mx-auto mt-6 max-w-lg text-base leading-relaxed text-stone">
+            <p className="mx-auto mt-6 max-w-lg text-base leading-relaxed text-cream/75">
               Thoughtful packages, a calm experience, and photographs you&apos;ll keep coming back to.
             </p>
             <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">

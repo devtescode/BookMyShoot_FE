@@ -9,9 +9,9 @@ import { DashboardStatsSkeleton } from '@/components/ui/Feedback';
 import { Button, ButtonLink } from '@/components/ui/Button';
 
 const ACTIVE = ['confirmed', 'pending', 'awaiting_payment'];
-const card = 'rounded-xl border border-line bg-white';
+const card = 'rounded-xl border border-line bg-white shadow-card';
 const focusRing =
-  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400';
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta';
 
 const shortcuts = [
   { label: 'My bookings', to: '/dashboard/bookings', icon: CalendarDays },
@@ -36,7 +36,7 @@ function List({ title, to, empty, children }: {
     <section className={`${card} min-w-0 px-4 py-3`}>
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-semibold text-charcoal">{title}</h2>
-        <Link to={to} aria-label={`View all ${title.toLowerCase()}`} className={`text-sm text-champagne-700 hover:underline ${focusRing}`}>
+        <Link to={to} aria-label={`View all ${title.toLowerCase()}`} className={`text-sm text-terracotta hover:underline ${focusRing}`}>
           View all
         </Link>
       </div>
@@ -92,8 +92,8 @@ export function DashboardHome() {
       ) : (
         <>
           {unpaid > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-champagne-100 px-4 py-3">
-              <p className="text-sm font-medium text-charcoal">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blush-300 bg-blush px-4 py-3">
+              <p className="text-sm font-medium text-espresso">
                 {unpaid} {unpaid === 1 ? 'booking is' : 'bookings are'} waiting for payment.
               </p>
               <ButtonLink to="/dashboard/bookings" size="sm">Pay now</ButtonLink>

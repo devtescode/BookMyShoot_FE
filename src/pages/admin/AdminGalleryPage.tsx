@@ -107,11 +107,11 @@ export function AdminGalleryPage() {
       </div>
 
       <section className="rounded-2xl border border-line bg-white p-6 shadow-card">
-        <div onDragOver={(e) => { e.preventDefault(); setDragOver(true); }} onDragLeave={() => setDragOver(false)} onDrop={(e) => { e.preventDefault(); setDragOver(false); addFiles(e.dataTransfer.files); }} className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors ${dragOver ? 'border-champagne-400 bg-champagne-50' : 'border-ivory-300 bg-ivory-100/60'}`}>
+        <div onDragOver={(e) => { e.preventDefault(); setDragOver(true); }} onDragLeave={() => setDragOver(false)} onDrop={(e) => { e.preventDefault(); setDragOver(false); addFiles(e.dataTransfer.files); }} className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors ${dragOver ? 'border-champagne-400 bg-champagne-50' : 'border-line bg-cream'}`}>
           <UploadCloud className="h-10 w-10 text-champagne-600" />
           <p className="mt-4 font-medium text-charcoal">Drag & drop portfolio photos here</p>
           <p className="mt-1 text-xs text-muted">JPG, PNG or WebP up to 10MB each</p>
-          <label className="mt-5 cursor-pointer rounded-full bg-charcoal px-6 py-3 text-sm font-medium uppercase tracking-wide2 text-ivory-100 transition-colors hover:bg-charcoal-800">Choose files<input type="file" accept="image/*" multiple className="hidden" onChange={(e) => addFiles(e.target.files)} /></label>
+          <label className="mt-5 cursor-pointer rounded-full bg-terracotta px-6 py-3 text-sm font-medium uppercase tracking-wide2 text-white transition-colors hover:bg-terracotta-600">Choose files<input type="file" accept="image/*" multiple className="hidden" onChange={(e) => addFiles(e.target.files)} /></label>
         </div>
         {uploadError && <p className="mt-4 rounded-xl bg-error-light px-4 py-3 text-sm text-error-dark">{uploadError}</p>}
         {pending.length > 0 && (

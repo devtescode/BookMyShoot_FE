@@ -156,7 +156,7 @@ export function AdminPackagesPage() {
 
   const formFields = (f: FormState, set: (patch: Partial<FormState>) => void) => (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-line bg-ivory-50/60 p-4 sm:p-5">
+      <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-700">Shoot details</p>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
           <div>
@@ -228,19 +228,19 @@ export function AdminPackagesPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-line bg-ivory-50/60 p-4 sm:p-5">
+      <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-700">Display settings</p>
         <p className="mt-1 text-xs text-muted">Control where this shoot package appears on the website.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <label className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-4 transition-colors ${f.available ? 'border-champagne-300 bg-champagne-50/70' : 'border-line bg-white hover:bg-ivory-50'}`}>
-            <input type="checkbox" checked={f.available} onChange={(e) => set({ available: e.target.checked })} className="mt-0.5 h-4 w-4 rounded border-line accent-champagne-500" />
+          <label className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-4 transition-colors ${f.available ? 'border-terracotta/50 bg-blush-100' : 'border-line bg-white hover:bg-ivory-50'}`}>
+            <input type="checkbox" checked={f.available} onChange={(e) => set({ available: e.target.checked })} className="mt-0.5 h-4 w-4 rounded border-line accent-terracotta" />
             <div>
               <span className="flex items-center gap-2 text-sm font-medium text-charcoal">{f.available ? <Eye className="h-4 w-4 text-champagne-700" /> : <EyeOff className="h-4 w-4 text-muted" />}Available for booking</span>
               <span className="mt-1 block text-xs leading-relaxed text-muted">Show this package on the website and let customers book it.</span>
             </div>
           </label>
-          <label className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-4 transition-colors ${f.featured ? 'border-champagne-300 bg-champagne-50/70' : 'border-line bg-white hover:bg-ivory-50'}`}>
-            <input type="checkbox" checked={f.featured} onChange={(e) => set({ featured: e.target.checked })} className="mt-0.5 h-4 w-4 rounded border-line accent-champagne-500" />
+          <label className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-4 transition-colors ${f.featured ? 'border-terracotta/50 bg-blush-100' : 'border-line bg-white hover:bg-ivory-50'}`}>
+            <input type="checkbox" checked={f.featured} onChange={(e) => set({ featured: e.target.checked })} className="mt-0.5 h-4 w-4 rounded border-line accent-terracotta" />
             <div>
               <span className="flex items-center gap-2 text-sm font-medium text-charcoal"><Sparkles className="h-4 w-4 text-champagne-700" />Feature on homepage</span>
               <span className="mt-1 block text-xs leading-relaxed text-muted">Highlight this shoot in the homepage featured packages section.</span>
@@ -284,7 +284,7 @@ export function AdminPackagesPage() {
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-line bg-white shadow-card">
           <table className="w-full min-w-[760px] text-left text-sm">
-            <thead><tr className="border-b border-line bg-ivory-50/70 text-xs uppercase tracking-[0.14em] text-muted"><th className="px-6 py-4 font-semibold">Shoot type</th><th className="px-6 py-4 font-semibold">Price</th><th className="px-6 py-4 font-semibold">Session</th><th className="px-6 py-4 font-semibold">Display</th><th className="px-6 py-4 font-semibold text-right">Actions</th></tr></thead>
+            <thead><tr className="border-b border-line bg-cream/70 text-xs uppercase tracking-[0.14em] text-muted"><th className="px-6 py-4 font-semibold">Shoot type</th><th className="px-6 py-4 font-semibold">Price</th><th className="px-6 py-4 font-semibold">Session</th><th className="px-6 py-4 font-semibold">Display</th><th className="px-6 py-4 font-semibold text-right">Actions</th></tr></thead>
             <tbody className="divide-y divide-line">
               {(packages ?? []).map((p) => (
                 <tr key={p.id} className="hover:bg-ivory-100/60">

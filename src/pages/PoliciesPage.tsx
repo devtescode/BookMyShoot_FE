@@ -50,18 +50,18 @@ export function PoliciesPage() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div className="overflow-x-hidden bg-ivory">
+    <div className="overflow-x-hidden bg-cream text-espresso">
       <PageHero
         eyebrow="Policies"
         title={
           <>
-            Clear terms, <span className="italic font-light text-champagne-300">no surprises.</span>
+            Clear terms, <span className="italic font-light text-honey-300">no surprises.</span>
           </>
         }
         description="The practical details behind every booking — written plainly, so you can feel at ease. Last updated December 2026."
       />
 
-      <section className="bg-ivory py-20 sm:py-24 lg:py-28">
+      <section className="bg-cream py-20 sm:py-24 lg:py-28">
         <div className="container-app">
           <div className="mx-auto max-w-6xl">
             <motion.div
@@ -72,8 +72,8 @@ export function PoliciesPage() {
               className="mb-14 flex flex-col gap-6 border-b border-line pb-10 sm:mb-16 sm:flex-row sm:items-end sm:justify-between"
             >
               <div className="min-w-0">
-                <p className="eyebrow eyebrow-dark">The fine print, made human</p>
-                <h2 className="display-md mt-5 max-w-2xl text-charcoal">
+                <p className="eyebrow-dark">The fine print, made human</p>
+                <h2 className="display-md mt-5 max-w-2xl text-espresso">
                   A considered approach <span className="italic font-light">to every detail.</span>
                 </h2>
               </div>
@@ -96,10 +96,10 @@ export function PoliciesPage() {
                   >
                     <div className="min-w-0">
                       <div className="flex items-start gap-4 lg:block">
-                        <span className="mt-1 block font-sans text-xs font-medium tracking-[0.2em] text-champagne-600">
+                        <span className="mt-1 block font-sans text-xs font-medium tracking-[0.2em] text-terracotta">
                           {number}
                         </span>
-                        <h2 className="font-display text-3xl font-light leading-tight tracking-tight text-charcoal sm:text-[2rem] lg:mt-5">
+                        <h2 className="font-display text-3xl font-light leading-tight tracking-tight text-espresso sm:text-[2rem] lg:mt-5">
                           {s.title}
                         </h2>
                       </div>
@@ -108,8 +108,8 @@ export function PoliciesPage() {
                     <div className="min-w-0 max-w-2xl">
                       <div className="space-y-5 text-[15px] leading-relaxed text-charcoal-700">
                         {s.title === 'Cancellation & Refunds' && settings?.cancellation_policy && (
-                          <p className="border-l border-champagne-400/60 bg-ivory-50 px-5 py-4 text-[15px] italic leading-relaxed text-charcoal-800">
-                            <span className="mr-2 font-sans text-xs font-medium uppercase tracking-[0.18em] not-italic text-champagne-600">
+                          <p className="rounded-r-2xl border-l-2 border-terracotta bg-blush-100 px-5 py-4 text-[15px] italic leading-relaxed text-espresso">
+                            <span className="mr-2 font-sans text-xs font-medium uppercase tracking-[0.18em] not-italic text-terracotta">
                               Studio policy
                             </span>
                             {settings.cancellation_policy}
@@ -130,10 +130,10 @@ export function PoliciesPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-14 flex flex-col items-start justify-between gap-6 border border-line bg-white/70 px-6 py-8 sm:mt-16 sm:flex-row sm:items-center sm:px-10 sm:py-9"
+              className="mt-14 flex flex-col items-start justify-between gap-6 rounded-3xl border border-line bg-white px-6 py-8 shadow-card sm:mt-16 sm:flex-row sm:items-center sm:px-10 sm:py-9"
             >
               <div>
-                <p className="eyebrow eyebrow-dark">Need clarity?</p>
+                <p className="eyebrow-dark">Need clarity?</p>
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-[15px]">
                   If you have a question about a booking, payment, or how your photographs are handled, we’ll give you a straight answer.
                 </p>

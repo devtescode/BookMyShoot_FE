@@ -198,7 +198,7 @@ export function AdminAnalyticsPage() {
         {kpis.map((s) => (
           <div
             key={s.label}
-            className="min-w-0 rounded-xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(16,16,16,0.05)] sm:p-5"
+            className="min-w-0 rounded-xl border border-line bg-white p-4 shadow-card sm:p-5"
           >
             <div className="flex items-start justify-between gap-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-ivory-100 text-charcoal-600 ring-1 ring-line">
@@ -213,7 +213,7 @@ export function AdminAnalyticsPage() {
         ))}
       </div>
 
-      <section className="min-w-0 rounded-xl border border-line bg-white shadow-[0_1px_2px_rgba(16,16,16,0.05)]">
+      <section className="min-w-0 rounded-xl border border-line bg-white shadow-card">
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2">
             <BarChart3 className="h-4 w-4 shrink-0 text-champagne-600" aria-hidden="true" />
@@ -237,7 +237,7 @@ export function AdminAnalyticsPage() {
                   {m.count > 0 ? m.count : ''}
                 </span>
                 <div
-                  className={`w-full rounded-t-sm bg-charcoal ${barTransition}`}
+                  className={`w-full rounded-t-sm bg-terracotta ${barTransition}`}
                   style={{ height: `${Math.max(4, (m.count / maxMonthly) * 120)}px` }}
                   title={`${m.count} booking${m.count === 1 ? '' : 's'}`}
                 />
@@ -254,7 +254,7 @@ export function AdminAnalyticsPage() {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-line bg-white shadow-[0_1px_2px_rgba(16,16,16,0.05)]">
+      <section className="overflow-hidden rounded-xl border border-line bg-white shadow-card">
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5">
           <h2 className="text-[13px] font-semibold tracking-tight text-charcoal">Popular packages</h2>
           {popularPackages.length > 0 && (
@@ -302,7 +302,7 @@ export function AdminAnalyticsPage() {
         </div>
       </section>
 
-      <section className="min-w-0 rounded-xl border border-line bg-white shadow-[0_1px_2px_rgba(16,16,16,0.05)]">
+      <section className="min-w-0 rounded-xl border border-line bg-white shadow-card">
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5">
           <h2 className="text-[13px] font-semibold tracking-tight text-charcoal">Booking status distribution</h2>
           <span className="shrink-0 text-xs font-medium uppercase tracking-wide2 text-muted tabular-nums">
@@ -318,7 +318,7 @@ export function AdminAnalyticsPage() {
               </div>
               <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-ivory-200">
                 <div
-                  className={`h-full rounded-full bg-charcoal ${barTransition}`}
+                  className={`h-full rounded-full bg-terracotta ${barTransition}`}
                   style={{ width: `${(count / Math.max(all.length, 1)) * 100}%` }}
                 />
               </div>

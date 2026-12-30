@@ -200,7 +200,7 @@ export function AdminOverviewPage() {
               initial={reduceMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: reduceMotion ? 0 : i * 0.04, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="min-w-0 rounded-xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(16,16,16,0.05)] sm:p-5"
+              className="min-w-0 rounded-xl border border-line bg-white p-4 shadow-card sm:p-5"
             >
               <div className="flex items-start justify-between gap-2">
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-ivory-100 text-charcoal-600 ring-1 ring-line">
@@ -219,7 +219,7 @@ export function AdminOverviewPage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="min-w-0 rounded-xl border border-line bg-white shadow-[0_1px_2px_rgba(16,16,16,0.05)]">
+        <section className="min-w-0 rounded-xl border border-line bg-white shadow-card">
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5">
             <div className="flex min-w-0 items-center gap-2">
               <TrendingUp className="h-4 w-4 shrink-0 text-champagne-600" aria-hidden="true" />
@@ -240,7 +240,7 @@ export function AdminOverviewPage() {
                     {m.total > 0 ? formatPrice(m.total) : ''}
                   </span>
                   <div
-                    className={`w-full rounded-t-sm bg-champagne-400 ${barTransition}`}
+                    className={`w-full rounded-t-sm bg-terracotta ${barTransition}`}
                     style={{ height: `${Math.max(4, (m.total / maxMonthly) * 120)}px` }}
                     title={formatPrice(m.total)}
                   />
@@ -257,7 +257,7 @@ export function AdminOverviewPage() {
           </div>
         </section>
 
-        <section className="min-w-0 rounded-xl border border-line bg-white shadow-[0_1px_2px_rgba(16,16,16,0.05)]">
+        <section className="min-w-0 rounded-xl border border-line bg-white shadow-card">
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5">
             <h2 className="text-[13px] font-semibold tracking-tight text-charcoal">Booking status distribution</h2>
             <span className="shrink-0 text-xs font-medium uppercase tracking-wide2 text-muted tabular-nums">
@@ -273,7 +273,7 @@ export function AdminOverviewPage() {
                 </div>
                 <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-ivory-200">
                   <div
-                    className={`h-full rounded-full bg-charcoal ${barTransition}`}
+                    className={`h-full rounded-full bg-terracotta ${barTransition}`}
                     style={{ width: `${(count / Math.max(all.length, 1)) * 100}%` }}
                   />
                 </div>
@@ -290,7 +290,7 @@ export function AdminOverviewPage() {
       {bLoading ? (
         <TableSkeleton rows={3} />
       ) : (
-        <section className="overflow-hidden rounded-xl border border-line bg-white shadow-[0_1px_2px_rgba(16,16,16,0.05)]">
+        <section className="overflow-hidden rounded-xl border border-line bg-white shadow-card">
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5">
             <h2 className="text-[13px] font-semibold tracking-tight text-charcoal">Recent bookings</h2>
             <Link
@@ -341,7 +341,7 @@ export function AdminOverviewPage() {
       {pLoading ? (
         <TableSkeleton rows={3} />
       ) : (
-        <section className="overflow-hidden rounded-xl border border-line bg-white shadow-[0_1px_2px_rgba(16,16,16,0.05)]">
+        <section className="overflow-hidden rounded-xl border border-line bg-white shadow-card">
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5">
             <h2 className="text-[13px] font-semibold tracking-tight text-charcoal">Recent transactions</h2>
             <Link

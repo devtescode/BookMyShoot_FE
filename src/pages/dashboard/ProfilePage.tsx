@@ -174,9 +174,9 @@ export function ProfilePage() {
   const done = checks.filter(([, ok]) => ok).length;
 
   return (
-    <div className="mx-auto w-full max-w-5xl">
-      <header className="overflow-hidden rounded bg-white shadow-sm">
-        <div className="relative h-36 overflow-hidden bg-ink sm:h-48">
+    <div className="mx-auto w-full max-w-5xl space-y-6">
+      <header className="overflow-hidden rounded-3xl border border-line bg-white shadow-card">
+        <div className="relative h-36 overflow-hidden bg-espresso sm:h-48">
           {showPhoto && <img src={src} alt="" className="h-full w-full scale-125 object-cover opacity-40 blur-xl" />}
           <h1 className="absolute left-6 top-6 font-display text-3xl font-light text-ivory-50 sm:left-8">Profile</h1>
         </div>
@@ -185,7 +185,7 @@ export function ProfilePage() {
           <label
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => { e.preventDefault(); pickPhoto(e.dataTransfer.files[0]); }}
-            className="relative -mt-16 h-32 w-32 shrink-0 cursor-pointer rounded-full bg-ivory-200 ring-4 ring-white focus-within:outline focus-within:outline-2 focus-within:outline-champagne-400 sm:h-40 sm:w-40"
+            className="relative -mt-16 h-32 w-32 shrink-0 cursor-pointer rounded-full bg-ivory-200 ring-4 ring-white focus-within:outline focus-within:outline-2 focus-within:outline-terracotta sm:h-40 sm:w-40"
           >
             <input
               type="file"
@@ -239,12 +239,12 @@ export function ProfilePage() {
       </header>
 
       {done < checks.length && (
-        <section aria-label="Profile completion" className="rounded-3xl bg-champagne-100 p-5 sm:p-6">
+        <section aria-label="Profile completion" className="rounded-3xl border border-blush-300 bg-blush p-5 sm:p-6">
           <p className="font-display text-xl text-charcoal">{done} of {checks.length} profile details saved</p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {checks.map(([label, ok]) => (
               <li key={label} className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm text-charcoal">
-                {ok ? <Check className="h-4 w-4 text-success-dark" aria-hidden="true" /> : <Plus className="h-4 w-4 text-champagne-700" aria-hidden="true" />}
+                {ok ? <Check className="h-4 w-4 text-success-dark" aria-hidden="true" /> : <Plus className="h-4 w-4 text-terracotta" aria-hidden="true" />}
                 {label}<span className="sr-only">{ok ? ', added' : ', missing'}</span>
               </li>
             ))}
@@ -252,7 +252,7 @@ export function ProfilePage() {
         </section>
       )}
 
-      <section aria-labelledby="details-heading" className="rounded bg-white p-5 shadow-sm sm:p-8">
+      <section aria-labelledby="details-heading" className="rounded-3xl border border-line bg-white p-5 shadow-card sm:p-8">
         <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
           <div>
             <h2 id="details-heading" className="font-display text-2xl font-light text-charcoal">Your details</h2>
@@ -289,10 +289,10 @@ export function ProfilePage() {
       {saved && !dirty && <Notice tone="success" message="Your profile has been saved." />}
 
       {dirty && (
-        <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ink p-4 text-ivory-100 shadow-luxury">
+        <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4 text-espresso shadow-card-hover">
           <p role="status" className="text-sm">You have unsaved changes.</p>
           <div className="flex gap-3">
-            <Button variant="outline-light" size="sm" onClick={() => setConfirmReset(true)} disabled={saving}>Discard</Button>
+            <Button variant="secondary" size="sm" onClick={() => setConfirmReset(true)} disabled={saving}>Discard</Button>
             <Button size="sm" onClick={save} loading={saving} disabled={saving}>Save changes</Button>
           </div>
         </div>

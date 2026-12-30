@@ -33,7 +33,7 @@ const TABS: { key: 'all' | BookingStatus; label: string }[] = [
 const PAGE_SIZE = 5;
 const ACTIVE = ['pending', 'awaiting_payment', 'confirmed'];
 const field =
-  'h-12 min-w-0 appearance-none rounded-xl border border-line bg-white px-4 text-base font-normal text-charcoal outline-none transition-colors focus-visible:border-champagne-400 focus-visible:ring-2 focus-visible:ring-champagne-400/30 sm:text-sm';
+  'h-12 min-w-0 appearance-none rounded-xl border border-line bg-white px-4 text-base font-normal text-espresso outline-none transition-colors focus:border-terracotta focus:ring-2 focus:ring-terracotta/20 focus-visible:border-terracotta focus-visible:ring-2 focus-visible:ring-terracotta/20 sm:text-sm';
 
 // Local calendar date (toISOString() is UTC and can be a day off).
 function localToday() {
@@ -243,9 +243,22 @@ export function BookingsPage() {
     }
   };
 
+  const [specialRequestPage, setSpecialRequestPage] = useState(1);
+
+const SPECIAL_REQUESTS_PER_PAGE = 4;
+
+const totalSpecialRequestPages = Math.ceil(
+  (specialRequests?.length ?? 0) / SPECIAL_REQUESTS_PER_PAGE
+);
+
+const paginatedSpecialRequests = (specialRequests ?? []).slice(
+  (specialRequestPage - 1) * SPECIAL_REQUESTS_PER_PAGE,
+  specialRequestPage * SPECIAL_REQUESTS_PER_PAGE
+);
+
   const noticeStyles = {
     success: 'border-success/30 bg-success-light text-success-dark',
-    info: 'border-champagne-300 bg-champagne-50 text-charcoal',
+    info: 'border-blush-300 bg-blush-100 text-espresso',
     error: 'border-error/20 bg-error-light text-error-dark',
   };
 
@@ -264,18 +277,18 @@ export function BookingsPage() {
       )}
 
       <div ref={listTop} className="scroll-mt-6 space-y-4">
-        <div className="grid grid-cols-3 gap-1 rounded-2xl bg-ivory-200 p-1 sm:rounded-full">
+        <div className="grid grid-cols-3 gap-1 rounded-2xl border border-line bg-white p-1 sm:rounded-full">
           {([
-            { key: 'upcoming', label: 'Upcoming', count: counts.upcoming, active: 'bg-ink text-ivory-100 shadow-sm' },
-            { key: 'completed', label: 'Completed', count: counts.completed, active: 'bg-charcoal text-ivory-100 shadow-sm' },
-            { key: 'past', label: 'Past & cancelled', count: counts.past, active: 'bg-charcoal text-ivory-100 shadow-sm' },
+            { key: 'upcoming', label: 'Upcoming', count: counts.upcoming, active: 'bg-blush text-espresso shadow-sm' },
+            { key: 'completed', label: 'Completed', count: counts.completed, active: 'bg-blush text-espresso shadow-sm' },
+            { key: 'past', label: 'Past & cancelled', count: counts.past, active: 'bg-blush text-espresso shadow-sm' },
           ] as const).map((v) => (
             <button
               key={v.key}
               type="button"
               aria-pressed={view === v.key}
               onClick={() => showView(v.key)}
-              className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-400 sm:rounded-full ${view === v.key ? v.active : 'text-charcoal hover:bg-white/80'}`}
+              className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta sm:rounded-full ${view === v.key ? v.active : 'text-charcoal hover:bg-white/80'}`}
             >
               <span>{v.label}</span>
               <span className={`inline-flex min-w-[1.35rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold ${view === v.key ? 'bg-white/20 text-current' : 'bg-white text-charcoal-600'}`}>
@@ -301,7 +314,7 @@ export function BookingsPage() {
           <input type="date" aria-label="Filter by date" value={dateFilter} onChange={(e) => { setDateFilter(e.target.value); setPage(1); }} className={field} />
         </div>
         {(specialRequests?.length ?? 0) > 0 && (
-          <a href="#special-requests" className="inline-block text-sm text-champagne-700 underline underline-offset-4">
+          <a href="#special-requests" className="inline-block text-sm text-terracotta underline underline-offset-4">
             See your {specialRequests?.length} special {specialRequests?.length === 1 ? 'request' : 'requests'}
           </a>
         )}
@@ -347,34 +360,34 @@ export function BookingsPage() {
         </div>
       ) : (
         <>
-            <ul className="space-y-2">
-              {visible.map((b) => {
-                const isDone = b.booking_status === 'completed';
-                const imageUrl = b.packages?.cover_image_url ?? null;
-                const openPhoto = () => {
-                  if (!imageUrl) return;
-                  setPhotoViewer({
-                    index: 0,
-                    images: [{
-                      id: b.id,
-                      title: b.packages?.name ?? 'Photoshoot',
-                      caption: `${formatDate(b.booking_date)} · ${formatTime(b.start_time)} - ${formatTime(b.end_time)} · Ref ${b.booking_reference}`,
-                      image_url: imageUrl,
-                      category_id: null,
-                      featured: false,
-                      sort_order: 0,
-                      created_at: b.created_at,
-                    }],
-                  });
-                };
-                return (
+          <ul className="space-y-2">
+            {visible.map((b) => {
+              const isDone = b.booking_status === 'completed';
+              const imageUrl = b.packages?.cover_image_url ?? null;
+              const openPhoto = () => {
+                if (!imageUrl) return;
+                setPhotoViewer({
+                  index: 0,
+                  images: [{
+                    id: b.id,
+                    title: b.packages?.name ?? 'Photoshoot',
+                    caption: `${formatDate(b.booking_date)} · ${formatTime(b.start_time)} - ${formatTime(b.end_time)} · Ref ${b.booking_reference}`,
+                    image_url: imageUrl,
+                    category_id: null,
+                    featured: false,
+                    sort_order: 0,
+                    created_at: b.created_at,
+                  }],
+                });
+              };
+              return (
                 <li key={b.id} className={`group flex flex-col overflow-hidden rounded-md border bg-white shadow transition-shadow duration-300 hover:shadow-luxury sm:flex-row ${isDone ? 'border-success/25 ring-1 ring-success/10' : 'border-line'}`}>
                   <div className="relative h-52 shrink-0 overflow-hidden bg-ivory-200 sm:h-auto sm:w-60">
                     {imageUrl ? (
                       <button
                         type="button"
                         onClick={openPhoto}
-                        className="absolute inset-0 block h-full w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-champagne-400"
+                        className="absolute inset-0 block h-full w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-terracotta"
                         aria-label={`View photo for ${b.packages?.name ?? 'this booking'}`}
                       >
                         <img src={imageUrl} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
@@ -406,7 +419,7 @@ export function BookingsPage() {
                   <div className="min-w-0 flex-1 p-5 sm:p-6">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne-700">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-terracotta">
                           {isDone ? 'Completed photoshoot' : 'Photoshoot booking'}
                         </p>
                         <h3 className="mt-1 font-display text-2xl font-light leading-tight text-charcoal sm:text-[1.7rem]">{b.packages?.name ?? 'Photoshoot'}</h3>
@@ -470,8 +483,9 @@ export function BookingsPage() {
                     {payError?.id === b.id && <p role="alert" className="mt-2 text-sm text-error-dark">{payError.text}</p>}
                   </div>
                 </li>
-              );})}
-            </ul>
+              );
+            })}
+          </ul>
 
           <nav aria-label="Booking pages" className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted" aria-live="polite">
@@ -492,7 +506,7 @@ export function BookingsPage() {
                         aria-label={`Page ${n}`}
                         aria-current={n === current ? 'page' : undefined}
                         onClick={() => goToPage(n)}
-                        className={`h-11 w-11 rounded-full text-sm ${n === current ? 'bg-ink text-ivory-100' : 'text-charcoal hover:bg-ivory-200'}`}
+                        className={`h-11 w-11 rounded-full text-sm ${n === current ? 'bg-terracotta font-semibold text-white' : 'text-espresso hover:bg-blush-100'}`}
                       >
                         {n}
                       </button>
@@ -508,57 +522,134 @@ export function BookingsPage() {
       )}
 
       {(specialRequests?.length ?? 0) > 0 && (
-        <section id="special-requests" className="scroll-mt-6">
-          <h2 className="border-b border-charcoal pb-3 font-display text-2xl font-light text-charcoal">Special requests</h2>
-          <ul>
-            {specialRequests?.map((r) => (
-              <li key={r.id} className="flex gap-4 border-b border-line py-5">
-                {r.reference_image_url && (
-                  <button
-                    type="button"
-                    onClick={() => setPhotoViewer({
-                      index: 0,
-                      images: [{
-                        id: r.id,
-                        title: r.shoot_type,
-                        caption: r.preferred_date ? `Special request · ${formatDate(r.preferred_date)}` : 'Special request reference image',
-                        image_url: r.reference_image_url!,
-                        category_id: null,
-                        featured: false,
-                        sort_order: 0,
-                        created_at: r.created_at,
-                      }],
-                    })}
-                    className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-ivory-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-400"
-                    aria-label={`View reference image for ${r.shoot_type}`}
-                  >
-                    <img src={r.reference_image_url} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                    <span className="absolute inset-0 flex items-center justify-center bg-charcoal-950/0 transition-colors group-hover:bg-charcoal-950/20">
-                      <Images className="h-4 w-4 text-white opacity-0 transition-opacity group-hover:opacity-100" />
-                    </span>
-                  </button>
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap justify-between gap-2">
-                    <h3 className="font-display text-xl text-charcoal">{r.shoot_type}</h3>
-                    <p className="font-display text-xl text-charcoal">
-                      {r.quoted_price_pence != null ? formatPrice(r.quoted_price_pence, r.currency) : 'Awaiting quote'}
-                    </p>
-                  </div>
-                  <p className="text-sm capitalize text-champagne-700">{r.status.replace(/_/g, ' ')}</p>
-                  <p className="text-sm text-muted">{r.preferred_date ? formatDate(r.preferred_date) : 'No date requested'}</p>
-                  <p className="mt-2 line-clamp-2 text-sm text-muted">{r.description}</p>
-                  {r.admin_note && <p className="mt-2 text-sm text-charcoal">Studio reply: {r.admin_note}</p>}
-                  {r.status === 'accepted' && !r.admin_note && (
-                    <p className="mt-2 text-sm text-success-dark">Accepted. The studio will be in touch to arrange the booking.</p>
+        <section id="special-requests" className="scroll-mt-6 space-y-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-lg font-semibold text-charcoal">Special requests</h2>
+            <p className="text-sm text-muted">{specialRequests?.length} sent</p>
+          </div>
+
+          <ul className="grid gap-3 lg:grid-cols-2">
+            {paginatedSpecialRequests.map((r) => {
+              const step = ['pending', 'quoted', 'accepted', 'completed'].indexOf(r.status);
+              const tone =
+                r.status === 'quoted' ? 'bg-champagne-400 text-ink'
+                  : r.status === 'accepted' || r.status === 'completed' ? 'bg-success-light text-success-dark'
+                    : r.status === 'declined' ? 'bg-error-light text-error-dark'
+                      : 'bg-ivory-200 text-charcoal';
+
+              return (
+                <li key={r.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white shadow-card">
+                  {r.reference_image_url && (
+                    <button
+                      type="button"
+                      onClick={() => setPhotoViewer({
+                        index: 0,
+                        images: [{
+                          id: r.id,
+                          title: r.shoot_type,
+                          caption: r.preferred_date ? `Special request · ${formatDate(r.preferred_date)}` : 'Special request reference image',
+                          image_url: r.reference_image_url!,
+                          category_id: null,
+                          featured: false,
+                          sort_order: 0,
+                          created_at: r.created_at,
+                        }],
+                      })}
+                      aria-label={`View reference image for ${r.shoot_type}`}
+                      className="group relative block h-40 w-full overflow-hidden bg-ivory-200 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-terracotta"
+                    >
+                      <img src={r.reference_image_url} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
+                      <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-charcoal shadow-card">
+                        <Images className="h-3.5 w-3.5" aria-hidden="true" /> View photo
+                      </span>
+                    </button>
                   )}
-                </div>
-              </li>
-            ))}
+
+                  <div className="flex flex-1 flex-col p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="min-w-0 break-words text-base font-semibold text-charcoal">{r.shoot_type}</h3>
+                      <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold capitalize ${tone}`}>
+                        {r.status === 'closed' ? 'Withdrawn' : r.status.replace(/_/g, ' ')}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm text-muted">
+                      {r.preferred_date ? formatDate(r.preferred_date) : 'No date requested'}
+                    </p>
+                    <p className="mt-2 line-clamp-2 break-words text-sm text-charcoal">{r.description}</p>
+
+                    {r.admin_note && (
+                      <div className="mt-3 rounded-2xl rounded-tl-sm bg-ivory-100 p-3 text-sm text-charcoal">
+                        <p className="text-xs font-semibold text-terracotta">Studio reply</p>
+                        <p className="mt-0.5 break-words">{r.admin_note}</p>
+                      </div>
+                    )}
+                    {r.status === 'accepted' && !r.admin_note && (
+                      <p className="mt-3 text-sm text-success-dark">The studio will be in touch to arrange the booking.</p>
+                    )}
+
+                    <div className="mt-auto pt-4">
+                      {step >= 0 && (
+                        <ol aria-label="Progress" className="mb-3 grid grid-cols-4 gap-1">
+                          {['Sent', 'Quoted', 'Accepted', 'Done'].map((label, i) => (
+                            <li key={label} aria-current={i === step ? 'step' : undefined} className={`text-xs ${i <= step ? 'font-semibold text-charcoal' : 'text-muted'}`}>
+                              <span className={`mb-1 block h-1.5 rounded-full ${i <= step ? 'bg-champagne-400' : 'bg-ivory-200'}`} />
+                              {label}
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                      <div className="flex items-center justify-between rounded-xl bg-ivory-100 px-3 py-2">
+                        <span className="text-sm text-muted">Quote</span>
+                        <span className="text-base font-semibold text-charcoal">
+                          {r.quoted_price_pence != null ? formatPrice(r.quoted_price_pence, r.currency) : 'Awaiting quote'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
+          {totalSpecialRequestPages > 1 && (
+  <div className="flex flex-col items-center justify-between gap-3 border-t border-line pt-4 sm:flex-row">
+    <p className="text-sm text-muted">
+      Showing {(specialRequestPage - 1) * SPECIAL_REQUESTS_PER_PAGE + 1}
+      {' – '}
+      {Math.min(
+        specialRequestPage * SPECIAL_REQUESTS_PER_PAGE,
+        specialRequests?.length ?? 0
+      )}
+      {' of '}
+      {specialRequests?.length ?? 0} special requests
+    </p>
+
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        disabled={specialRequestPage === 1}
+        onClick={() => setSpecialRequestPage((p) => p - 1)}
+        className="rounded-xl border border-line bg-white px-4 py-2 text-sm font-medium text-charcoal transition hover:bg-ivory-100 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        Previous
+      </button>
+
+      <span className="px-2 text-sm font-medium text-charcoal">
+        {specialRequestPage} / {totalSpecialRequestPages}
+      </span>
+
+      <button
+        type="button"
+        disabled={specialRequestPage === totalSpecialRequestPages}
+        onClick={() => setSpecialRequestPage((p) => p + 1)}
+        className="rounded-xl border border-line bg-white px-4 py-2 text-sm font-medium text-charcoal transition hover:bg-ivory-100 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+)}
         </section>
       )}
-
       <Modal
         open={Boolean(instructionsFor)}
         onClose={() => setInstructionsFor(null)}
@@ -581,7 +672,7 @@ export function BookingsPage() {
               <div className="space-y-4 text-sm text-charcoal-700">
                 <p>{reason}</p>
                 {d?.hosted_url && (
-                  <a className="inline-flex text-champagne-700 underline underline-offset-4" href={d.hosted_url} target="_blank" rel="noreferrer">
+                  <a className="inline-flex text-terracotta underline underline-offset-4" href={d.hosted_url} target="_blank" rel="noreferrer">
                     Open Stripe checkout page
                   </a>
                 )}
@@ -602,7 +693,7 @@ export function BookingsPage() {
                   ? formatPrice(amountPence, currency)
                   : null;
                 return (
-                  <div className="rounded-2xl border border-line bg-ivory-50 p-4">
+                  <div className="rounded-2xl border border-blush-300 bg-blush-100 p-4">
                     <dl className="grid gap-3 sm:grid-cols-2">
                       <div><dt className="text-xs uppercase tracking-wide2 text-muted">Amount</dt><dd className="mt-1 font-medium text-charcoal">{amountText ?? 'See Stripe instructions'}</dd></div>
                       <div><dt className="text-xs uppercase tracking-wide2 text-muted">Reference</dt><dd className="mt-1 font-mono font-medium text-charcoal break-all">{ins.reference ?? '—'}</dd></div>
@@ -640,7 +731,7 @@ export function BookingsPage() {
                 <p className="text-charcoal-700">No bank address details were returned yet. Please use the Stripe checkout page to view the full instructions.</p>
               )}
               {ins.hosted_instructions_url && (
-                <a className="inline-flex text-champagne-700 underline underline-offset-4" href={ins.hosted_instructions_url} target="_blank" rel="noreferrer">
+                <a className="inline-flex text-terracotta underline underline-offset-4" href={ins.hosted_instructions_url} target="_blank" rel="noreferrer">
                   View instructions on Stripe
                 </a>
               )}

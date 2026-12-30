@@ -25,9 +25,9 @@ const STATUS_OPTIONS: { value: SpecialRequestStatus; label: string }[] = [
 ];
 
 const statusClasses: Record<SpecialRequestStatus, string> = {
-  pending: 'bg-amber-50 text-amber-700 ring-amber-200',
-  quoted: 'bg-blue-50 text-blue-700 ring-blue-200',
-  accepted: 'bg-success-light text-success-dark ring-green-200',
+  pending: 'bg-amber-50 text-amber-800 ring-amber-200',
+  quoted: 'bg-blush-100 text-terracotta-700 ring-blush-300',
+  accepted: 'bg-success-light text-success-dark ring-success/30',
   declined: 'bg-error-light text-error-dark ring-red-200',
   closed: 'bg-ivory-200 text-charcoal-700 ring-line',
   completed: 'bg-champagne-100 text-champagne-800 ring-champagne-200',
@@ -228,7 +228,7 @@ export function AdminSpecialRequestsPage() {
 
   const stats = [
     { label: 'All requests', value: counts.all, icon: Star, tone: 'bg-ivory-100 text-charcoal', filter: 'all' as const },
-    { label: 'Pending', value: counts.pending, icon: Hourglass, tone: 'bg-amber-50 text-amber-700', filter: 'pending' as const },
+    { label: 'Pending', value: counts.pending, icon: Hourglass, tone: 'bg-amber-50 text-amber-800', filter: 'pending' as const },
     { label: 'Accepted', value: counts.accepted, icon: CircleCheck, tone: 'bg-success-light text-success-dark', filter: 'accepted' as const },
     { label: 'Completed', value: counts.completed, icon: BadgeCheck, tone: 'bg-champagne-100 text-champagne-800', filter: 'completed' as const },
   ];
@@ -255,7 +255,7 @@ export function AdminSpecialRequestsPage() {
             <button
               key={s.label}
               onClick={() => setFilter(s.filter)}
-              className={`flex items-center gap-4 rounded-2xl border p-4 text-left shadow-card transition-all ${active ? 'border-champagne-400 ring-1 ring-champagne-300' : 'border-line bg-white hover:border-champagne-300'}`}
+              className={`flex items-center gap-4 rounded-2xl border p-4 text-left shadow-card transition-all ${active ? 'border-terracotta/50 bg-blush-100 ring-1 ring-terracotta/20' : 'border-line bg-white hover:border-champagne-300'}`}
             >
               <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${s.tone}`}><Icon className="h-5 w-5" /></span>
               <span className="min-w-0">
@@ -273,7 +273,7 @@ export function AdminSpecialRequestsPage() {
             <button
               key={v}
               onClick={() => setFilter(v)}
-              className={`rounded-full px-3.5 py-2 text-xs font-semibold uppercase tracking-wide2 transition-all ${filter === v ? 'bg-charcoal text-ivory-100 shadow-sm' : 'border border-line bg-ivory-50 text-charcoal-700 hover:border-champagne-300 hover:bg-white'}`}
+              className={`rounded-full px-3.5 py-2 text-xs font-semibold uppercase tracking-wide2 transition-all ${filter === v ? 'bg-blush text-espresso shadow-sm' : 'border border-line bg-ivory-50 text-charcoal-700 hover:border-champagne-300 hover:bg-white'}`}
             >
               {v === 'all' ? 'All' : STATUS_OPTIONS.find((s) => s.value === v)?.label}
             </button>
@@ -286,7 +286,7 @@ export function AdminSpecialRequestsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name, email, shoot..."
-            className="min-h-11 w-full rounded-full border border-line bg-ivory-50 py-2.5 pl-10 pr-4 text-sm text-charcoal placeholder:text-muted/70 focus:border-champagne-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-champagne-200"
+            className="min-h-11 w-full rounded-full border border-line bg-ivory-50 py-2.5 pl-10 pr-4 text-sm text-charcoal placeholder:text-muted/70 focus:border-terracotta focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta/20"
             aria-label="Search special requests by name"
           />
         </div>
@@ -307,7 +307,7 @@ export function AdminSpecialRequestsPage() {
                 tabIndex={0}
                 onClick={() => open(r)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(r); } }}
-                className={`flex cursor-pointer flex-col gap-4 rounded-2xl border p-4 text-left shadow-card transition-all sm:flex-row sm:p-5 ${selected?.id === r.id ? 'border-champagne-400 bg-champagne-50/30 ring-1 ring-champagne-300' : 'border-line bg-white hover:border-champagne-300'}`}
+                className={`flex cursor-pointer flex-col gap-4 rounded-2xl border p-4 text-left shadow-card transition-all sm:flex-row sm:p-5 ${selected?.id === r.id ? 'border-terracotta/50 bg-blush-100 ring-1 ring-terracotta/20' : 'border-line bg-white hover:border-champagne-300'}`}
               >
                 <div className="h-44 w-full shrink-0 overflow-hidden rounded-xl bg-ivory-100 ring-1 ring-line sm:h-24 sm:w-24">
                   {r.reference_image_url ? (
@@ -319,7 +319,7 @@ export function AdminSpecialRequestsPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
                     <div className="flex min-w-0 items-start gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-charcoal text-xs font-semibold text-champagne-300">{initials(r)}</span>
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blush text-xs font-semibold text-terracotta-700">{initials(r)}</span>
                       <div className="min-w-0">
                         <p className="font-display text-lg font-semibold text-charcoal">{r.shoot_type}</p>
                         <p className="mt-1 text-xs text-muted">{customerName(r)} · {formatDateTime(r.created_at)}</p>
@@ -412,7 +412,7 @@ export function AdminSpecialRequestsPage() {
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Customer profile</p>
                     <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${hasProfile(selected) ? 'bg-success-light text-success-dark' : 'bg-ivory-200 text-charcoal-600'}`}>
-                      <span className={`h-1.5 w-1.5 rounded-full ${hasProfile(selected) ? 'bg-green-500' : 'bg-charcoal-300'}`} />
+                      <span className={`h-1.5 w-1.5 rounded-full ${hasProfile(selected) ? 'bg-success' : 'bg-charcoal-300'}`} />
                       {hasProfile(selected) ? 'Profile added' : 'No profile details'}
                     </span>
                   </div>
@@ -490,7 +490,7 @@ export function AdminSpecialRequestsPage() {
                       <p className="mt-1 text-xs text-muted">Message the customer about this request. They see replies in their dashboard.</p>
                     </div>
                     {(unreadSummary?.byRequest?.[selected.id] ?? 0) > 0 && (
-                      <span className="inline-flex items-center rounded-full bg-charcoal px-2.5 py-1 text-xs font-semibold text-ivory-100">
+                      <span className="inline-flex items-center rounded-full bg-blush px-2.5 py-1 text-xs font-semibold text-espresso">
                         {unreadSummary!.byRequest[selected.id]} unread
                       </span>
                     )}
@@ -526,13 +526,13 @@ export function AdminSpecialRequestsPage() {
                           value={quotePrice}
                           onChange={(e) => setQuotePrice(e.target.value)}
                           placeholder="150.00"
-                          className="min-h-11 w-full rounded-xl border border-line bg-white py-2.5 pl-11 pr-4 text-sm focus:border-champagne-400 focus:outline-none focus:ring-2 focus:ring-champagne-200"
+                          className="min-h-11 w-full rounded-xl border border-line bg-white py-2.5 pl-11 pr-4 text-sm focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20"
                         />
                       </div>
                     </div>
                     <div>
                       <label className="mb-2 block text-sm font-medium text-charcoal">Status</label>
-                      <select value={status} onChange={(e) => setStatus(e.target.value as SpecialRequestStatus)} className="min-h-11 w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm focus:border-champagne-400 focus:outline-none focus:ring-2 focus:ring-champagne-200">
+                      <select value={status} onChange={(e) => setStatus(e.target.value as SpecialRequestStatus)} className="min-h-11 w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20">
                         {STATUS_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                       </select>
                     </div>
@@ -543,7 +543,7 @@ export function AdminSpecialRequestsPage() {
                         onChange={(e) => setAdminNote(e.target.value)}
                         rows={4}
                         placeholder="Add quote details, availability, or next steps..."
-                        className="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm focus:border-champagne-400 focus:outline-none focus:ring-2 focus:ring-champagne-200"
+                        className="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20"
                       />
                     </div>
                     <Button onClick={save} disabled={saving} className="w-full">

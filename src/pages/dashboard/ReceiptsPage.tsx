@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/Button';
 
 const PAGE_SIZE = 4;
 const focusRing =
-  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400';
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta';
 
 export function ReceiptsPage() {
   const customer = useAuthStore((s) => s.customer);
@@ -73,7 +73,7 @@ export function ReceiptsPage() {
       ) : (
         <>
           {selected && !found && (
-            <p role="status" className="rounded-2xl bg-champagne-100 p-4 text-sm text-charcoal print:hidden">
+            <p role="status" className="rounded-2xl border border-blush-300 bg-blush p-4 text-sm text-espresso print:hidden">
               We couldn’t find that receipt, so your latest one is shown.
             </p>
           )}
@@ -89,8 +89,8 @@ export function ReceiptsPage() {
                         type="button"
                         aria-pressed={active}
                         onClick={() => open(p.id)}
-                        className={`flex w-full items-center justify-between gap-3 rounded-2xl p-4 text-left ${focusRing} ${
-                          active ? 'bg-ink text-ivory-100' : 'bg-white text-charcoal shadow-card hover:bg-ivory-100'
+                        className={`flex w-full items-center justify-between gap-3 rounded-2xl p-4 text-left transition-colors ${focusRing} ${
+                          active ? 'border border-terracotta/40 bg-blush text-espresso shadow-card' : 'border border-line bg-white text-espresso shadow-card hover:bg-blush-100'
                         }`}
                       >
                         <span className="min-w-0">
@@ -123,12 +123,12 @@ export function ReceiptsPage() {
                 <p className="mt-6 break-words font-display text-5xl font-light tabular-nums sm:text-6xl">
                   {formatPrice(receipt.amount_pence, receipt.currency)}
                 </p>
-                <p className={`mt-3 inline-block rounded-full px-4 py-1 text-sm font-semibold ${refunded ? 'bg-champagne-100' : 'bg-success-light text-success-dark'}`}>
+                <p className={`mt-3 inline-block rounded-full px-4 py-1 text-sm font-semibold ${refunded ? 'bg-blush text-espresso' : 'bg-success-light text-success-dark'}`}>
                   {refunded ? 'Refunded' : 'Paid'}
                 </p>
               </div>
 
-              <dl className="my-8 space-y-4 border-y-2 border-dashed border-ivory-300 py-6 text-sm">
+              <dl className="my-8 space-y-4 border-y-2 border-dashed border-line py-6 text-sm">
                 {[
                   ['Booking reference', referenceOf(receipt)],
                   ['Billed to', name || 'Not provided'],

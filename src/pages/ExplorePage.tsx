@@ -26,7 +26,7 @@ function AvailabilityTag({ available, dark = false }: { available: boolean; dark
   return (
     <span
       className={`inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wide2 ${
-        dark ? 'text-muted' : 'text-muted'
+        'text-muted'
       }`}
     >
       <span
@@ -45,9 +45,9 @@ function FeaturedSpread({ pkg, reduce }: { pkg: Package; reduce: boolean }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: reduce ? 0 : 0.8, ease: easeEditorial }}
-      className="group grid overflow-hidden border border-hairline bg-charcoal text-ivory-100 lg:grid-cols-12"
+      className="group grid overflow-hidden rounded-3xl border border-line bg-white text-espresso shadow-card lg:grid-cols-12"
     >
-      <div className="relative min-w-0 overflow-hidden bg-charcoal-800 lg:col-span-7">
+      <div className="relative min-w-0 overflow-hidden bg-blush-100 lg:col-span-7">
         <div className="aspect-[4/3] w-full sm:aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[560px]">
           {pkg.cover_image_url ? (
             <img
@@ -59,19 +59,19 @@ function FeaturedSpread({ pkg, reduce }: { pkg: Package; reduce: boolean }) {
               }`}
             />
           ) : (
-            <div className="h-full w-full bg-charcoal-700" />
+            <div className="h-full w-full bg-blush-100" />
           )}
         </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-charcoal-950/55 via-transparent to-transparent"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-espresso/55 via-transparent to-transparent"
         />
         <div className="absolute left-5 top-5 flex flex-wrap items-center gap-2">
-          <span className="border border-champagne-300/40 bg-charcoal-950/55 px-3 py-1.5 text-[10px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
+          <span className="rounded-full bg-white/95 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-wide4 text-terracotta shadow-card backdrop-blur-sm">
             {pkg.featured ? "Editor's pick" : 'In focus'}
           </span>
         </div>
-        <p className="absolute bottom-5 left-5 text-xs uppercase tracking-wide4 text-ivory-100/75">
+        <p className="absolute bottom-5 left-5 rounded-full bg-espresso/65 px-3 py-1 text-xs uppercase tracking-wide4 text-cream backdrop-blur-sm">
           01 / Featured session
         </p>
       </div>
@@ -79,33 +79,33 @@ function FeaturedSpread({ pkg, reduce }: { pkg: Package; reduce: boolean }) {
       <div className="flex min-w-0 flex-col justify-between p-7 sm:p-10 lg:col-span-5 lg:p-12">
         <div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {pkg.categories && <p className="eyebrow">{pkg.categories.name}</p>}
+            {pkg.categories && <p className="eyebrow-dark">{pkg.categories.name}</p>}
             <AvailabilityTag available={pkg.available} dark />
           </div>
 
           <Link to="/packages/$slug" params={{ slug: pkg.slug }} className="group/title mt-5 block">
-            <h3 className="font-display text-4xl font-light leading-[1.03] tracking-tightest text-ivory-100 transition-colors duration-300 group-hover/title:text-champagne-300 sm:text-5xl">
+            <h3 className="font-display text-4xl font-light leading-[1.03] tracking-tightest text-espresso transition-colors duration-300 group-hover/title:text-terracotta sm:text-5xl">
               {pkg.name}
             </h3>
           </Link>
 
           {pkg.tagline && (
-            <p className="mt-4 font-display text-xl font-light italic leading-snug text-champagne-300/90">
+            <p className="mt-4 font-display text-xl font-light italic leading-snug text-terracotta">
               {pkg.tagline}
             </p>
           )}
-          <p className="mt-5 line-clamp-4 max-w-md text-sm leading-relaxed text-ivory-200/70">
+          <p className="mt-5 line-clamp-4 max-w-md text-sm leading-relaxed text-espresso/75">
             {pkg.description}
           </p>
 
           {pkg.inclusions.length > 0 && (
-            <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-t border-hairline pt-6">
+            <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-6">
               {pkg.inclusions.slice(0, 3).map((item) => (
                 <li
                   key={item}
-                  className="inline-flex items-center gap-2 text-xs text-ivory-200/75"
+                  className="inline-flex items-center gap-2 text-xs text-espresso/80"
                 >
-                  <Check className="h-3.5 w-3.5 shrink-0 text-champagne-400" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 shrink-0 text-terracotta" aria-hidden="true" />
                   {item}
                 </li>
               ))}
@@ -113,14 +113,14 @@ function FeaturedSpread({ pkg, reduce }: { pkg: Package; reduce: boolean }) {
           )}
         </div>
 
-        <div className="mt-8 border-t border-hairline pt-6">
+        <div className="mt-8 border-t border-line pt-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs uppercase tracking-wide4 text-stone">Session price</p>
-              <p className="mt-1.5 font-display text-4xl font-medium tracking-tight text-ivory-100">
+              <p className="text-xs uppercase tracking-wide4 text-muted">Session price</p>
+              <p className="mt-1.5 font-display text-4xl font-medium tracking-tight text-espresso">
                 {formatPrice(pkg.price_pence)}
               </p>
-              <p className="mt-1 text-xs text-stone">
+              <p className="mt-1 text-xs text-muted">
                 Total price · {formatDuration(pkg.duration_minutes)} · {pkg.num_edited_photos} edited
                 photos
               </p>
@@ -128,7 +128,7 @@ function FeaturedSpread({ pkg, reduce }: { pkg: Package; reduce: boolean }) {
             <Link
               to="/packages/$slug"
               params={{ slug: pkg.slug }}
-              className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium uppercase tracking-wide2 text-champagne-300 transition-colors hover:text-champagne-200"
+              className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium uppercase tracking-wide2 text-terracotta transition-colors hover:text-terracotta-600"
             >
               Full details <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -139,12 +139,12 @@ function FeaturedSpread({ pkg, reduce }: { pkg: Package; reduce: boolean }) {
               <Link
                 to="/book/$slug"
                 params={{ slug: pkg.slug }}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-champagne-400 px-7 text-xs font-semibold uppercase tracking-wide2 text-charcoal transition-colors duration-300 hover:bg-champagne-300"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-terracotta px-7 text-xs font-semibold uppercase tracking-wide2 text-white transition-colors duration-300 hover:bg-terracotta-600"
               >
                 Book this session <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             ) : (
-              <span className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-hairline px-7 text-xs font-medium uppercase tracking-wide2 text-stone">
+              <span className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-line bg-cream px-7 text-xs font-medium uppercase tracking-wide2 text-muted">
                 Temporarily unavailable
               </span>
             )}
@@ -183,12 +183,12 @@ function EditorialEntry({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: reduce ? 0 : 0.7, ease: easeEditorial }}
-      className={`group flex min-w-0 flex-col ${span} ${offset}`}
+      className={`group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-card transition-shadow duration-300 hover:shadow-card-hover ${span} ${offset}`}
     >
       <Link
         to="/packages/$slug"
         params={{ slug: pkg.slug }}
-        className={`relative block overflow-hidden bg-charcoal-700 ${crop}`}
+        className={`relative block overflow-hidden bg-blush-100 ${crop}`}
       >
         {pkg.cover_image_url ? (
           <img
@@ -200,50 +200,50 @@ function EditorialEntry({
             }`}
           />
         ) : (
-          <div className="h-full w-full bg-charcoal-700" />
+          <div className="h-full w-full bg-blush-100" />
         )}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-editorial-fade opacity-30 transition-opacity duration-700 group-hover:opacity-10"
         />
         <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2">
-          <span className="border border-ivory-100/25 bg-charcoal-950/55 px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
+          <span className="rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide4 text-espresso shadow-card backdrop-blur-sm">
             {String(index + 2).padStart(2, '0')}
           </span>
           {pkg.featured && (
-            <span className="border border-champagne-300/40 bg-charcoal-950/55 px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-wide4 text-champagne-300 backdrop-blur-sm">
+            <span className="rounded-full bg-terracotta px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide4 text-white shadow-card">
               Featured
             </span>
           )}
         </div>
       </Link>
 
-      <div className="flex flex-1 flex-col pt-6">
+      <div className="flex flex-1 flex-col p-6 pt-5 sm:p-7 sm:pt-6">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
           <p className="eyebrow-dark">{pkg.categories?.name ?? 'Photography'}</p>
           <AvailabilityTag available={pkg.available} />
         </div>
 
         <Link to="/packages/$slug" params={{ slug: pkg.slug }} className="group/title mt-4 block">
-          <h3 className="font-display text-3xl font-light leading-[1.08] tracking-tightest text-charcoal transition-colors duration-300 group-hover/title:text-champagne-600 sm:text-[2.35rem]">
+          <h3 className="font-display text-3xl font-light leading-[1.08] tracking-tightest text-espresso transition-colors duration-300 group-hover/title:text-terracotta sm:text-[2.35rem]">
             {pkg.name}
           </h3>
         </Link>
 
         {pkg.tagline && (
-          <p className="mt-2 font-display text-lg font-light italic text-champagne-600">
+          <p className="mt-2 font-display text-lg font-light italic text-terracotta">
             {pkg.tagline}
           </p>
         )}
         <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted">{pkg.description}</p>
 
-        <div className="mb-6 mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs uppercase tracking-wide2 text-charcoal-600">
+        <div className="mb-6 mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs uppercase tracking-wide2 text-muted">
           <span className="inline-flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5 text-champagne-600" aria-hidden="true" />
+            <Clock className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
             {formatDuration(pkg.duration_minutes)}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Images className="h-3.5 w-3.5 text-champagne-600" aria-hidden="true" />
+            <Images className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
             {pkg.num_edited_photos} edited photos
           </span>
         </div>
@@ -251,7 +251,7 @@ function EditorialEntry({
         <div className="mt-auto flex flex-wrap items-end justify-between gap-4 border-t border-line pt-5">
           <div>
             <p className="text-xs uppercase tracking-wide4 text-muted">Total price</p>
-            <p className="mt-1 font-display text-3xl font-medium tracking-tight text-charcoal">
+            <p className="mt-1 font-display text-3xl font-medium tracking-tight text-espresso">
               {formatPrice(pkg.price_pence)}
             </p>
           </div>
@@ -259,7 +259,7 @@ function EditorialEntry({
             <Link
               to="/packages/$slug"
               params={{ slug: pkg.slug }}
-              className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium uppercase tracking-wide2 text-charcoal-700 transition-colors hover:text-champagne-600"
+              className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium uppercase tracking-wide2 text-terracotta transition-colors hover:text-terracotta-600"
             >
               Details <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
@@ -267,7 +267,7 @@ function EditorialEntry({
               <Link
                 to="/book/$slug"
                 params={{ slug: pkg.slug }}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-charcoal px-5 text-xs font-medium uppercase tracking-wide2 text-ivory-100 transition-colors duration-300 hover:bg-champagne-400 hover:text-charcoal"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-terracotta px-5 text-xs font-semibold uppercase tracking-wide2 text-white transition-colors duration-300 hover:bg-terracotta-600"
               >
                 Book <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
@@ -358,10 +358,10 @@ export function ExplorePage() {
   }, [packages]);
 
   const categoryButtonClass = (active: boolean) =>
-    `min-h-10 border px-4 py-2 text-xs font-medium transition-colors duration-300 ${
+    `min-h-10 rounded-full border px-4 py-2 text-xs font-medium transition-colors duration-300 ${
       active
-        ? 'border-champagne-400 bg-charcoal text-ivory-100'
-        : 'border-line bg-white/70 text-charcoal-700 hover:border-champagne-400 hover:text-charcoal'
+        ? 'border-terracotta/40 bg-blush font-semibold text-espresso shadow-sm'
+        : 'border-line bg-white text-espresso hover:border-terracotta/40 hover:bg-blush-100'
     }`;
 
   const priceAndAvailability = (
@@ -383,7 +383,7 @@ export function ExplorePage() {
             setMinPrice(e.target.value);
             setPage(1);
           }}
-          className="min-h-11 w-full border border-line bg-white px-4 text-sm text-charcoal placeholder:text-muted/60 focus:border-champagne-400 focus:outline-none"
+          className="min-h-11 w-full rounded-xl border border-line bg-white px-4 text-sm text-espresso placeholder:text-muted/70 transition-colors focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20"
         />
       </div>
       <div className="min-w-0 flex-1 sm:max-w-[13rem]">
@@ -403,10 +403,10 @@ export function ExplorePage() {
             setMaxPrice(e.target.value);
             setPage(1);
           }}
-          className="min-h-11 w-full border border-line bg-white px-4 text-sm text-charcoal placeholder:text-muted/60 focus:border-champagne-400 focus:outline-none"
+          className="min-h-11 w-full rounded-xl border border-line bg-white px-4 text-sm text-espresso placeholder:text-muted/70 transition-colors focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20"
         />
       </div>
-      <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 border border-line bg-white px-4 text-xs font-medium uppercase tracking-wide2 text-charcoal-700">
+      <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line bg-white px-4 text-xs font-medium uppercase tracking-wide2 text-espresso transition-colors hover:bg-blush-100">
         <input
           type="checkbox"
           checked={availableOnly}
@@ -414,7 +414,7 @@ export function ExplorePage() {
             setAvailableOnly(e.target.checked);
             setPage(1);
           }}
-          className="h-4 w-4 shrink-0 accent-champagne-500"
+          className="h-4 w-4 shrink-0 accent-terracotta"
         />
         Available to book only
       </label>
@@ -425,7 +425,7 @@ export function ExplorePage() {
     <button
       type="button"
       onClick={clearFilters}
-      className="inline-flex min-h-10 shrink-0 items-center gap-2 text-xs font-medium uppercase tracking-wide2 text-error hover:underline"
+      className="inline-flex min-h-10 shrink-0 items-center gap-2 text-xs font-medium uppercase tracking-wide2 text-terracotta hover:text-terracotta-600 hover:underline"
     >
       <X className="h-4 w-4" aria-hidden="true" /> Clear all filters
     </button>
@@ -437,7 +437,7 @@ export function ExplorePage() {
         eyebrow="01 / Explore"
         title={
           <>
-            The art of <span className="italic font-light text-champagne-300">being seen</span>.
+            The art of <span className="italic font-light text-honey-300">being seen</span>.
           </>
         }
         description="Browse every package by category, price and availability — then book the date that suits you."
@@ -445,7 +445,7 @@ export function ExplorePage() {
       >
         <div className="relative mt-9 max-w-xl">
           <Search
-            className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-champagne-300/80"
+            className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-terracotta"
             aria-hidden="true"
           />
           <input
@@ -456,7 +456,7 @@ export function ExplorePage() {
             }}
             placeholder="Search packages — wedding, portrait, birthday…"
             aria-label="Search packages"
-            className="min-h-[52px] w-full rounded-full border border-ivory-100/25 bg-charcoal-950/55 py-4 pl-12 pr-12 text-sm text-ivory-100 placeholder:text-ivory-200/50 backdrop-blur-md focus:border-champagne-400 focus:outline-none"
+            className="min-h-[52px] w-full rounded-full border border-line bg-white py-4 pl-12 pr-12 text-sm text-espresso shadow-card placeholder:text-muted transition-shadow focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/25"
           />
           {search && (
             <button
@@ -466,7 +466,7 @@ export function ExplorePage() {
                 setPage(1);
               }}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-ivory-200/70 transition-colors hover:text-champagne-300"
+              className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-muted transition-colors hover:text-terracotta"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -474,12 +474,13 @@ export function ExplorePage() {
         </div>
       </PageHero>
 
-      <section aria-label="Filter packages" className="bg-ivory">
-        <div className="container-app py-7 sm:py-9">
+      <section aria-label="Filter packages" className="bg-cream pt-8 sm:pt-10">
+        <div className="container-app">
+          <div className="rounded-3xl border border-line bg-white p-5 shadow-card sm:p-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="eyebrow-dark">02 / Curate</p>
-              <p className="mt-2 font-display text-2xl font-light tracking-tightest text-charcoal sm:text-3xl">
+              <p className="mt-2 font-display text-2xl font-light tracking-tightest text-espresso sm:text-3xl">
                 Refine the collection
               </p>
             </div>
@@ -492,7 +493,7 @@ export function ExplorePage() {
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value as SortOption)}
-                className="min-h-11 border border-line bg-white px-4 pr-8 text-xs font-medium uppercase tracking-wide2 text-charcoal focus:border-champagne-400 focus:outline-none"
+                className="min-h-11 rounded-xl border border-line bg-white px-4 pr-8 text-xs font-medium uppercase tracking-wide2 text-espresso transition-colors focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20"
                 aria-label="Sort packages"
               >
                 {Object.entries(sortLabels).map(([value, label]) => (
@@ -505,18 +506,18 @@ export function ExplorePage() {
                 type="button"
                 onClick={() => setFiltersOpen((o) => !o)}
                 aria-expanded={filtersOpen}
-                className="inline-flex min-h-11 items-center gap-2 border border-line bg-white px-4 text-xs font-medium uppercase tracking-wide2 text-charcoal lg:hidden"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-xs font-medium uppercase tracking-wide2 text-espresso transition-colors hover:bg-blush-100 lg:hidden"
               >
                 {filtersOpen ? (
-                  <X className="h-4 w-4 text-champagne-600" aria-hidden="true" />
+                  <X className="h-4 w-4 text-terracotta" aria-hidden="true" />
                 ) : (
-                  <Filter className="h-4 w-4 text-champagne-600" aria-hidden="true" />
+                  <Filter className="h-4 w-4 text-terracotta" aria-hidden="true" />
                 )}
                 {filtersOpen ? 'Close' : 'Filters'}
                 {!filtersOpen && (minPrice || maxPrice || availableOnly) && (
                   <span
                     aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-champagne-500"
+                    className="h-1.5 w-1.5 rounded-full bg-terracotta"
                   />
                 )}
               </button>
@@ -571,10 +572,11 @@ export function ExplorePage() {
               {hasFilters && clearFiltersButton}
             </div>
           )}
+          </div>
         </div>
       </section>
 
-      <section className="bg-ivory-50 pb-24 pt-14 sm:pt-20">
+      <section className="bg-cream pb-24 pt-14 sm:pt-20">
         <div className="container-app">
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 24 }}
@@ -585,9 +587,9 @@ export function ExplorePage() {
           >
             <div>
               <p className="eyebrow-dark">03 / The collection</p>
-              <h2 className="display-lg mt-4 text-charcoal">
+              <h2 className="display-lg mt-4 text-espresso">
                 Sessions worth{' '}
-                <span className="italic font-light text-champagne-600">remembering</span>
+                <span className="italic font-light text-terracotta">remembering</span>
               </h2>
             </div>
             <p className="max-w-xs text-xs leading-relaxed text-muted">
@@ -605,7 +607,7 @@ export function ExplorePage() {
               action={
                 <button
                   onClick={clearFilters}
-                  className="rounded-full bg-charcoal px-6 py-3 text-sm font-medium uppercase tracking-wide2 text-ivory-100"
+                  className="rounded-full bg-terracotta px-6 py-3 text-sm font-medium uppercase tracking-wide2 text-white transition-colors hover:bg-terracotta-600"
                 >
                   Clear filters
                 </button>

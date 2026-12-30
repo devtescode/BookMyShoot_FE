@@ -191,7 +191,7 @@ export function AdminCustomersPage() {
               ))}
             </div>
             <div>
-              <p className="eyebrow mb-3">Booking history</p>
+              <p className="eyebrow-dark mb-3">Booking history</p>
               {customerBookings.length === 0 ? <p className="text-sm text-muted">No bookings yet.</p> : (
                 <ul className="divide-y divide-line rounded-2xl border border-line">
                   {customerBookings.map((b) => (
@@ -207,7 +207,7 @@ export function AdminCustomersPage() {
               )}
             </div>
             <div>
-              <p className="eyebrow mb-3">Payment history</p>
+              <p className="eyebrow-dark mb-3">Payment history</p>
               {customerPayments.length === 0 ? <p className="text-sm text-muted">No payments yet.</p> : (
                 <ul className="divide-y divide-line rounded-2xl border border-line">
                   {customerPayments.map((p) => (

@@ -13,9 +13,9 @@ import { EmptyState } from '@/components/ui/Feedback';
 import { Button, Input, Textarea, Select } from '@/components/ui/Button';
 
 const TYPES = [
-  { value: 'info', label: 'Info', icon: Info, tone: 'bg-blue-50 text-blue-700' },
+  { value: 'info', label: 'Info', icon: Info, tone: 'bg-blush-100 text-terracotta-700' },
   { value: 'success', label: 'Success', icon: CircleCheck, tone: 'bg-success-light text-success-dark' },
-  { value: 'warning', label: 'Warning', icon: AlertTriangle, tone: 'bg-amber-50 text-amber-700' },
+  { value: 'warning', label: 'Warning', icon: AlertTriangle, tone: 'bg-blush text-espresso' },
   { value: 'error', label: 'Alert', icon: CircleX, tone: 'bg-error-light text-error-dark' },
 ] as const;
 
@@ -237,7 +237,7 @@ export function AdminNotificationsPage() {
               role="tab"
               aria-selected={notifFilter === tab}
               onClick={() => { setNotifFilter(tab); setNotifPage(1); }}
-              className={`rounded-full px-4 py-2 text-xs font-semibold capitalize transition-all ${notifFilter === tab ? 'bg-charcoal text-ivory-100 shadow-sm' : 'border border-line bg-ivory-50 text-charcoal-700 hover:border-champagne-300 hover:bg-white'}`}
+              className={`rounded-full px-4 py-2 text-xs font-semibold capitalize transition-all ${notifFilter === tab ? 'bg-blush text-espresso shadow-sm' : 'border border-line bg-ivory-50 text-charcoal-700 hover:border-champagne-300 hover:bg-white'}`}
             >
               {tab === 'all' ? 'All' : tab === 'unread' ? 'Unread' : 'Read'}
               {tab === 'unread' && (unreadInboxCount ?? 0) > 0 ? ` (${unreadInboxCount})` : ''}
@@ -255,7 +255,7 @@ export function AdminNotificationsPage() {
             </div>
           ) : (
             inboxNotifications.map((n) => (
-              <div key={n.id} className={`flex flex-col gap-3 rounded-2xl border p-4 transition-colors sm:flex-row sm:items-start sm:justify-between ${n.is_read ? 'border-line bg-white' : 'border-champagne-300 bg-champagne-50/50 shadow-sm'}`}>
+              <div key={n.id} className={`flex flex-col gap-3 rounded-2xl border p-4 transition-colors sm:flex-row sm:items-start sm:justify-between ${n.is_read ? 'border-line bg-white' : 'border-terracotta/40 bg-blush-100 shadow-sm'}`}>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     {!n.is_read ? (
@@ -276,7 +276,7 @@ export function AdminNotificationsPage() {
                     <Link
                       to={n.link}
                       onClick={() => { if (!n.is_read) void setNotificationReadState(n, true); }}
-                      className="inline-flex items-center rounded-full bg-charcoal px-3 py-1.5 text-[11px] font-medium text-ivory-100 transition-colors hover:bg-charcoal-800"
+                      className="inline-flex items-center rounded-full bg-terracotta px-3 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-terracotta-600"
                     >
                       Open
                     </Link>
@@ -356,7 +356,7 @@ export function AdminNotificationsPage() {
                 <button
                   type="button"
                   onClick={() => { setAudience('all'); setMessage(''); setError(''); }}
-                  className={`rounded-xl border p-4 text-left transition-all ${audience === 'all' ? 'border-champagne-400 bg-champagne-50/50 ring-1 ring-champagne-300' : 'border-line bg-white hover:border-champagne-300'}`}
+                  className={`rounded-xl border p-4 text-left transition-all ${audience === 'all' ? 'border-terracotta/50 bg-blush-100 ring-1 ring-terracotta/20' : 'border-line bg-white hover:border-champagne-300'}`}
                 >
                   <p className="text-sm font-medium text-charcoal">Everyone</p>
                   <p className="mt-1 text-xs text-muted">Send to all {(customers ?? []).length} customers</p>
@@ -364,7 +364,7 @@ export function AdminNotificationsPage() {
                 <button
                   type="button"
                   onClick={() => { setAudience('selected'); setMessage(''); setError(''); }}
-                  className={`rounded-xl border p-4 text-left transition-all ${audience === 'selected' ? 'border-champagne-400 bg-champagne-50/50 ring-1 ring-champagne-300' : 'border-line bg-white hover:border-champagne-300'}`}
+                  className={`rounded-xl border p-4 text-left transition-all ${audience === 'selected' ? 'border-terracotta/50 bg-blush-100 ring-1 ring-terracotta/20' : 'border-line bg-white hover:border-champagne-300'}`}
                 >
                   <p className="text-sm font-medium text-charcoal">Selected customers</p>
                   <p className="mt-1 text-xs text-muted">Choose specific recipients below</p>

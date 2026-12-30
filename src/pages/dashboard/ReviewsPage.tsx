@@ -79,14 +79,14 @@ export function ReviewsPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6">
-      <header className="flex flex-col gap-6 rounded-3xl bg-ink p-6 sm:flex-row sm:items-end sm:justify-between sm:p-10">
+      <header className="flex flex-col gap-6 rounded-3xl border border-line bg-white p-6 shadow-card sm:flex-row sm:items-end sm:justify-between sm:p-10">
         <div>
-          <h1 className="font-display text-4xl font-light text-ivory-50 sm:text-5xl">Reviews</h1>
-          <p className="mt-3 text-base text-ivory-300">Tell the studio how your shoot felt.</p>
+          <h1 className="font-display text-4xl font-light text-espresso sm:text-5xl">Reviews</h1>
+          <p className="mt-3 text-base text-muted">Tell the studio how your shoot felt.</p>
         </div>
         {list.length > 0 && (
-          <div className="text-ivory-100">
-            <p className="font-display text-5xl font-light tabular-nums text-champagne-300">{average.toFixed(1)}</p>
+          <div className="text-espresso">
+            <p className="font-display text-5xl font-light tabular-nums text-terracotta">{average.toFixed(1)}</p>
             <p className="text-sm">
               Your average from {list.length} {list.length === 1 ? 'review' : 'reviews'}
             </p>
@@ -97,7 +97,7 @@ export function ReviewsPage() {
       {notice && <p role="status" className="rounded-2xl bg-success-light p-4 text-sm text-success-dark">{notice}</p>}
 
       {waiting.length > 0 && (
-        <section className="rounded-3xl bg-champagne-100 p-5 sm:p-6">
+        <section className="rounded-3xl border border-blush-300 bg-blush p-5 sm:p-6">
           <h2 className="font-display text-2xl font-light text-charcoal">Waiting for your review</h2>
           <ul className="mt-4 space-y-2">
             {waiting.map((b) => (
@@ -136,7 +136,7 @@ export function ReviewsPage() {
                   <Stars rating={r.rating} />
                   <span className="text-sm text-muted">{r.rating} of 5</span>
                 </div>
-                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${r.approved ? 'bg-success-light text-success-dark' : 'bg-amber-50 text-amber-700'}`}>
+                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${r.approved ? 'bg-success-light text-success-dark' : 'bg-blush-100 text-terracotta-700'}`}>
                   {r.approved ? 'Published' : 'Pending approval'}
                 </span>
               </div>
@@ -146,7 +146,7 @@ export function ReviewsPage() {
                 {r.packages?.name ? `${r.packages.name}, ` : ''}{formatDateTime(r.created_at)}
               </p>
               {r.admin_reply && (
-                <div className="mt-5 rounded-2xl bg-ivory-100 p-4">
+                <div className="mt-5 rounded-2xl bg-blush-100 p-4">
                   <p className="text-sm font-semibold text-charcoal">Studio reply</p>
                   <p className="mt-1 break-words text-sm leading-6 text-charcoal-700">{r.admin_reply}</p>
                 </div>
@@ -166,14 +166,14 @@ export function ReviewsPage() {
 
       <Modal open={open} onClose={() => setOpen(false)} title="Write a review" maxWidth="max-w-xl">
         <div className="space-y-6">
-          <fieldset className="rounded-3xl bg-ivory-100 p-5 text-center">
+          <fieldset className="rounded-3xl bg-blush-100 p-5 text-center">
             <legend className="sr-only">Your rating</legend>
             <p className="font-display text-xl text-charcoal">How was your {booking?.packages?.name ?? 'shoot'}?</p>
             <div className="mt-3 flex justify-center gap-1">
               {[1, 2, 3, 4, 5].map((n) => (
-                <label key={n} className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full focus-within:outline focus-within:outline-2 focus-within:outline-champagne-400">
+                <label key={n} className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full focus-within:outline focus-within:outline-2 focus-within:outline-terracotta">
                   <input type="radio" name="rating" className="sr-only" checked={rating === n} onChange={() => setRating(n)} aria-label={`${n} of 5, ${RATING_WORDS[n]}`} />
-                  <Star className={`h-8 w-8 ${n <= rating ? 'fill-champagne-500 text-champagne-500' : 'text-champagne-400'}`} strokeWidth={1.25} aria-hidden="true" />
+                  <Star className={`h-8 w-8 ${n <= rating ? 'fill-terracotta text-terracotta' : 'text-terracotta/35'}`} strokeWidth={1.25} aria-hidden="true" />
                 </label>
               ))}
             </div>

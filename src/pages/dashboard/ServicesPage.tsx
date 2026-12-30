@@ -158,7 +158,7 @@ export function DashboardServicesPage() {
                 title={label}
                 aria-pressed={view === value}
                 onClick={() => changeView(value)}
-                className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${focusRing} ${view === value ? 'bg-ink text-champagne-300' : 'text-muted hover:bg-ivory-200'
+                className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${focusRing} ${view === value ? 'bg-blush text-terracotta' : 'text-muted hover:bg-blush-100'
                   }`}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
@@ -196,7 +196,7 @@ export function DashboardServicesPage() {
             {visible.map((pkg) => {
               const saved = favouriteIds.has(pkg.id);
               return (
-                <li key={pkg.id} className={`flex min-w-0 overflow-hidden rounded-xl border border-line bg-white ${list ? 'flex-col sm:flex-row' : 'flex-col'}`}>
+                <li key={pkg.id} className={`flex min-w-0 overflow-hidden rounded-2xl border border-line bg-white shadow-card ${list ? 'flex-col sm:flex-row' : 'flex-col'}`}>
                   <div className={`relative shrink-0 bg-ivory-200 ${list ? 'h-44 sm:h-auto sm:min-h-40 sm:w-48' : 'aspect-[4/3]'}`}>
                     {pkg.cover_image_url ? (
                       <img src={pkg.cover_image_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
@@ -204,7 +204,7 @@ export function DashboardServicesPage() {
                       <Camera className="absolute inset-0 m-auto h-8 w-8 text-champagne-600" strokeWidth={1.25} aria-hidden="true" />
                     )}
                     {pkg.featured && (
-                      <span className="absolute left-2 top-2 rounded-full bg-champagne-400 px-2.5 py-1 text-xs font-semibold text-ink">Featured</span>
+                      <span className="absolute left-2 top-2 rounded-full bg-terracotta px-2.5 py-1 text-xs font-semibold text-white shadow-card">Featured</span>
                     )}
                     <button
                       type="button"

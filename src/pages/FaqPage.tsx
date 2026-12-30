@@ -37,19 +37,19 @@ export function FaqPage() {
   ];
 
   return (
-    <div className="overflow-x-hidden bg-ivory">
+    <div className="overflow-x-hidden bg-cream text-espresso">
       <PageHero
         eyebrow="FAQ"
         title={
           <>
-            Questions, <span className="italic font-light text-champagne-300">answered</span>
+            Questions, <span className="italic font-light text-honey-300">answered</span>
           </>
         }
         description="Everything you need to know before booking your shoot — the practicalities, handled with care."
         align="center"
       />
 
-      <section className="bg-ivory py-20 sm:py-24 lg:py-28">
+      <section className="bg-cream py-20 sm:py-24 lg:py-28">
         <div className="container-app">
           <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)] lg:gap-16 xl:gap-24">
             <motion.div
@@ -59,14 +59,14 @@ export function FaqPage() {
               transition={{ duration: prefersReducedMotion ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
               className="min-w-0"
             >
-              <p className="eyebrow eyebrow-dark">The essentials</p>
+              <p className="eyebrow-dark">The essentials</p>
               <h2 className="display-md mt-5 text-charcoal">
                 Clarity, before <span className="italic font-light">the moment.</span>
               </h2>
               <p className="mt-6 max-w-sm text-sm leading-relaxed text-muted sm:text-[15px]">
                 A few thoughtful answers to the questions we hear most often. If something is on your mind, the studio is always happy to help.
               </p>
-              <div className="mt-10 hidden h-px w-16 bg-champagne-400/70 lg:block" aria-hidden="true" />
+              <div className="mt-10 hidden h-px w-16 bg-terracotta/70 lg:block" aria-hidden="true" />
             </motion.div>
 
             <div className="min-w-0 border-t border-line">
@@ -89,18 +89,18 @@ export function FaqPage() {
                       aria-controls={`faq-panel-${i}`}
                       id={`faq-trigger-${i}`}
                     >
-                      <span className="mt-1 w-7 shrink-0 font-sans text-xs font-medium tracking-[0.18em] text-champagne-600">
+                      <span className="mt-1 w-7 shrink-0 font-sans text-xs font-medium tracking-[0.18em] text-terracotta">
                         {number}
                       </span>
-                      <span className="min-w-0 flex-1 font-display text-[1.35rem] leading-snug text-charcoal transition-colors duration-300 group-hover:text-charcoal-700 sm:text-2xl">
+                      <span className="min-w-0 flex-1 font-display text-[1.35rem] leading-snug text-espresso transition-colors duration-300 group-hover:text-terracotta sm:text-2xl">
                         {f.q}
                       </span>
                       <span
                         aria-hidden="true"
                         className={`mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
                           isOpen
-                            ? 'border-champagne-400/60 bg-champagne-400/10 text-champagne-600'
-                            : 'border-line bg-transparent text-muted group-hover:border-champagne-400/40 group-hover:text-champagne-600'
+                            ? 'border-terracotta/40 bg-blush text-terracotta'
+                            : 'border-line bg-white text-muted group-hover:border-terracotta/40 group-hover:text-terracotta'
                         }`}
                       >
                         <Plus
@@ -136,17 +136,17 @@ export function FaqPage() {
         </div>
       </section>
 
-      <section className="border-t border-line bg-ivory-50 py-20 sm:py-24">
+      <section className="border-t border-line bg-blush-100 py-20 sm:py-24">
         <div className="container-app">
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: prefersReducedMotion ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto flex max-w-4xl flex-col items-center gap-8 border border-line bg-white/70 px-8 py-12 text-center shadow-[0_18px_50px_rgba(16,16,16,0.04)] sm:px-12 sm:py-14"
+            className="mx-auto flex max-w-4xl flex-col items-center gap-8 rounded-3xl border border-line bg-white px-8 py-12 text-center shadow-card sm:px-12 sm:py-14"
           >
-            <span aria-hidden="true" className="h-px w-10 bg-champagne-400/70" />
-            <p className="eyebrow eyebrow-dark">A personal answer</p>
+            <span aria-hidden="true" className="h-px w-10 bg-terracotta/70" />
+            <p className="eyebrow-dark">A personal answer</p>
             <h2 className="display-md max-w-2xl text-charcoal">
               Still have <span className="italic font-light">a question?</span>
             </h2>

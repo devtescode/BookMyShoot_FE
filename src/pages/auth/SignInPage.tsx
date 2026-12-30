@@ -130,7 +130,7 @@ export function PasswordStrength({ password }: { password: string }) {
   ];
   const passed = checks.filter((c) => c.ok).length;
   if (!password) return null;
-  const colour = passed <= 1 ? 'bg-error' : passed === 2 ? 'bg-honey-300' : 'bg-success';
+  const colour = passed <= 1 ? 'bg-error' : passed === 2 ? 'bg-terracotta-400' : 'bg-success';
   const label = passed <= 1 ? 'Weak' : passed === 2 ? 'Okay' : 'Strong';
   return (
     <div className="mt-2">
@@ -224,7 +224,7 @@ export function SignInPage() {
           className="w-full max-w-md"
         >
           <Link to="/" className="mb-9 inline-flex items-center gap-2.5 lg:hidden">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-charcoal text-champagne-400">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-terracotta text-white">
               <Camera className="h-5 w-5" />
             </span>
             <span className="font-display text-lg font-medium text-charcoal">BookMyShoot</span>
@@ -247,12 +247,12 @@ export function SignInPage() {
               <PasswordInput label="Password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" />
               <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
                 <label className="flex min-h-10 items-center gap-2.5 text-charcoal-700">
-                  <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 rounded border-line accent-champagne-500" />
+                  <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 rounded border-line accent-terracotta" />
                   Remember me
                 </label>
                 <Link
                   to="/forgot-password"
-                  className="min-h-10 inline-flex items-center font-medium text-champagne-700 transition-colors hover:text-champagne-600 hover:underline"
+                  className="min-h-10 inline-flex items-center font-medium text-terracotta transition-colors hover:text-terracotta-600 hover:underline"
                 >
                   Forgot password?
                 </Link>
@@ -269,7 +269,7 @@ export function SignInPage() {
           </div>
           <p className="mt-8 border-t border-line pt-7 text-center text-sm text-muted">
             New to BookMyShoot?{' '}
-            <Link to="/signup" className="font-medium text-champagne-700 transition-colors hover:text-champagne-600 hover:underline">
+            <Link to="/signup" className="font-medium text-terracotta transition-colors hover:text-terracotta-600 hover:underline">
               Create an account
             </Link>
           </p>

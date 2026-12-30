@@ -119,11 +119,11 @@ export function SignUpPage() {
                   type="checkbox"
                   checked={form.terms}
                   onChange={set('terms')}
-                  className="mt-0.5 h-4 w-4 rounded border-line accent-champagne-500"
+                  className="mt-0.5 h-4 w-4 rounded border-line accent-terracotta"
                 />
                 <span>
                   I agree to the{' '}
-                  <Link to="/policies" className="font-medium text-champagne-700 transition-colors hover:text-champagne-600 hover:underline">
+                  <Link to="/policies" className="font-medium text-terracotta transition-colors hover:text-terracotta-600 hover:underline">
                     terms and privacy policy
                   </Link>
                 </span>
@@ -141,7 +141,7 @@ export function SignUpPage() {
           </div>
           <p className="mt-8 border-t border-line pt-7 text-center text-sm text-muted">
             Already have an account?{' '}
-            <Link to="/signin" className="font-medium text-champagne-700 transition-colors hover:text-champagne-600 hover:underline">
+            <Link to="/signin" className="font-medium text-terracotta transition-colors hover:text-terracotta-600 hover:underline">
               Sign in
             </Link>
           </p>

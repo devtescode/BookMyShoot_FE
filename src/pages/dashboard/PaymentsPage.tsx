@@ -9,7 +9,7 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 
 const PAGE_SIZE = 4;
 const control =
-  'min-h-11 rounded-full bg-ivory-200 px-4 text-base text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-400 sm:text-sm';
+  'min-h-11 rounded-full border border-line bg-white px-4 text-base text-espresso transition-colors hover:border-terracotta/40 focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20 sm:text-sm';
 
 export function PaymentsPage() {
   const customer = useAuthStore((s) => s.customer);
@@ -52,9 +52,9 @@ export function PaymentsPage() {
 
   const iconFor = (s: string) =>
     s === 'successful' ? { Icon: Check, tone: 'bg-success-light text-success-dark' }
-    : s === 'refunded' ? { Icon: ArrowDownLeft, tone: 'bg-champagne-100 text-champagne-800' }
+    : s === 'refunded' ? { Icon: ArrowDownLeft, tone: 'bg-blush text-espresso' }
     : s === 'failed' ? { Icon: X, tone: 'bg-error-light text-error-dark' }
-    : { Icon: Clock, tone: 'bg-ivory-200 text-charcoal' };
+    : { Icon: Clock, tone: 'bg-blush-100 text-terracotta-700' };
 
   const clear = () => {
     setSearch('');
@@ -68,16 +68,16 @@ export function PaymentsPage() {
 
       {!isLoading && !isError && all.length > 0 && (
         <dl className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-3xl bg-ink p-6 text-ivory-100 sm:col-span-2 sm:p-8">
-            <dt className="text-sm text-ivory-300">Total paid</dt>
-            <dd className="mt-3 break-words font-display text-5xl font-light tabular-nums text-champagne-300 sm:text-6xl">{total('successful')}</dd>
+          <div className="rounded-3xl border border-line bg-white p-6 shadow-card sm:col-span-2 sm:p-8">
+            <dt className="text-sm font-medium text-muted">Total paid</dt>
+            <dd className="mt-3 break-words font-display text-5xl font-light tabular-nums text-espresso sm:text-6xl">{total('successful')}</dd>
             {latest && (
-              <dd className="mt-6 text-sm text-ivory-300">
+              <dd className="mt-6 text-sm text-muted">
                 Last payment: {formatPrice(latest.amount_pence, latest.currency)} on {formatDateTime(latest.created_at)}
               </dd>
             )}
           </div>
-          <div className="flex flex-col justify-center rounded-3xl bg-ivory-200 p-5">
+          <div className="flex flex-col justify-center rounded-3xl border border-blush-300 bg-blush p-5 sm:p-6">
             <dt className="text-sm text-charcoal">Transactions</dt>
             <dd className="mt-1 font-display text-3xl font-light tabular-nums text-charcoal">{all.length}</dd>
           </div>
@@ -104,7 +104,7 @@ export function PaymentsPage() {
                 type="button"
                 aria-pressed={status === s}
                 onClick={() => { setStatus(s); setPage(1); }}
-                className={`${control} capitalize ${status === s ? '!bg-ink !text-ivory-100' : ''}`}
+                className={`${control} capitalize ${status === s ? '!border-blush-300 !bg-blush font-semibold !text-espresso' : ''}`}
               >
                 {s === 'all' ? 'All' : s.replace(/_/g, ' ')}
               </button>
@@ -154,7 +154,7 @@ export function PaymentsPage() {
                         {(p.payment_status === 'successful' || p.payment_status === 'refunded') && (
                           <button
                             type="button"
-                            className="min-h-11 text-sm font-semibold text-champagne-700 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-400"
+                            className="min-h-11 text-sm font-semibold text-terracotta underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta"
                             onClick={() => window.location.assign(`/dashboard/receipts?payment=${encodeURIComponent(p.id)}`)}
                           >
                             View receipt

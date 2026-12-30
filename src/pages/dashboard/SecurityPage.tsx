@@ -49,14 +49,14 @@ export function SecurityPage() {
       initial={reduceMotion ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: 'easeOut' }}
-      className="mx-auto w-full max-w-md space-y-3"
+      className="mx-auto w-full max-w-md space-y-6"
     >
       <header>
         <h1 className="text-xl font-semibold text-charcoal">Password</h1>
         <p className="text-sm text-muted">Change the password you use to sign in.</p>
       </header>
 
-      <form onSubmit={changePassword} aria-label="Change password" className="space-y-3 rounded-xl border border-line bg-white p-4">
+      <form onSubmit={changePassword} aria-label="Change password" className="space-y-5 rounded-2xl border border-line bg-white p-6 shadow-card">
         <div>
           <PasswordInput label="New password" value={newPassword} onChange={edit(setNewPassword)} placeholder="Enter new password" />
           <PasswordStrength password={newPassword} />

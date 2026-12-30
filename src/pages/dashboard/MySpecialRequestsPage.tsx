@@ -15,16 +15,16 @@ const PAGE_SIZE = 5;
 const OTHER = 'Other (describe below)';
 const SHOOT_TYPES = ['Portrait session', 'Couple / engagement', 'Family', 'Birthday / celebration', 'Maternity', 'Brand / content', 'Event coverage', OTHER];
 const STATUS: Record<SpecialRequestStatus, { label: string; classes: string }> = {
-  quoted: { label: 'Quote ready', classes: 'bg-blue-50 text-blue-700' },
-  pending: { label: 'Pending review', classes: 'bg-amber-50 text-amber-700' },
+  quoted: { label: 'Quote ready', classes: 'bg-blush-100 text-terracotta-700 ring-1 ring-terracotta/20' },
+  pending: { label: 'Pending review', classes: 'bg-blush text-espresso' },
   accepted: { label: 'Accepted', classes: 'bg-success-light text-success-dark' },
-  completed: { label: 'Completed', classes: 'bg-champagne-100 text-champagne-800' },
+  completed: { label: 'Completed', classes: 'bg-blush-300 text-espresso' },
   declined: { label: 'Declined', classes: 'bg-error-light text-error-dark' },
-  closed: { label: 'Withdrawn', classes: 'bg-ivory-200 text-charcoal-700' },
+  closed: { label: 'Withdrawn', classes: 'bg-blush-100 text-charcoal-700' },
 };
 const STEPS: SpecialRequestStatus[] = ['pending', 'quoted', 'accepted', 'completed'];
 const STEP_LABELS = ['Sent', 'Quoted', 'Accepted', 'Completed'];
-const control = 'min-h-11 rounded-full border border-line bg-white px-4 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-400';
+const control = 'min-h-11 rounded-full border border-line bg-white px-4 text-sm text-espresso transition-colors hover:border-terracotta/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta';
 
 const toForm = (r: SpecialRequest) => {
   const known = SHOOT_TYPES.includes(r.shoot_type);
@@ -181,7 +181,7 @@ export function MySpecialRequestsPage() {
             type="button"
             aria-pressed={filter === s}
             onClick={() => { setFilter(s); setPage(1); }}
-            className={`${control} ${filter === s ? '!border-ink !bg-ink !text-ivory-100' : ''}`}
+            className={`${control} ${filter === s ? '!border-terracotta/40 !bg-blush font-semibold !text-espresso' : ''}`}
           >
             {s === 'all' ? 'All' : STATUS[s].label} ({s === 'all' ? all.length : count(s)})
           </button>
@@ -205,12 +205,12 @@ export function MySpecialRequestsPage() {
             const editable = r.status === 'pending' || r.status === 'quoted';
             const messages = unread?.byRequest?.[r.id] ?? 0;
             return (
-              <li key={r.id} className={`rounded border bg-white p-5 shadow-card sm:p-6 ${r.status === 'quoted' ? 'border-champagne-400 ring-2 ring-champagne-200' : 'border-line'}`}>
+              <li key={r.id} className={`rounded border bg-white p-5 shadow-card sm:p-6 ${r.status === 'quoted' ? 'border-terracotta/40 ring-2 ring-terracotta/15' : 'border-line'}`}>
                 <div className="flex gap-4">
                   {r.reference_image_url ? (
                     <img src={r.reference_image_url} alt={`Reference for ${r.shoot_type}`} loading="lazy" className="h-24 w-20 shrink-0 rounded-2xl object-cover sm:h-36 sm:w-28" />
                   ) : (
-                    <div className="flex h-24 w-20 shrink-0 items-center justify-center rounded-2xl bg-ivory-200 sm:h-36 sm:w-28">
+                    <div className="flex h-24 w-20 shrink-0 items-center justify-center rounded-2xl bg-blush-100 sm:h-36 sm:w-28">
                       <ImageIcon className="h-6 w-6 text-champagne-600" aria-hidden="true" />
                     </div>
                   )}
@@ -228,7 +228,7 @@ export function MySpecialRequestsPage() {
                 {step >= 0 && (
                   <ol aria-label="Progress" className="mt-5 grid grid-cols-4 gap-1">
                     {STEP_LABELS.map((label, i) => (
-                      <li key={label} aria-current={i === step ? 'step' : undefined} className={`border-t-4 pt-2 text-xs ${i <= step ? 'border-champagne-500 font-semibold text-charcoal' : 'border-ivory-300 text-muted'}`}>
+                      <li key={label} aria-current={i === step ? 'step' : undefined} className={`border-t-4 pt-2 text-xs ${i <= step ? 'border-terracotta font-semibold text-charcoal' : 'border-line text-muted'}`}>
                         {label}
                       </li>
                     ))}
@@ -236,7 +236,7 @@ export function MySpecialRequestsPage() {
                 )}
 
                 <p className="mt-4 line-clamp-3 break-words text-sm leading-6 text-charcoal-700">{r.description}</p>
-                {r.admin_note && <p className="mt-3 break-words rounded-2xl bg-ivory-100 p-4 text-sm text-charcoal">Studio reply: {r.admin_note}</p>}
+                {r.admin_note && <p className="mt-3 break-words rounded-2xl bg-blush-100 p-4 text-sm text-espresso">Studio reply: {r.admin_note}</p>}
 
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
                   <p className="mr-auto font-display text-2xl text-charcoal">
@@ -251,7 +251,7 @@ export function MySpecialRequestsPage() {
                   <Button variant={r.status === 'quoted' ? undefined : 'secondary'} size="sm" onClick={() => setChat(r)}>
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
                     {r.status === 'quoted' ? 'Reply to quote' : 'Message'}
-                    {messages > 0 && <span className="rounded-full bg-champagne-400 px-2 text-xs text-ink">{messages} new</span>}
+                    {messages > 0 && <span className="rounded-full bg-white px-2 text-xs font-semibold text-espresso">{messages} new</span>}
                   </Button>
                 </div>
               </li>
@@ -277,7 +277,7 @@ export function MySpecialRequestsPage() {
                 <label
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => { e.preventDefault(); pickImage(e.dataTransfer.files[0]); }}
-                  className="relative flex aspect-[4/3] cursor-pointer items-center justify-center overflow-hidden rounded-3xl bg-ivory-200 focus-within:outline focus-within:outline-2 focus-within:outline-champagne-400 md:aspect-[4/5]"
+                  className="relative flex aspect-[4/3] cursor-pointer items-center justify-center overflow-hidden rounded-3xl bg-blush-100 focus-within:outline focus-within:outline-2 focus-within:outline-terracotta md:aspect-[4/5]"
                 >
                   <input type="file" accept="image/*" className="sr-only" onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ''; }} />
                   {shownImage ? (
@@ -298,7 +298,7 @@ export function MySpecialRequestsPage() {
                 {form.image && (
                   <div className="mt-3 flex items-center justify-between gap-3 text-sm">
                     <p className="text-muted" role="status">New picture, not saved yet</p>
-                    <button type="button" className="min-h-11 font-semibold text-champagne-700 underline" onClick={() => setForm({ ...form, image: null })}>
+                    <button type="button" className="min-h-11 font-semibold text-terracotta underline" onClick={() => setForm({ ...form, image: null })}>
                       Undo
                     </button>
                   </div>
@@ -315,7 +315,7 @@ export function MySpecialRequestsPage() {
                         type="button"
                         aria-pressed={form.shoot_type === t}
                         onClick={() => setForm({ ...form, shoot_type: t })}
-                        className={`${control} ${form.shoot_type === t ? '!border-ink !bg-ink !text-ivory-100' : ''}`}
+                        className={`${control} ${form.shoot_type === t ? '!border-terracotta/40 !bg-blush font-semibold !text-espresso' : ''}`}
                       >
                         {t === OTHER ? 'Other' : t}
                       </button>

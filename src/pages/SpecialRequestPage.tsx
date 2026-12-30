@@ -12,8 +12,8 @@ const OTHER = 'Other (describe below)';
 const SHOOT_TYPES = ['Portrait session', 'Couple / engagement', 'Family', 'Birthday / celebration', 'Maternity', 'Brand / content', 'Event coverage', OTHER];
 const ICONS = [User, Heart, Users, Cake, Baby, Briefcase, PartyPopper, Image ];
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-const card = 'rounded-xl border border-line bg-white p-4';
-const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400';
+const card = 'rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6';
+const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta';
 
 function localToday() {
   const d = new Date();
@@ -106,12 +106,12 @@ export function SpecialRequestPage() {
         <h1 className="text-xl font-semibold text-charcoal">Request a custom shoot</h1>
         <p className="text-sm text-muted">
           Tell us your idea and the studio will send you a price. Or{' '}
-          <Link to="/dashboard/services" className={`text-champagne-700 underline ${focusRing}`}>book a ready-made package</Link>.
+          <Link to="/dashboard/services" className={`text-terracotta underline ${focusRing}`}>book a ready-made package</Link>.
         </p>
       </header>
 
-      <form onSubmit={submit} noValidate className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_17rem]">
-        <div className="min-w-0 space-y-3">
+      <form onSubmit={submit} noValidate className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="min-w-0 space-y-6">
         <section aria-labelledby="what" className={`${card} space-y-3`}>
           <h2 id="what" className="text-sm font-semibold text-charcoal">What would you like?</h2>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Shoot type">
@@ -124,9 +124,9 @@ export function SpecialRequestPage() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => set('type', t)}
-                  className={`flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border p-2 text-center text-sm transition-colors ${focusRing} ${active ? 'border-ink bg-ink text-ivory-100' : 'border-line bg-white text-charcoal hover:border-champagne-400 hover:bg-ivory-50'}`}
+                  className={`flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border p-2 text-center text-sm transition-colors ${focusRing} ${active ? 'border-terracotta/40 bg-blush font-medium text-espresso shadow-sm' : 'border-line bg-white text-espresso hover:border-terracotta/40 hover:bg-blush-100'}`}
                 >
-                  <Icon className={`h-5 w-5 ${active ? 'text-champagne-300' : 'text-champagne-700'}`} aria-hidden="true" />
+                  <Icon className={`h-5 w-5 'text-terracotta'`} aria-hidden="true" />
                   {t === OTHER ? 'Something else' : t}
                 </button>
               );
@@ -147,9 +147,9 @@ export function SpecialRequestPage() {
         </section>
 
         <section aria-labelledby="picture" className={`${card} flex flex-wrap items-center gap-4`}>
-          <label className="relative flex h-24 w-24 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed border-champagne-400 bg-ivory-100 focus-within:outline focus-within:outline-2 focus-within:outline-champagne-400">
+          <label className="relative flex h-24 w-24 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed border-terracotta/50 bg-blush-100 focus-within:outline focus-within:outline-2 focus-within:outline-terracotta">
             <input type="file" accept="image/*" className="sr-only" aria-label="Add a reference picture" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
-            {preview ? <img src={preview} alt="Your reference" className="h-full w-full object-cover" /> : <ImagePlus className="h-6 w-6 text-champagne-700" aria-hidden="true" />}
+            {preview ? <img src={preview} alt="Your reference" className="h-full w-full object-cover" /> : <ImagePlus className="h-6 w-6 text-terracotta" aria-hidden="true" />}
           </label>
           <div className="min-w-0 flex-1 basis-40">
             <h2 id="picture" className="text-sm font-semibold text-charcoal">Reference picture <span className="font-normal text-muted">(optional)</span></h2>

@@ -7,7 +7,7 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 
 const BATCH = 14;
 const focusRing =
-  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-400';
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta';
 
 export function DashboardGalleryPage() {
   const { data: images, isLoading, isError, refetch } = useGallery();
@@ -61,7 +61,7 @@ export function DashboardGalleryPage() {
               aria-pressed={category === key}
               onClick={() => choose(key)}
               className={`min-h-11 rounded-full px-5 text-sm font-medium transition-colors ${focusRing} ${
-                category === key ? 'bg-ink text-ivory-100' : 'bg-ivory-200 text-charcoal hover:bg-champagne-100'
+                category === key ? 'border border-terracotta/30 bg-blush font-semibold text-espresso' : 'border border-line bg-white text-espresso hover:bg-blush-100'
               }`}
             >
               {label} <span className="ml-1 opacity-70">{count}</span>
@@ -93,7 +93,7 @@ export function DashboardGalleryPage() {
                   type="button"
                   onClick={() => setLightboxIndex(i)}
                   aria-label={`Open ${img.title || 'studio photo'}`}
-                  className={`group relative block h-full w-full overflow-hidden rounded-2xl bg-ivory-200 text-left ${focusRing}`}
+                  className={`group relative block h-full w-full overflow-hidden rounded-2xl bg-blush-100 text-left ${focusRing}`}
                 >
                   <img
                     src={img.image_url}
@@ -123,10 +123,10 @@ export function DashboardGalleryPage() {
         </>
       )}
 
-      <section className="flex flex-col items-start gap-4 rounded-3xl bg-ink p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+      <section className="flex flex-col items-start gap-4 rounded-3xl border border-blush-300 bg-blush p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div>
-          <h2 className="font-display text-2xl font-light text-ivory-50">Want something like this?</h2>
-          <p className="mt-1 text-sm text-ivory-300">Share your idea and the studio will send a quote.</p>
+          <h2 className="font-display text-2xl font-light text-espresso">Want something like this?</h2>
+          <p className="mt-1 text-sm text-espresso/80">Share your idea and the studio will send a quote.</p>
         </div>
         <ButtonLink to="/dashboard/special-request">Request a custom shoot</ButtonLink>
       </section>

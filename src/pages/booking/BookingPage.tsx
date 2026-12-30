@@ -62,7 +62,7 @@ function StepHeader({
       <p className="eyebrow-dark">
         0{n} — {stepDefs[n - 1]}
       </p>
-      <h2 className="mt-4 font-display text-3xl font-medium leading-tight tracking-tight text-charcoal sm:text-4xl">
+      <h2 className="mt-4 font-display text-3xl font-medium leading-tight tracking-tight text-espresso sm:text-4xl">
         {title}
       </h2>
       {description && (
@@ -83,10 +83,10 @@ function SummaryRow({
 }) {
   return (
     <div className="flex items-start gap-3">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-champagne-400" aria-hidden="true" />
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <dt className="text-xs font-medium uppercase tracking-[0.2em] text-stone">{label}</dt>
-        <dd className="mt-1 break-words text-sm text-ivory-100">{value}</dd>
+        <dt className="text-xs font-medium uppercase tracking-[0.2em] text-muted">{label}</dt>
+        <dd className="mt-1 break-words text-sm font-medium text-espresso">{value}</dd>
       </div>
     </div>
   );
@@ -195,15 +195,15 @@ export function BookingPage() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-ivory-100">
-        <Loader2 className="h-8 w-8 animate-spin text-champagne-500" />
+      <div className="flex min-h-screen items-center justify-center bg-cream">
+        <Loader2 className="h-8 w-8 animate-spin text-terracotta" />
       </div>
     );
   }
 
   if (!pkg) {
     return (
-      <div className="min-h-screen bg-ivory-100 pt-40 pb-24">
+      <div className="min-h-screen bg-cream pt-40 pb-24">
         <div className="container-app">
           <EmptyState
             title="Package not found"
@@ -217,7 +217,7 @@ export function BookingPage() {
 
   if (!customer) {
     return (
-      <div className="min-h-screen bg-ivory-100 pt-32 pb-24">
+      <div className="min-h-screen bg-cream pt-32 pb-24">
         <SignInPrompt message={`Sign in to book the ${pkg.name} package.`} />
       </div>
     );
@@ -229,9 +229,9 @@ export function BookingPage() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-[clip] bg-ivory-100">
+    <div className="min-h-screen overflow-x-[clip] bg-cream text-espresso">
       {/* ── Dark cinematic editorial header ─────────────────────────── */}
-      <header className="film-grain relative overflow-hidden bg-ink">
+      <header className="film-grain relative overflow-hidden bg-espresso">
         {pkg.cover_image_url && (
           <img
             src={pkg.cover_image_url}
@@ -243,11 +243,11 @@ export function BookingPage() {
         <div aria-hidden="true" className="absolute inset-0 bg-hero-vignette" />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/85 to-ink/55"
+          className="absolute inset-0 bg-gradient-to-r from-espresso/95 via-espresso/85 to-espresso/55"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-champagne-400/40 to-transparent"
+          className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-honey-300/40 to-transparent"
         />
 
         <motion.div
@@ -259,26 +259,26 @@ export function BookingPage() {
           <Link
             to="/dashboard/services/$slug"
             params={{ slug: pkg.slug }}
-            className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-ivory-200/70 transition-colors hover:text-champagne-300"
+            className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-cream/75 transition-colors hover:text-honey-300"
           >
             <ArrowLeft className="h-4 w-4" /> Back to package
           </Link>
 
           <div className="mt-10 flex items-center gap-3">
-            <span aria-hidden="true" className="h-px w-8 shrink-0 bg-champagne-400" />
+            <span aria-hidden="true" className="h-px w-8 shrink-0 bg-honey-300" />
             <p className="eyebrow">Session booking</p>
           </div>
 
-          <h1 className="display-lg mt-6 max-w-3xl text-ivory-100 [text-shadow:0_2px_24px_rgba(11,11,10,0.45)]">
-            Book your <span className="font-light italic text-champagne-300">shoot</span>
+          <h1 className="display-lg mt-6 max-w-3xl text-cream [text-shadow:0_2px_24px_rgba(43,29,22,0.45)]">
+            Book your <span className="font-light italic text-honey-300">shoot</span>
           </h1>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ivory-200/75 sm:text-sm">
-            <span className="min-w-0 break-words text-ivory-100">{pkg.name}</span>
-            <span aria-hidden="true" className="h-1 w-1 rounded-full bg-champagne-400" />
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-cream/80 sm:text-sm">
+            <span className="min-w-0 break-words text-cream">{pkg.name}</span>
+            <span aria-hidden="true" className="h-1 w-1 rounded-full bg-honey-300" />
             <span>{formatDuration(pkg.duration_minutes)} session</span>
-            <span aria-hidden="true" className="h-1 w-1 rounded-full bg-champagne-400" />
-            <span className="text-champagne-300">{formatPrice(pkg.price_pence)}</span>
+            <span aria-hidden="true" className="h-1 w-1 rounded-full bg-honey-300" />
+            <span className="font-medium text-honey-300">{formatPrice(pkg.price_pence)}</span>
           </div>
 
           {/* Refined step progress indicator */}
@@ -294,17 +294,17 @@ export function BookingPage() {
                       aria-current={current ? 'step' : undefined}
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors ${
                         current
-                          ? 'bg-champagne-400 text-ink'
+                          ? 'bg-honey-300 text-espresso'
                           : done
-                            ? 'border border-champagne-400/60 text-champagne-300'
-                            : 'border border-hairline text-stone'
+                            ? 'border border-honey-300/60 text-honey-300'
+                            : 'border border-hairline text-cream/60'
                       }`}
                     >
                       {done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : `0${n}`}
                     </span>
                     <span
                       className={`hidden text-xs font-medium uppercase tracking-[0.18em] sm:block ${
-                        current ? 'text-ivory-100' : done ? 'text-champagne-300' : 'text-stone'
+                        current ? 'text-cream' : done ? 'text-honey-300' : 'text-cream/60'
                       }`}
                     >
                       {label}
@@ -312,14 +312,14 @@ export function BookingPage() {
                     {n < stepDefs.length && (
                       <span
                         aria-hidden="true"
-                        className={`h-px min-w-4 flex-1 ${done ? 'bg-champagne-400/50' : 'bg-hairline'}`}
+                        className={`h-px min-w-4 flex-1 ${done ? 'bg-honey-300/50' : 'bg-hairline'}`}
                       />
                     )}
                   </li>
                 );
               })}
             </ol>
-            <p className="mt-4 text-xs font-medium uppercase tracking-[0.24em] text-champagne-300 sm:hidden">
+            <p className="mt-4 text-xs font-medium uppercase tracking-[0.24em] text-honey-300 sm:hidden">
               Step 0{step} / 04 · {stepDefs[step - 1]}
             </p>
           </nav>
@@ -338,7 +338,7 @@ export function BookingPage() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
                 transition={stepTransition}
-                className="min-w-0 rounded-[2px] border border-line bg-white p-6 shadow-card sm:p-9"
+                className="min-w-0 rounded-3xl border border-line bg-white p-6 shadow-card sm:p-9"
               >
                 {step === 1 && (
                   <div className="min-w-0">
@@ -359,14 +359,14 @@ export function BookingPage() {
                                 setStep(2);
                               }}
                               aria-pressed={selected}
-                              className={`group flex w-full items-center gap-4 rounded-[2px] border p-3 text-left transition-all sm:p-4 ${
+                              className={`group flex w-full items-center gap-4 rounded-2xl border p-3 text-left transition-all sm:p-4 ${
                                 selected
-                                  ? 'border-champagne-400 bg-champagne-50 shadow-[0_10px_28px_rgba(199,167,122,0.14)]'
-                                  : 'border-line bg-white hover:border-champagne-300 hover:bg-champagne-50/50'
+                                  ? 'border-terracotta/40 bg-blush-100 shadow-sm'
+                                  : 'border-line bg-white hover:border-terracotta/30 hover:bg-blush-100/60'
                               }`}
                             >
                               {p.cover_image_url ? (
-                                <span className="block h-16 w-24 shrink-0 overflow-hidden sm:h-20 sm:w-32">
+                                <span className="block h-16 w-24 shrink-0 overflow-hidden rounded-xl sm:h-20 sm:w-32">
                                   <img
                                     src={p.cover_image_url}
                                     alt=""
@@ -374,16 +374,16 @@ export function BookingPage() {
                                   />
                                 </span>
                               ) : (
-                                <span className="block h-16 w-24 shrink-0 bg-ivory-200 sm:h-20 sm:w-32" />
+                                <span className="block h-16 w-24 shrink-0 rounded-xl bg-blush-100 sm:h-20 sm:w-32" />
                               )}
                               <span className="min-w-0 flex-1">
                                 <span className="flex items-center gap-2">
-                                  <span className="truncate font-display text-lg font-medium text-charcoal">
+                                  <span className="truncate font-display text-lg font-medium text-espresso">
                                     {p.name}
                                   </span>
                                   {selected && (
-                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-champagne-400">
-                                      <Check className="h-3 w-3 text-ink" aria-hidden="true" />
+                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-terracotta">
+                                      <Check className="h-3 w-3 text-white" aria-hidden="true" />
                                     </span>
                                   )}
                                 </span>
@@ -391,7 +391,7 @@ export function BookingPage() {
                                   {formatDuration(p.duration_minutes)} · {p.num_edited_photos} photos
                                 </span>
                               </span>
-                              <span className="shrink-0 font-display text-xl font-medium text-charcoal">
+                              <span className="shrink-0 font-display text-xl font-medium text-espresso">
                                 {formatPrice(p.price_pence)}
                               </span>
                             </button>
@@ -424,9 +424,9 @@ export function BookingPage() {
                     </div>
 
                     {draft.date ? (
-                      <div className="mt-7 border-l-2 border-champagne-400 pl-5">
+                      <div className="mt-7 rounded-r-2xl border-l-4 border-terracotta bg-blush-100 py-4 pl-5 pr-4">
                         <p className="eyebrow-dark">Selected date</p>
-                        <p className="mt-2 font-display text-3xl font-medium text-charcoal sm:text-4xl">
+                        <p className="mt-2 font-display text-3xl font-medium text-espresso sm:text-4xl">
                           {formatDate(draft.date)}
                         </p>
                       </div>
@@ -438,8 +438,8 @@ export function BookingPage() {
 
                     {draft.date && (
                       <div className="mt-8">
-                        <h3 className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-charcoal-700">
-                          <Clock className="h-4 w-4 text-champagne-600" aria-hidden="true" />
+                        <h3 className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-espresso">
+                          <Clock className="h-4 w-4 text-terracotta" aria-hidden="true" />
                           Available start times
                         </h3>
                         <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
@@ -451,10 +451,10 @@ export function BookingPage() {
                               aria-pressed={draft.startTime === s.start}
                               className={`flex min-h-12 items-center justify-center rounded-full border px-4 py-3 text-center text-sm font-medium transition-all ${
                                 draft.startTime === s.start
-                                  ? 'border-champagne-400 bg-champagne-400 text-ink shadow-[0_10px_28px_rgba(199,167,122,0.25)]'
+                                  ? 'border-terracotta/50 bg-blush font-semibold text-espresso shadow-sm'
                                   : s.available
-                                    ? 'border-line bg-white text-charcoal hover:border-champagne-400 hover:bg-champagne-50'
-                                    : 'cursor-not-allowed border-line bg-ivory-200/60 text-muted/50 line-through'
+                                    ? 'border-line bg-white text-espresso hover:border-terracotta/50 hover:bg-blush-100'
+                                    : 'cursor-not-allowed border-line bg-cream text-muted/50 line-through'
                               }`}
                             >
                               {formatTime(s.start)} – {formatTime(s.end)}
@@ -538,7 +538,7 @@ export function BookingPage() {
                           <dt className="shrink-0 text-xs font-medium uppercase tracking-[0.14em] text-muted">
                             {label}
                           </dt>
-                          <dd className="min-w-0 break-words text-right text-sm font-medium text-charcoal">
+                          <dd className="min-w-0 break-words text-right text-sm font-medium text-espresso">
                             {value}
                           </dd>
                         </div>
@@ -546,26 +546,26 @@ export function BookingPage() {
                     </dl>
 
                     {/* Transparent pricing breakdown */}
-                    <div className="mt-6 rounded-[2px] border border-line bg-ivory-50 p-5">
+                    <div className="mt-6 rounded-2xl border border-blush-300 bg-blush-100 p-5">
                       <p className="eyebrow-dark">Pricing</p>
                       <dl className="mt-4 space-y-3">
                         <div className="flex items-baseline justify-between gap-4">
                           <dt className="text-sm text-muted">
                             Package price · {formatDuration(pkg.duration_minutes)} session
                           </dt>
-                          <dd className="text-sm font-medium text-charcoal">
+                          <dd className="text-sm font-medium text-espresso">
                             {formatPrice(pkg.price_pence)}
                           </dd>
                         </div>
                         <div className="flex items-baseline justify-between gap-4">
                           <dt className="text-sm text-muted">Additional fees</dt>
-                          <dd className="text-sm font-medium text-charcoal">None</dd>
+                          <dd className="text-sm font-medium text-espresso">None</dd>
                         </div>
                         <div className="flex items-baseline justify-between gap-4 border-t border-line pt-4">
-                          <dt className="text-xs font-medium uppercase tracking-[0.14em] text-charcoal-700">
+                          <dt className="text-xs font-medium uppercase tracking-[0.14em] text-espresso">
                             Total due
                           </dt>
-                          <dd className="font-display text-3xl font-medium text-charcoal">
+                          <dd className="font-display text-3xl font-medium text-espresso">
                             {formatPrice(pkg.price_pence)}
                           </dd>
                         </div>
@@ -577,7 +577,7 @@ export function BookingPage() {
                     </div>
 
                     <p className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-muted">
-                      <StickyNote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-champagne-600" />
+                      <StickyNote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-terracotta" />
                       You'll be redirected to Stripe to pay securely by card or UK bank transfer.
                       Your slot is held during checkout and confirmed once payment is received.
                     </p>
@@ -612,11 +612,11 @@ export function BookingPage() {
             </AnimatePresence>
           </div>
 
-          {/* ── Sticky dark booking summary rail ────────────────────── */}
+          {/* ── Sticky white booking summary rail ────────────────────── */}
           <aside className="min-w-0">
             <div className="lg:sticky lg:top-28">
-              <div className="film-grain overflow-hidden rounded-[2px] border border-hairline bg-charcoal text-ivory-100">
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-charcoal-700">
+              <div className="overflow-hidden rounded-3xl border border-line bg-white text-espresso shadow-card">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-blush-100">
                   {pkg.cover_image_url && (
                     <img
                       src={pkg.cover_image_url}
@@ -626,21 +626,21 @@ export function BookingPage() {
                   )}
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/45 to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-espresso/80 via-espresso/40 to-transparent"
                   />
                   <div className="absolute inset-x-0 bottom-0 p-5">
-                    <p className="eyebrow">Booking summary</p>
-                    <h3 className="mt-2 font-display text-2xl font-medium leading-tight text-ivory-100">
+                    <p className="eyebrow !text-honey-300">Booking summary</p>
+                    <h3 className="mt-2 font-display text-2xl font-medium leading-tight text-cream">
                       {pkg.name}
                     </h3>
                     {pkg.tagline && (
-                      <p className="mt-1 text-xs text-ivory-200/70">{pkg.tagline}</p>
+                      <p className="mt-1 text-xs text-cream/85">{pkg.tagline}</p>
                     )}
                   </div>
                 </div>
 
                 <div className="p-5">
-                  <p className="text-xs font-medium uppercase tracking-[0.24em] text-stone">
+                  <p className="text-xs font-medium uppercase tracking-[0.24em] text-muted">
                     Step 0{step} / 04 · {stepDefs[step - 1]}
                   </p>
 
@@ -671,27 +671,27 @@ export function BookingPage() {
                     />
                   </dl>
 
-                  <div className="mt-5 flex items-end justify-between gap-3 border-t border-hairline pt-5">
+                  <div className="mt-5 flex items-end justify-between gap-3 border-t border-line pt-5">
                     <div className="min-w-0">
-                      <p className="text-xs font-medium uppercase tracking-[0.24em] text-stone">
+                      <p className="text-xs font-medium uppercase tracking-[0.24em] text-muted">
                         Total
                       </p>
-                      <p className="mt-1 text-xs text-stone/80">Full amount · GBP</p>
+                      <p className="mt-1 text-xs text-muted">Full amount · GBP</p>
                     </div>
-                    <p className="shrink-0 font-display text-4xl font-medium text-ivory-100">
+                    <p className="shrink-0 font-display text-4xl font-medium text-espresso">
                       {formatPrice(pkg.price_pence)}
                     </p>
                   </div>
 
                   {pkg.inclusions.length > 0 && (
-                    <div className="mt-5 border-t border-hairline pt-5">
-                      <p className="text-xs font-medium uppercase tracking-[0.24em] text-stone">
+                    <div className="mt-5 border-t border-line pt-5">
+                      <p className="text-xs font-medium uppercase tracking-[0.24em] text-muted">
                         Inclusions
                       </p>
                       <ul className="mt-3 space-y-2">
                         {pkg.inclusions.map((item) => (
-                          <li key={item} className="flex items-start gap-2.5 text-xs leading-relaxed text-ivory-200/85">
-                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-champagne-400" aria-hidden="true" />
+                          <li key={item} className="flex items-start gap-2.5 text-xs leading-relaxed text-espresso/85">
+                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-terracotta" aria-hidden="true" />
                             <span className="min-w-0 break-words">{item}</span>
                           </li>
                         ))}
@@ -699,14 +699,14 @@ export function BookingPage() {
                     </div>
                   )}
 
-                  <div className="mt-5 space-y-2 border-t border-hairline pt-5">
+                  <div className="mt-5 space-y-2 rounded-2xl bg-blush-100 p-4">
                     {[
                       'Pay securely by card or UK bank transfer via Stripe.',
                       'Your slot is held during checkout.',
                       'Total shown is the full amount — all prices in GBP.',
                     ].map((note) => (
-                      <p key={note} className="flex items-start gap-2.5 text-xs leading-relaxed text-stone">
-                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-champagne-400" aria-hidden="true" />
+                      <p key={note} className="flex items-start gap-2.5 text-xs leading-relaxed text-espresso/85">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-terracotta" aria-hidden="true" />
                         <span className="min-w-0">{note}</span>
                       </p>
                     ))}
@@ -720,13 +720,13 @@ export function BookingPage() {
 
       {/* ── Mobile sticky summary / CTA bar ─────────────────────────── */}
       {step > 1 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-ink/95 backdrop-blur-md lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 shadow-[0_-8px_24px_rgba(43,29,22,0.06)] backdrop-blur-md lg:hidden">
           <div className="flex items-center justify-between gap-4 px-5 py-3">
             <div className="min-w-0">
-              <p className="truncate text-xs font-medium uppercase tracking-[0.2em] text-stone">
+              <p className="truncate text-xs font-medium uppercase tracking-[0.2em] text-muted">
                 {pkg.name}
               </p>
-              <p className="font-display text-2xl font-medium text-ivory-100">
+              <p className="font-display text-2xl font-medium text-espresso">
                 {formatPrice(pkg.price_pence)}
               </p>
             </div>
