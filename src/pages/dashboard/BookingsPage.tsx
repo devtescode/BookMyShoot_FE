@@ -33,7 +33,7 @@ const TABS: { key: 'all' | BookingStatus; label: string }[] = [
 const PAGE_SIZE = 5;
 const ACTIVE = ['pending', 'awaiting_payment', 'confirmed'];
 const field =
-  'h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-white px-4 text-base font-normal text-charcoal outline-none transition-colors focus-visible:border-champagne-400 focus-visible:ring-2 focus-visible:ring-champagne-400/30 sm:text-sm';
+  'h-12 min-w-0 appearance-none rounded-xl border border-line bg-white px-4 text-base font-normal text-charcoal outline-none transition-colors focus-visible:border-champagne-400 focus-visible:ring-2 focus-visible:ring-champagne-400/30 sm:text-sm';
 
 // Local calendar date (toISOString() is UTC and can be a day off).
 function localToday() {
