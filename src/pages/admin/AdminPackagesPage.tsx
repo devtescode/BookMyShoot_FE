@@ -43,12 +43,7 @@ const SHOOT_TYPES = [
   'Other (custom)',
 ];
 
-type PackageFilter =
-  | 'all'
-  | 'available'
-  | 'hidden'
-  | 'featured'
-  | `shoot:${string}`;
+type PackageStatusFilter = 'all' | 'available' | 'hidden' | 'featured';
 
 interface FormState {
   shoot_type: string;
@@ -323,9 +318,8 @@ function PackageFormFields({
               </div>
             ) : (
               <label
-                className={`flex w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-ivory-300 bg-ivory-100/60 px-4 py-10 text-center transition-colors hover:border-champagne-400 hover:bg-champagne-50 ${
-                  uploadingCover ? 'opacity-60' : ''
-                }`}
+                className={`flex w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-ivory-300 bg-ivory-100/60 px-4 py-10 text-center transition-colors hover:border-champagne-400 hover:bg-champagne-50 ${uploadingCover ? 'opacity-60' : ''
+                  }`}
               >
                 <UploadCloud className="h-7 w-7 text-terracotta" />
                 <span className="mt-2 text-sm font-medium text-charcoal">
@@ -370,11 +364,10 @@ function PackageFormFields({
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <label
-              className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-4 transition-colors ${
-                f.available
+              className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-4 transition-colors ${f.available
                   ? 'border-terracotta/50 bg-blush-100'
                   : 'border-line bg-white hover:bg-ivory-50'
-              }`}
+                }`}
             >
               <input
                 type="checkbox"
@@ -398,11 +391,10 @@ function PackageFormFields({
             </label>
 
             <label
-              className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-4 transition-colors ${
-                f.featured
+              className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-4 transition-colors ${f.featured
                   ? 'border-terracotta/50 bg-blush-100'
                   : 'border-line bg-white hover:bg-ivory-50'
-              }`}
+                }`}
             >
               <input
                 type="checkbox"
@@ -444,8 +436,10 @@ export function AdminPackagesPage() {
   const [error, setError] = useState('');
   const [uploadingCover, setUploadingCover] = useState(false);
 
-  // All Packages is selected by default.
-  const [packageFilter, setPackageFilter] = useState<PackageFilter>('all');
+  // Keep status and shoot type filters independent so they can be combined.
+  const [packageFilter, setPackageFilter] =
+    useState<PackageStatusFilter>('all');
+  const [shootTypeFilter, setShootTypeFilter] = useState('all');
 
   const slugify = (v: string) =>
     v
@@ -483,30 +477,22 @@ export function AdminPackagesPage() {
     ).length;
   };
 
-  // Apply the selected overview filter or individual shoot-type filter.
+  // Apply both filters together, allowing status and shoot type to be combined.
   const filteredPackages = allPackages.filter((pkg) => {
-    switch (packageFilter) {
-      case 'all':
-        return true;
-      case 'available':
-        return pkg.available;
-      case 'hidden':
-        return !pkg.available;
-      case 'featured':
-        return pkg.featured;
-      default: {
-        const selectedShootType = packageFilter.slice('shoot:'.length);
+    const matchesStatus =
+      packageFilter === 'all' ||
+      (packageFilter === 'available' && pkg.available) ||
+      (packageFilter === 'hidden' && !pkg.available) ||
+      (packageFilter === 'featured' && pkg.featured);
 
-        if (selectedShootType === 'Other (custom)') {
-          return !normalizedShootTypes.includes(pkg.name.trim().toLowerCase());
-        }
+    const normalizedName = pkg.name.trim().toLowerCase();
+    const matchesShootType =
+      shootTypeFilter === 'all' ||
+      (shootTypeFilter === 'Other (custom)'
+        ? !normalizedShootTypes.includes(normalizedName)
+        : normalizedName === shootTypeFilter.trim().toLowerCase());
 
-        return (
-          pkg.name.trim().toLowerCase() ===
-          selectedShootType.trim().toLowerCase()
-        );
-      }
-    }
+    return matchesStatus && matchesShootType;
   });
 
   const uploadCover = async (
@@ -538,7 +524,7 @@ export function AdminPackagesPage() {
       if (!res.ok) {
         throw new Error(
           (data && (data.message || data.error)) ||
-            'Image upload failed'
+          'Image upload failed'
         );
       }
 
@@ -760,65 +746,103 @@ export function AdminPackagesPage() {
         />
       ) : (
         <div className="space-y-4">
-          {/* Package filter */}
+          {/* Package filters */}
           <div className="rounded-2xl border border-line bg-white p-4 shadow-card sm:p-5">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div className="w-full sm:max-w-sm">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                {/* <div className="flex items-center gap-2">
+                  <SlidersHorizontal className="h-4 w-4 text-terracotta" />
+                  <h2 className="text-sm font-semibold text-charcoal">Filter packages</h2>
+                </div>
+                <p className="mt-1 text-xs text-muted">
+                  Narrow results by package availability and shoot category.
+                </p> */}
+              </div>
+              {(packageFilter !== 'all' || shootTypeFilter !== 'all') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPackageFilter('all');
+                    setShootTypeFilter('all');
+                  }}
+                  className="inline-flex items-center gap-1.5 self-start rounded-lg px-3 py-2 text-xs font-semibold text-terracotta transition-colors hover:bg-blush-100 sm:self-auto"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  Clear filters
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto]">
+              {/* Package status filter */}
+              <div className="min-w-0">
                 <label
                   htmlFor="package-filter"
                   className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted"
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5 text-terracotta" />
-                  Filter packages
+                  Package status
                 </label>
-
                 <div className="relative">
                   <select
                     id="package-filter"
                     value={packageFilter}
                     onChange={(e) =>
-                      setPackageFilter(e.target.value as PackageFilter)
+                      setPackageFilter(e.target.value as PackageStatusFilter)
                     }
-                    className="h-12 w-full appearance-none rounded-xl border border-line bg-ivory-50 pl-4 pr-12 text-base font-medium text-charcoal shadow-sm outline-none transition-all hover:border-terracotta/50 focus:border-terracotta focus:bg-white focus:ring-4 focus:ring-terracotta/10 sm:text-sm"
+                    className="h-14 w-full min-w-0 cursor-pointer appearance-none rounded-2xl border border-[#E8D8CC] bg-white pl-4 pr-12 text-base font-semibold text-[#2B1D16] shadow-sm outline-none transition-all hover:border-[#A8482C]/50 focus:border-[#A8482C] focus:ring-4 focus:ring-[#A8482C]/10 sm:text-sm"
                   >
-                    <option value="all">
-                      All Packages ({packageCounts.all})
-                    </option>
-                    <option value="available">
-                      Available Packages ({packageCounts.available})
-                    </option>
-                    <option value="hidden">
-                      Hidden Packages ({packageCounts.hidden})
-                    </option>
-                    <option value="featured">
-                      Featured Packages ({packageCounts.featured})
-                    </option>
-                    <optgroup label="Filter by shoot type">
-                      {SHOOT_TYPES.map((shootType) => (
-                        <option
-                          key={shootType}
-                          value={`shoot:${shootType}`}
-                        >
-                          {shootType} ({getShootTypeCount(shootType)})
-                        </option>
-                      ))}
-                    </optgroup>
+                    <option value="all">All packages ({packageCounts.all})</option>
+                    <option value="available">Available ({packageCounts.available})</option>
+                    <option value="hidden">Hidden ({packageCounts.hidden})</option>
+                    <option value="featured">Featured ({packageCounts.featured})</option>
                   </select>
-
-                  <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-terracotta">
-                    <ChevronDown className="h-4 w-4" />
+                  <div className="pointer-events-none absolute inset-y-0 right-4 flex items-center">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F3DDD0] text-[#A8482C]">
+                      <ChevronDown className="h-4 w-4" />
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3 rounded-xl bg-ivory-50 px-4 py-3 sm:min-w-[190px]">
+              {/* Shoot type filter */}
+              <div className="min-w-0">
+                <label
+                  htmlFor="shoot-type-filter"
+                  className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted"
+                >
+                  <Camera className="h-3.5 w-3.5 text-terracotta" />
+                  Shoot type
+                </label>
+                <div className="relative">
+                  <select
+                    id="shoot-type-filter"
+                    value={shootTypeFilter}
+                    onChange={(e) => setShootTypeFilter(e.target.value)}
+                    className="h-14 w-full min-w-0 cursor-pointer appearance-none rounded-2xl border border-[#E8D8CC] bg-white pl-4 pr-12 text-base font-semibold text-[#2B1D16] shadow-sm outline-none transition-all hover:border-[#A8482C]/50 focus:border-[#A8482C] focus:ring-4 focus:ring-[#A8482C]/10 sm:text-sm"
+                  >
+                    <option value="all">All shoot types ({packageCounts.all})</option>
+                    {SHOOT_TYPES.map((shootType) => (
+                      <option key={shootType} value={shootType}>
+                        {shootType} ({getShootTypeCount(shootType)})
+                      </option>
+                    ))}
+                  </select>
+                  <div className="pointer-events-none absolute inset-y-0 right-4 flex items-center">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F3DDD0] text-[#A8482C]">
+                      <ChevronDown className="h-4 w-4" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex min-h-14 items-center justify-between gap-3 rounded-xl bg-ivory-50 px-4 py-3 lg:min-w-[190px]">
                 <div>
                   <p className="text-xs text-muted">Currently displaying</p>
                   <p className="mt-0.5 text-sm font-semibold text-charcoal">
-                    {filteredPackages.length} packages
+                    {filteredPackages.length} {filteredPackages.length === 1 ? 'package' : 'packages'}
                   </p>
                 </div>
-
                 <span className="flex h-9 min-w-9 items-center justify-center rounded-lg bg-blush-100 px-2 text-sm font-bold text-terracotta">
                   {filteredPackages.length}
                 </span>
@@ -834,7 +858,10 @@ export function AdminPackagesPage() {
               action={
                 <Button
                   variant="ghost"
-                  onClick={() => setPackageFilter('all')}
+                  onClick={() => {
+                    setPackageFilter('all');
+                    setShootTypeFilter('all');
+                  }}
                 >
                   View all packages
                 </Button>
@@ -922,11 +949,10 @@ export function AdminPackagesPage() {
                       <td className="px-6 py-4">
                         <div className="flex flex-wrap gap-1.5">
                           <span
-                            className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                              p.available
+                            className={`rounded-full px-2.5 py-1 text-xs font-medium ${p.available
                                 ? 'bg-success-light text-success-dark'
                                 : 'bg-ivory-200 text-charcoal-600'
-                            }`}
+                              }`}
                           >
                             {p.available ? 'Live on site' : 'Hidden'}
                           </span>
@@ -957,9 +983,8 @@ export function AdminPackagesPage() {
 
                           <button
                             onClick={() => toggleFeatured(p)}
-                            className={`rounded-lg p-2 hover:bg-champagne-50 ${
-                              p.featured ? 'text-terracotta' : 'text-muted'
-                            }`}
+                            className={`rounded-lg p-2 hover:bg-champagne-50 ${p.featured ? 'text-terracotta' : 'text-muted'
+                              }`}
                             aria-label="Toggle homepage feature"
                             title={
                               p.featured
