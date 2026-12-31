@@ -103,12 +103,14 @@ function Avatar({
   initials,
   size = 'md',
   className = '',
+  onView,
 }: {
   src?: string | null;
   alt: string;
   initials: string | null;
   size?: 'sm' | 'md';
   className?: string;
+  onView?: () => void;
 }) {
   const [broken, setBroken] = useState(false);
   const showImage = Boolean(src) && !broken;
@@ -118,7 +120,7 @@ function Avatar({
   }, [src]);
 
   if (showImage) {
-    return (
+    const img = (
       <img
         src={src ?? undefined}
         alt={alt}
@@ -126,6 +128,20 @@ function Avatar({
         className={`${sizeClass} rounded-full object-cover ring-1 ring-white/20 ${className}`}
       />
     );
+    if (onView) {
+      return (
+        <button
+          type="button"
+          onClick={onView}
+          aria-label={`View ${alt} full size`}
+          title="View photo"
+          className="inline-flex shrink-0 cursor-zoom-in rounded-full transition-shadow hover:ring-2 hover:ring-honey-300/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-300"
+        >
+          {img}
+        </button>
+      );
+    }
+    return img;
   }
   return (
     <span
@@ -289,7 +305,12 @@ export function DashboardLayout() {
 
       <div className="relative border-t border-white/[0.08] p-4">
         <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-3">
-          <Avatar src={customer?.avatar_url} alt={avatarAlt} initials={initials} />
+          <Avatar
+            src={customer?.avatar_url}
+            alt={avatarAlt}
+            initials={initials}
+            onView={customer?.avatar_url ? () => openViewer([{ id: customer?.id ?? 'profile-avatar', image_url: customer.avatar_url!, title: fullName, caption: customer?.email ?? undefined }], 0) : undefined}
+          />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-white">{fullName}</p>
             <p className="truncate text-xs tracking-wide text-cream/60">{customer?.email ?? 'Signed in'}</p>
@@ -448,6 +469,20 @@ export function DashboardLayout() {
                           <UserRound className="h-4 w-4 text-muted" aria-hidden="true" />
                           Profile
                         </Link>
+                        {customer?.avatar_url && (
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setUserMenuOpen(false);
+                              openViewer([{ id: customer?.id ?? 'profile-avatar', image_url: customer.avatar_url!, title: fullName, caption: customer?.email ?? undefined }], 0);
+                            }}
+                            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-espresso transition-colors hover:bg-blush-100 hover:text-terracotta focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta"
+                          >
+                            <Images className="h-4 w-4 text-muted" aria-hidden="true" />
+                            View profile photo
+                          </button>
+                        )}
                         <Link
                           to="/dashboard/notifications"
                           role="menuitem"
@@ -495,6 +530,7 @@ export function DashboardLayout() {
           </div>
         </main>
       </div>
+      <Lightbox {...viewerProps} />
     </div>
   );
 }

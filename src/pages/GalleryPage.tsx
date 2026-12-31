@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from 'react';
+﻿import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Camera } from 'lucide-react';
 import { useGallery } from '@/lib/publicQueries';
@@ -24,29 +24,12 @@ function aspectFor(index: number) {
 
 export function GalleryPage() {
   const { data: images, isLoading } = useGallery();
-  const [activeCategory, setActiveCategory] = useState('all');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const reduce = useReducedMotion();
 
-  const categories = useMemo(() => {
-    const labels = new Map<string, string>();
-    for (const img of images ?? []) {
-      const raw = (img.category_label || img.categories?.name || '').trim();
-      if (!raw) continue;
-      const key = raw.toLowerCase();
-      if (!labels.has(key)) labels.set(key, raw);
-    }
-    return Array.from(labels.entries()).map(([key, label]) => ({ key, label }));
-  }, [images]);
-
-  const filtered = useMemo(() => (images ?? []).filter((img) => {
-    if (activeCategory === 'all') return true;
-    const raw = (img.category_label || img.categories?.name || '').trim().toLowerCase();
-    return raw === activeCategory;
-  }), [images, activeCategory]);
-
-  const featured = filtered[0] ?? null;
-  const rest = filtered.slice(1);
+  const all = images ?? [];
+  const featured = all[0] ?? null;
+  const rest = all.slice(1);
 
   const reveal = (delay = 0) =>
     reduce
@@ -68,7 +51,7 @@ export function GalleryPage() {
         <div className="mt-8 flex items-center gap-4 text-cream/80">
           <span aria-hidden="true" className="h-px w-10 bg-honey-300/70" />
           <p className="text-xs font-semibold uppercase tracking-[0.28em]">
-            {isLoading ? 'Curating the collection' : `${filtered.length} ${filtered.length === 1 ? 'frame' : 'frames'}`}
+            {isLoading ? 'Curating the collection' : `${all.length} ${all.length === 1 ? 'frame' : 'frames'}`}
           </p>
         </div>
       </PageHero>
@@ -76,7 +59,7 @@ export function GalleryPage() {
       <section className="relative bg-cream">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_50%_0%,rgba(243,221,208,0.75),transparent_70%)]" />
         <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
-          <div className="mb-10 flex flex-col gap-8 border-b border-line pb-8 lg:mb-12 lg:flex-row lg:items-end lg:justify-between">
+          <div className="mb-10 flex flex-col gap-8 lg:mb-12 lg:flex-row lg:items-end lg:justify-between">
             <motion.div {...reveal(0)} className="max-w-xl">
               <p className="eyebrow-dark flex items-center gap-3"><span aria-hidden="true" className="h-px w-6 bg-terracotta" />Browse the work</p>
               <h2 className="mt-5 font-display text-4xl font-light leading-[0.95] tracking-tightest text-espresso sm:text-5xl">
@@ -86,43 +69,13 @@ export function GalleryPage() {
                 From intimate portraits to sweeping celebrations, each image is a chapter kept with intention.
               </p>
             </motion.div>
-
-            <motion.div {...reveal(0.1)} className="flex flex-wrap gap-2 lg:max-w-xl lg:justify-end">
-              <button
-                type="button"
-                onClick={() => setActiveCategory('all')}
-                className={`min-h-[44px] rounded-full border px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/30 ${
-                  activeCategory === 'all'
-                    ? 'border-terracotta/40 bg-blush text-espresso shadow-sm'
-                    : 'border-line bg-white text-espresso hover:border-terracotta/40 hover:bg-blush-100'
-                }`}
-                aria-pressed={activeCategory === 'all'}
-              >
-                All work
-              </button>
-              {categories.map((cat) => (
-                <button
-                  type="button"
-                  key={cat.key}
-                  onClick={() => setActiveCategory(cat.key)}
-                  className={`min-h-[44px] rounded-full border px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/30 ${
-                    activeCategory === cat.key
-                      ? 'border-terracotta/40 bg-blush text-espresso shadow-sm'
-                      : 'border-line bg-white text-espresso hover:border-terracotta/40 hover:bg-blush-100'
-                  }`}
-                  aria-pressed={activeCategory === cat.key}
-                >
-                  {cat.label}
-                </button>
-              ))}
-            </motion.div>
           </div>
 
           {isLoading ? (
             <div className="rounded-sm">
               <GallerySkeleton count={9} />
             </div>
-          ) : filtered.length === 0 ? (
+          ) : all.length === 0 ? (
             <div className="mx-auto max-w-2xl">
               <EmptyState
                 icon={<Camera className="h-6 w-6" />}
@@ -137,14 +90,7 @@ export function GalleryPage() {
                   <div className="group relative overflow-hidden rounded-2xl border border-line bg-blush-100 shadow-card">
                     <div className="aspect-[4/5] sm:aspect-[16/10] lg:aspect-[21/9] [&>button]:mb-0 [&>button]:block [&>button]:h-full [&>button]:w-full [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
                       <GalleryThumb
-                        image={{
-                          ...featured,
-                          caption:
-                            featured.category_label ||
-                            featured.categories?.name ||
-                            featured.caption ||
-                            null,
-                        }}
+                        image={featured}
                         onOpen={() => setLightboxIndex(0)}
                         eager
                       />
@@ -156,7 +102,7 @@ export function GalleryPage() {
                     </div>
                     <div className="pointer-events-none absolute bottom-4 right-4 z-10 hidden sm:bottom-6 sm:right-6 sm:block">
                       <span className="rounded-full bg-espresso/70 px-3 py-1 font-display text-sm italic tracking-wide text-cream backdrop-blur-sm">
-                        01 / {String(filtered.length).padStart(2, '0')}
+                        01 / {String(all.length).padStart(2, '0')}
                       </span>
                     </div>
                   </div>
@@ -183,14 +129,7 @@ export function GalleryPage() {
                       >
                         <div className={`group relative overflow-hidden rounded-2xl border border-line bg-blush-100 shadow-card ${aspect} [&>button]:mb-0 [&>button]:block [&>button]:h-full [&>button]:w-full [&_img]:h-full [&_img]:w-full [&_img]:object-cover`}>
                           <GalleryThumb
-                            image={{
-                              ...img,
-                              caption:
-                                img.category_label ||
-                                img.categories?.name ||
-                                img.caption ||
-                                null,
-                            }}
+                            image={img}
                             onOpen={() => setLightboxIndex(actualIndex)}
                             eager={actualIndex < 4}
                           />
@@ -208,7 +147,7 @@ export function GalleryPage() {
 
               <motion.div
                 {...reveal(0)}
-                className="mt-10 flex flex-col gap-4 border-t border-line pt-6 text-muted sm:flex-row sm:items-end sm:justify-between"
+                className="mt-10 flex flex-col gap-4 pt-6 text-muted sm:flex-row sm:items-end sm:justify-between"
               >
                 <div className="flex items-center gap-4">
                   <span aria-hidden="true" className="h-px w-8 bg-terracotta" />
@@ -226,7 +165,7 @@ export function GalleryPage() {
       </section>
 
       <Lightbox
-        images={filtered}
+        images={all}
         index={lightboxIndex}
         onClose={() => setLightboxIndex(null)}
         onNavigate={setLightboxIndex}
@@ -234,4 +173,3 @@ export function GalleryPage() {
     </main>
   );
 }
-

@@ -11,132 +11,88 @@ const focusRing =
 
 export function DashboardGalleryPage() {
   const { data: images, isLoading, isError, refetch } = useGallery();
-  const [category, setCategory] = useState('all');
   const [limit, setLimit] = useState(BATCH);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   // Featured work leads.
   const all = [...(images ?? [])].sort((a, b) => Number(b.featured) - Number(a.featured));
-  const labelOf = (img: (typeof all)[number]) => (img.category_label || img.categories?.name || '').trim();
-
-  const categories = new Map<string, { label: string; count: number }>();
-  for (const img of all) {
-    const label = labelOf(img);
-    if (!label) continue;
-    const key = label.toLowerCase();
-    const entry = categories.get(key) ?? { label, count: 0 };
-    entry.count += 1;
-    categories.set(key, entry);
-  }
-
-  const filtered = category === 'all' ? all : all.filter((img) => labelOf(img).toLowerCase() === category);
-  const visible = filtered.slice(0, limit);
-  const filters = [
-    ['all', { label: 'All', count: all.length }] as const,
-    ...Array.from(categories.entries()),
-  ];
-
-  const choose = (key: string) => {
-    setCategory(key);
-    setLimit(BATCH);
-    setLightboxIndex(null);
-  };
+  const visible = all.slice(0, limit);
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6">
-      <header className="flex flex-col items-start gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-4xl font-light text-charcoal sm:text-5xl">Gallery</h1>
-          <p className="mt-2 text-sm text-muted">Find a look you like, then make it your own.</p>
-        </div>
-        <ButtonLink to="/packages" size="sm">Book a shoot</ButtonLink>
+    <div className="mx-auto w-full max-w-6xl space-y-8">
+      <header className="space-y-4 rounded-3xl bg-espresso px-5 py-8 text-cream sm:px-10 sm:py-12">
+        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-champagne-300">Studio gallery</p>
+        <h1 className="font-display text-3xl leading-tight sm:text-5xl">Moments from behind the lens.</h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-cream/80 sm:text-base">
+          A selection of recent sessions and studio work. Tap any frame to view it full screen.
+        </p>
+        <ButtonLink to="/dashboard/services" variant="secondary" size="sm">
+          Explore packages
+        </ButtonLink>
       </header>
-
-      {categories.size > 0 && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter gallery by category">
-          {filters.map(([key, { label, count }]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={category === key}
-              onClick={() => choose(key)}
-              className={`min-h-11 rounded-full px-5 text-sm font-medium transition-colors ${focusRing} ${
-                category === key ? 'border border-terracotta/30 bg-blush font-semibold text-espresso' : 'border border-line bg-white text-espresso hover:bg-blush-100'
-              }`}
-            >
-              {label} <span className="ml-1 opacity-70">{count}</span>
-            </button>
-          ))}
-        </div>
-      )}
 
       {isLoading ? (
         <GallerySkeleton count={8} />
       ) : isError ? (
-        <EmptyState
-          title="We couldn’t load the gallery"
-          description="Check your connection and try again."
-          action={<Button onClick={() => refetch()}>Try again</Button>}
-        />
-      ) : filtered.length === 0 ? (
+        <div role="alert" className="rounded-2xl border border-error/20 bg-white p-6 text-center shadow-card">
+          <p className="font-semibold text-charcoal">We couldn’t load the gallery.</p>
+          <p className="mt-1 text-sm text-muted">Check your connection and try again.</p>
+          <Button className="mt-4" onClick={() => refetch()}>
+            Try again
+          </Button>
+        </div>
+      ) : all.length === 0 ? (
         <EmptyState
           icon={<Camera className="h-6 w-6" />}
-          title="No photos yet"
-          description="New studio work will appear here."
+          title="No photos in the gallery yet"
+          description="Our latest sessions will appear here soon. Explore packages to plan your own shoot."
+          action={<ButtonLink to="/dashboard/services">Browse packages</ButtonLink>}
         />
       ) : (
-        <>
-          <ul className="grid grid-flow-row-dense auto-rows-[12rem] grid-cols-2 gap-2 sm:auto-rows-[15rem] sm:gap-3 lg:grid-cols-4">
-            {visible.map((img, i) => (
-              <li key={img.id} className={i % 7 === 0 ? 'col-span-2 row-span-2' : ''}>
+        <section aria-label="Gallery photos" className="space-y-6">
+          <p className="text-sm text-muted">
+            Showing {visible.length} of {all.length} {all.length === 1 ? 'photo' : 'photos'}
+          </p>
+
+          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {visible.map((img, index) => (
+              <li key={img.id} className="group overflow-hidden rounded-2xl bg-white shadow-card transition-shadow hover:shadow-card-hover">
                 <button
                   type="button"
-                  onClick={() => setLightboxIndex(i)}
-                  aria-label={`Open ${img.title || 'studio photo'}`}
-                  className={`group relative block h-full w-full overflow-hidden rounded-2xl bg-blush-100 text-left ${focusRing}`}
+                  onClick={() => setLightboxIndex(index)}
+                  aria-label={`Open ${img.title} in viewer`}
+                  className={`relative block aspect-[4/3] w-full overflow-hidden bg-ivory-200 text-left ${focusRing}`}
                 >
                   <img
                     src={img.image_url}
-                    alt=""
-                    loading={i < 5 ? 'eager' : 'lazy'}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
+                    alt={img.title}
+                    loading={index < 6 ? 'eager' : 'lazy'}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                   />
-                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-charcoal-950/85 to-transparent px-3 pb-3 pt-10">
-                    <span className={`block truncate font-display text-ivory-50 ${i % 7 === 0 ? 'text-2xl' : 'text-base'}`}>
-                      {img.title || 'Studio work'}
+                  {img.featured && (
+                    <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-terracotta shadow-card">
+                      Featured
                     </span>
-                    {labelOf(img) && <span className="block truncate text-xs text-ivory-200">{labelOf(img)}</span>}
-                  </span>
+                  )}
                 </button>
+                <div className="p-4">
+                  <p className="whitespace-pre-line break-words font-display text-xl leading-snug text-charcoal">{img.title}</p>
+                </div>
               </li>
             ))}
           </ul>
 
-          <div className="flex flex-col items-center gap-3">
-            <p className="text-sm text-muted" aria-live="polite">
-              Showing {visible.length} of {filtered.length} photos
-            </p>
-            {visible.length < filtered.length && (
-              <Button variant="secondary" onClick={() => setLimit((n) => n + BATCH)}>Show more photos</Button>
-            )}
-          </div>
-        </>
+          {limit < all.length && (
+            <div className="flex justify-center pt-2">
+              <Button variant="secondary" onClick={() => setLimit((n) => n + BATCH)}>
+                Load more photos
+              </Button>
+            </div>
+          )}
+        </section>
       )}
 
-      <section className="flex flex-col items-start gap-4 rounded-3xl border border-blush-300 bg-blush p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-        <div>
-          <h2 className="font-display text-2xl font-light text-espresso">Want something like this?</h2>
-          <p className="mt-1 text-sm text-espresso/80">Share your idea and the studio will send a quote.</p>
-        </div>
-        <ButtonLink to="/dashboard/special-request">Request a custom shoot</ButtonLink>
-      </section>
-
-      <Lightbox
-        images={filtered}
-        index={lightboxIndex}
-        onClose={() => setLightboxIndex(null)}
-        onNavigate={setLightboxIndex}
-      />
+      <Lightbox images={visible} index={lightboxIndex} onClose={() => setLightboxIndex(null)} onNavigate={setLightboxIndex} />
     </div>
   );
 }

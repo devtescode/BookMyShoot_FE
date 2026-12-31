@@ -44,12 +44,9 @@ export interface GalleryImage {
   title: string;
   caption: string | null;
   image_url: string;
-  category_id: string | null;
-  category_label?: string | null;
   featured: boolean;
   sort_order: number;
   created_at: string;
-  categories?: Category | null;
 }
 
 export interface Testimonial {

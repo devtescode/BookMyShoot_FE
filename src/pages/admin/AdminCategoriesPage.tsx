@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Maximize2, Plus, Pencil, Trash2, Tags, UploadCloud, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCategories, useGallery, usePackages } from '@/lib/publicQueries';
+import { useCategories, usePackages } from '@/lib/publicQueries';
 import { API_BASE_URL, adminApiClient as apiClient, getAdminToken } from '@/lib/api';
 import type { Category } from '@/lib/types';
 import { TableSkeleton, EmptyState } from '@/components/ui/Feedback';
@@ -118,7 +118,6 @@ function CoverImageField({
 
 export function AdminCategoriesPage() {
   const { data: categories, isLoading } = useCategories();
-  const { data: gallery } = useGallery();
   const { data: packages } = usePackages();
   const queryClient = useQueryClient();
   const { viewerProps, openViewer } = useImageViewer();
@@ -249,7 +248,6 @@ export function AdminCategoriesPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {(categories ?? []).map((c) => {
-            const imgCount = (gallery ?? []).filter((g) => g.category_id === c.id).length;
             const pkgCount = (packages ?? []).filter((p) => p.category_id === c.id).length;
             const coverIndex = coverImages.findIndex((img) => img.id === String(c.id));
             return (
@@ -270,7 +268,7 @@ export function AdminCategoriesPage() {
                 <div className="p-5">
                   <h3 className="font-display text-lg font-semibold text-espresso">{c.name}</h3>
                   {c.description && <p className="mt-1 text-xs text-muted">{c.description}</p>}
-                  <p className="mt-2 text-xs text-muted">{imgCount} images · {pkgCount} packages</p>
+                  <p className="mt-2 text-xs text-muted">{pkgCount} {pkgCount === 1 ? 'package' : 'packages'}</p>
                   <div className="mt-4 flex gap-2 border-t border-line pt-3">
                     <button
                       onClick={() => {
