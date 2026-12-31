@@ -1,121 +1,241 @@
 import { useMemo, useState } from 'react';
-import { Search, RotateCcw } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
+import { Search } from 'lucide-react';
 import { useAllPaymentsForAdmin } from '@/lib/dashboardQueries';
-import { adminApiClient as apiClient } from '@/lib/api';
-import { formatPrice, formatDateTime } from '@/lib/format';
+import { adminApiClient } from '@/lib/api';
+import { formatDate, formatDateTime, formatPrice } from '@/lib/format';
 import type { Payment } from '@/lib/types';
+import { TableSkeleton, EmptyState, Notice } from '@/components/ui/Feedback';
+import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/Modal';
 import { TransactionStatusBadge } from '@/components/ui/StatusBadge';
-import { TableSkeleton, EmptyState } from '@/components/ui/Feedback';
-import { Button, Input, Select } from '@/components/ui/Button';
-import { Modal, ConfirmDialog } from '@/components/ui/Modal';
+
+type TypeFilter = 'all' | 'package' | 'special_request';
+type StatusFilter = 'all' | 'pending' | 'successful' | 'failed' | 'refunded';
+
+const TYPE_FILTERS: { value: TypeFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'package', label: 'Package Payments' },
+  { value: 'special_request', label: 'Special Request Payments' },
+];
+const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'successful', label: 'Successful' },
+  { value: 'failed', label: 'Failed' },
+  { value: 'refunded', label: 'Refunded' },
+];
+const control =
+  'min-h-11 rounded-full border border-line bg-white px-4 text-sm text-charcoal transition-colors hover:border-champagne-300 focus:border-champagne-400 focus:outline-none focus:ring-2 focus:ring-champagne-200';
+
+function paymentType(p: Payment): 'package' | 'special_request' {
+  return (p.payment_type || (p.special_request_id ? 'special_request' : 'package')) as 'package' | 'special_request';
+}
+
+function customerName(p: Payment) {
+  const sr = (p as any).special_requests;
+  const b = (p as any).bookings;
+  const c = sr?.customers || b?.customers;
+  return c ? `${c.first_name || ''} ${c.last_name || ''}`.trim() || c.email || 'Customer' : '—';
+}
+
+function customerEmail(p: Payment) {
+  const sr = (p as any).special_requests;
+  const b = (p as any).bookings;
+  return sr?.customers?.email || b?.customers?.email || '';
+}
+
+function shortId(id?: string | null) {
+  if (!id) return '—';
+  return String(id).slice(-8).toUpperCase();
+}
 
 export function AdminPaymentsPage() {
-  const { data: payments, isLoading } = useAllPaymentsForAdmin();
-  const queryClient = useQueryClient();
+  const qc = useQueryClient();
+  const { data, isLoading, error } = useAllPaymentsForAdmin();
+  const [notice, setNotice] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<Payment | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | Payment['payment_status']>('all');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
-  const [detail, setDetail] = useState<Payment | null>(null);
-  const [refundTarget, setRefundTarget] = useState<Payment | null>(null);
-  const [refunding, setRefunding] = useState(false);
-  const [error, setError] = useState('');
 
-  const filtered = useMemo(() => {
-    let list = [...(payments ?? [])];
-    if (statusFilter !== 'all') list = list.filter((p) => p.payment_status === statusFilter);
-    const q = search.trim().toLowerCase();
-    if (q) list = list.filter((p) => p.id.toLowerCase().includes(q) || (p.provider_reference ?? '').toLowerCase().includes(q) || ((p.bookings as { booking_reference?: string } | null)?.booking_reference ?? '').toLowerCase().includes(q));
-    if (dateFrom) list = list.filter((p) => p.created_at.slice(0, 10) >= dateFrom);
-    if (dateTo) list = list.filter((p) => p.created_at.slice(0, 10) <= dateTo);
-    return list;
-  }, [payments, search, statusFilter, dateFrom, dateTo]);
-
-  const totals = useMemo(() => {
-    const list = payments ?? [];
-    return {
-      successful: list.filter((p) => p.payment_status === 'successful').reduce((s, p) => s + p.amount_pence, 0),
-      refunded: list.filter((p) => p.payment_status === 'refunded').reduce((s, p) => s + p.amount_pence, 0),
-    };
-  }, [payments]);
-
-  const processRefund = async () => {
-    if (!refundTarget) return;
-    setRefunding(true); setError('');
+  const refund = async () => {
+    if (!confirm) return;
+    setLoading(true);
     try {
-      await apiClient.post(`/admin/payments/${refundTarget.id}/refund`, {});
-      setRefundTarget(null); setDetail(null);
-      queryClient.invalidateQueries({ queryKey: ['admin-payments'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-bookings'] });
-      queryClient.invalidateQueries({ queryKey: ['customer-payments'] });
-      queryClient.invalidateQueries({ queryKey: ['customer-bookings'] });
+      await adminApiClient.post(`/admin/payments/${confirm.id}/refund`, {});
+      setNotice('Refund recorded.');
+      setConfirm(null);
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['admin-payments'] }),
+        qc.invalidateQueries({ queryKey: ['admin-bookings'] }),
+        qc.invalidateQueries({ queryKey: ['admin-special-requests'] }),
+      ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not record the refund. Try again.');
-    } finally { setRefunding(false); }
+      setNotice(err instanceof Error ? err.message : 'Could not refund.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const exportCsv = () => {
-    const rows = [['Reference', 'Date', 'Amount', 'Method', 'Status', 'Provider ref'], ...filtered.map((p) => [((p.bookings as { booking_reference?: string } | null)?.booking_reference ?? p.id), p.created_at, (p.amount_pence / 100).toFixed(2), p.method, p.payment_status, p.provider_reference ?? ''])];
-    const csv = rows.map((r) => r.map((c) => `"${c}"`).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = `transactions-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url);
-  };
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return (data ?? []).filter((p) => {
+      const typeOk = typeFilter === 'all' ? true : paymentType(p) === typeFilter;
+      const statusOk = statusFilter === 'all' ? true : p.payment_status === statusFilter;
+      if (!typeOk || !statusOk) return false;
+      if (!q) return true;
+      const haystack = [
+        customerName(p),
+        customerEmail(p),
+        p.special_request_id ?? '',
+        p.booking_id ?? '',
+        (p as any).special_requests?.shoot_type ?? '',
+        p.stripe_payment_intent ?? '',
+        p.provider_reference ?? '',
+      ].join(' ').toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [data, typeFilter, statusFilter, search]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-3xl font-semibold text-espresso">Payments</h1>
-          <p className="mt-1 text-sm text-muted">{formatPrice(totals.successful)} received · {formatPrice(totals.refunded)} refunded</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne-700">Finance</p>
+          <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-charcoal sm:text-3xl">Payments</h1>
+          <p className="mt-1.5 text-sm text-muted">Track package and special request payments, references and refunds.</p>
         </div>
-        <Button variant="secondary" onClick={exportCsv}><RotateCcw className="h-4 w-4" /> Export CSV</Button>
-      </div>
-      <div className="flex flex-wrap items-end gap-4">
-        <div className="relative min-w-56 flex-1">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by reference…" className="w-full rounded-xl border border-line bg-white py-3 pl-11 pr-4 text-sm text-espresso placeholder:text-muted focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20" />
+        <div className="relative w-full sm:max-w-xs">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search customer, ID, reference..."
+            aria-label="Search payments"
+            className="min-h-11 w-full rounded-full border border-line bg-white py-2.5 pl-10 pr-4 text-sm text-charcoal placeholder:text-muted/70 focus:border-champagne-400 focus:outline-none focus:ring-2 focus:ring-champagne-200"
+          />
         </div>
-        <Input label="" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="sm:w-44" />
-        <Input label="" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="sm:w-44" />
-        <Select label="" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'all' | Payment['payment_status'])} className="sm:w-44">
-          <option value="all">All statuses</option><option value="pending">Pending</option><option value="successful">Successful</option><option value="failed">Failed</option><option value="refunded">Refunded</option>
-        </Select>
       </div>
-      {isLoading ? <TableSkeleton rows={5} /> : filtered.length === 0 ? <EmptyState title="No transactions found" description="Adjust the filters or search term." /> : (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-white text-espresso shadow-card">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead><tr className="border-b border-line bg-cream text-xs uppercase tracking-wide2 text-muted"><th className="px-6 py-4 font-medium">Reference</th><th className="px-6 py-4 font-medium">Date</th><th className="px-6 py-4 font-medium">Method</th><th className="px-6 py-4 font-medium">Amount</th><th className="px-6 py-4 font-medium">Status</th><th className="px-6 py-4 font-medium text-right">Manage</th></tr></thead>
+
+      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-card">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mr-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Type</span>
+          {TYPE_FILTERS.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              aria-pressed={typeFilter === f.value}
+              onClick={() => setTypeFilter(f.value)}
+              className={`${control} ${typeFilter === f.value ? '!border-charcoal !bg-charcoal !text-ivory-100' : ''} text-xs font-semibold`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+          <span className="mr-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Status</span>
+          {STATUS_FILTERS.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              aria-pressed={statusFilter === f.value}
+              onClick={() => setStatusFilter(f.value)}
+              className={`${control} ${statusFilter === f.value ? '!border-charcoal !bg-charcoal !text-ivory-100' : ''} text-xs font-semibold capitalize`}
+            >
+              {f.label}
+            </button>
+          ))}
+          <span className="ml-auto text-xs text-muted">{rows.length} payment{rows.length === 1 ? '' : 's'}</span>
+        </div>
+      </div>
+
+      {notice && <Notice tone={notice.toLowerCase().includes('could not') || notice.toLowerCase().includes('already') ? 'error' : 'success'} message={notice} onDismiss={() => setNotice(null)} />}
+      {error && <Notice tone="error" message={error instanceof Error ? error.message : 'Could not load payments.'} />}
+
+      {isLoading ? <TableSkeleton rows={6} /> : rows.length === 0 ? (
+        <EmptyState title="No payments found" description="No payments match the selected filters." />
+      ) : (
+        <div className="overflow-x-auto rounded-2xl border border-line bg-white shadow-card">
+          <table className="w-full min-w-[980px] border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-line bg-ivory-50 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+                <th className="px-5 py-4">Customer</th>
+                <th className="px-5 py-4">Payment type</th>
+                <th className="px-5 py-4">Request / booking</th>
+                <th className="px-5 py-4">Photoshoot type</th>
+                <th className="px-5 py-4">Amount</th>
+                <th className="px-5 py-4">Payment reference</th>
+                <th className="px-5 py-4">Payment date</th>
+                <th className="px-5 py-4">Status</th>
+                <th className="px-5 py-4 text-right">Manage</th>
+              </tr>
+            </thead>
             <tbody className="divide-y divide-line">
-              {filtered.map((p) => (
-                <tr key={p.id} className="hover:bg-blush-100/60">
-                  <td className="px-6 py-4 font-medium text-espresso">{(p.bookings as { booking_reference?: string } | null)?.booking_reference ?? p.id.slice(0, 8)}</td>
-                  <td className="px-6 py-4 text-espresso">{formatDateTime(p.created_at)}</td>
-                  <td className="px-6 py-4 capitalize text-espresso">{p.method}</td>
-                  <td className="px-6 py-4 font-semibold text-espresso">{formatPrice(p.amount_pence, p.currency)}</td>
-                  <td className="px-6 py-4"><TransactionStatusBadge status={p.payment_status} /></td>
-                  <td className="px-6 py-4 text-right"><button onClick={() => setDetail(p)} className="text-sm font-medium text-terracotta hover:text-terracotta-600">View</button></td>
-                </tr>
-              ))}
+              {rows.map((p) => {
+                const isSpecial = paymentType(p) === 'special_request';
+                const sr = (p as any).special_requests;
+                const b = (p as any).bookings;
+                return (
+                  <tr key={p.id} className="hover:bg-ivory-50/60">
+                    <td className="px-5 py-4">
+                      <p className="font-medium text-charcoal">{customerName(p)}</p>
+                      {customerEmail(p) && <p className="mt-0.5 text-xs text-muted">{customerEmail(p)}</p>}
+                    </td>
+                    <td className="px-5 py-4">
+                      <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] ${isSpecial ? 'bg-violet-100 text-violet-800' : 'bg-blush-100 text-espresso'}`}>
+                        {isSpecial ? 'Special Request Payment' : 'Package Payment'}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4">
+                      {isSpecial ? (
+                        <>
+                          <p className="font-mono text-xs text-charcoal">SR #{shortId(p.special_request_id || sr?._id)}</p>
+                          <p className="mt-0.5 font-mono text-[10px] text-muted">{p.special_request_id || '—'}</p>
+                        </>
+                      ) : (
+                        <p className="font-mono text-xs text-charcoal">{b?.booking_reference || shortId(p.booking_id)}</p>
+                      )}
+                    </td>
+                    <td className="px-5 py-4 text-charcoal-700">
+                      {isSpecial ? sr?.shoot_type || 'Special shoot' : b?.packages?.name || 'Package'}
+                    </td>
+                    <td className="px-5 py-4 font-medium text-charcoal">{formatPrice(p.amount_pence, p.currency)}</td>
+                    <td className="max-w-[180px] break-all px-5 py-4 font-mono text-xs text-muted">
+                      {p.stripe_payment_intent || p.provider_reference || p.stripe_session_id || '—'}
+                    </td>
+                    <td className="px-5 py-4 text-xs text-charcoal-700" title={p.paid_at || p.created_at}>
+                      {formatDate((p.paid_at || p.created_at).slice(0, 10))}
+                      {p.paid_at && <span className="mt-0.5 block text-[10px] text-muted">{formatDateTime(p.paid_at)}</span>}
+                    </td>
+                    <td className="px-5 py-4"><TransactionStatusBadge status={p.payment_status} /></td>
+                    <td className="px-5 py-4 text-right">
+                      {p.payment_status === 'successful' ? (
+                        <Button size="sm" variant="ghost" className="text-error" disabled={loading} onClick={() => setConfirm(p)}>Refund</Button>
+                      ) : (
+                        <span className="text-xs text-muted">—</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       )}
-      <Modal open={Boolean(detail)} onClose={() => setDetail(null)} title="Payment details">
-        {detail && (
-          <div className="space-y-5">
-            <div className="grid gap-x-8 gap-y-2 rounded-2xl bg-blush-100 p-5 text-sm text-espresso sm:grid-cols-2">
-              {[['Booking', (detail.bookings as { booking_reference?: string } | null)?.booking_reference ?? '—'],['Amount', formatPrice(detail.amount_pence, detail.currency)],['Method', detail.method],['Provider', detail.provider],['Reference', detail.provider_reference ?? '—'],['Date', formatDateTime(detail.created_at)],['Status', detail.payment_status],['Refunded at', detail.refunded_at ? formatDateTime(detail.refunded_at) : '—']].map(([label, value]) => (
-                <div key={label}><p className="text-xs uppercase tracking-wide2 text-muted">{label}</p><p className="mt-0.5 font-medium capitalize text-espresso">{value}</p></div>
-              ))}
-            </div>
-            {detail.payment_status === 'successful' && <Button variant="danger" className="w-full" onClick={() => setRefundTarget(detail)}>Initiate refund</Button>}
-          </div>
-        )}
-      </Modal>
-      <ConfirmDialog open={Boolean(refundTarget)} onClose={() => setRefundTarget(null)} onConfirm={processRefund} title="Process refund?" message={`A refund of ${formatPrice(refundTarget?.amount_pence ?? 0)} will be issued through Stripe. The booking will be marked refunded.`} confirmLabel="Refund via Stripe" destructive loading={refunding} />
-      {error && <p className="rounded-xl bg-error-light px-4 py-3 text-sm text-error-dark">{error}</p>}
+
+      <ConfirmDialog
+        open={Boolean(confirm)}
+        onClose={() => setConfirm(null)}
+        onConfirm={() => void refund()}
+        title="Issue refund?"
+        message={confirm ? `This will refund ${formatPrice(confirm.amount_pence, confirm.currency)} for ${customerName(confirm)}${paymentType(confirm) === 'special_request' ? ' (special request payment)' : ''}.` : ''}
+        confirmLabel="Refund"
+        destructive
+        loading={loading}
+      />
     </div>
   );
 }

@@ -91,3 +91,29 @@ export function getBankInstructions(paymentId: string) {
 export function redirectToCheckout(url: string) {
   window.location.assign(url);
 }
+
+
+export type SpecialRequestCheckoutResponse = {
+  url?: string;
+  sessionId?: string;
+  special_request_id: string;
+  payment_id?: string;
+  amount_pence: number;
+  currency?: string;
+  already_paid?: boolean;
+  special_request?: any;
+  payment?: any;
+};
+
+export type SpecialRequestPaymentState = {
+  special_request: any;
+  payment: any | null;
+};
+
+export async function startSpecialRequestCheckout(specialRequestId: string) {
+  return apiClient.post<SpecialRequestCheckoutResponse>('/payments/special-request-checkout', { special_request_id: specialRequestId });
+}
+
+export async function fetchSpecialRequestPayment(specialRequestId: string) {
+  return apiClient.get<SpecialRequestPaymentState>(`/payments/special-request/${specialRequestId}`);
+}

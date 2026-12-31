@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useAllBookingsForAdmin } from '@/lib/dashboardQueries';
+import { useAllBookingsForAdmin, useAllPaymentsForAdmin } from '@/lib/dashboardQueries';
 import { adminApiClient as apiClient } from '@/lib/api';
 import { formatPrice, formatDate, formatTime, todayISO } from '@/lib/format';
 import type { Booking, BookingStatus, PaymentStatus } from '@/lib/types';
@@ -21,6 +21,7 @@ const customerName = (b: Booking) => (b.customers ? `${b.customers.first_name} $
 
 export function AdminBookingsPage() {
   const { data: bookings, isLoading } = useAllBookingsForAdmin();
+  const { data: payments = [] } = useAllPaymentsForAdmin();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<'all' | BookingStatus>('all');
   const [search, setSearch] = useState('');
@@ -275,6 +276,32 @@ export function AdminBookingsPage() {
           </div>
         )}
       </Modal>
+
+      <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
+        <div className="mb-4">
+          <h2 className="font-serif text-2xl text-ink">Special request payments</h2>
+          <p className="mt-1 text-sm text-ink/60">Paid special requests are tracked separately from package bookings but shown here for admin visibility.</p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead><tr className="border-b border-line text-left text-ink/50"><th className="py-2 pr-3">Customer</th><th className="py-2 pr-3">Request</th><th className="py-2 pr-3">Amount</th><th className="py-2 pr-3">Status</th><th className="py-2 pr-3">Reference</th><th className="py-2">Date</th></tr></thead>
+            <tbody>
+              {payments.filter((p:any)=> (p.payment_type==='special_request' || p.special_request_id)).length === 0 ? (
+                <tr><td colSpan={6} className="py-4 text-ink/45">No special request payments yet.</td></tr>
+              ) : payments.filter((p:any)=> (p.payment_type==='special_request' || p.special_request_id)).map((p:any)=> (
+                <tr key={p.id} className="border-b border-line/60">
+                  <td className="py-3 pr-3">{p.special_requests?.customers ? `${p.special_requests.customers.first_name||''} ${p.special_requests.customers.last_name||''}`.trim() : '—'}</td>
+                  <td className="py-3 pr-3"><span className="mr-2 inline-flex rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-800">Special Request</span>{p.special_requests?.shoot_type || p.special_request_id || '—'}</td>
+                  <td className="py-3 pr-3 font-medium">{formatPrice(p.amount_pence)}</td>
+                  <td className="py-3 pr-3 capitalize">{p.payment_status}</td>
+                  <td className="py-3 pr-3 font-mono text-xs text-ink/55">{p.stripe_payment_intent || p.provider_reference || '—'}</td>
+                  <td className="py-3">{formatDate(p.paid_at || p.created_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       <ConfirmDialog
         open={Boolean(confirmAction)}

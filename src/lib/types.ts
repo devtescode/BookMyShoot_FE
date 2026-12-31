@@ -108,7 +108,9 @@ export interface Booking {
 
 export interface Payment {
   id: string;
-  booking_id: string;
+  payment_type?: 'package' | 'special_request';
+  booking_id: string | null;
+  special_request_id?: string | null;
   customer_id: string;
   amount_pence: number;
   currency: string;
@@ -116,9 +118,14 @@ export interface Payment {
   payment_status: 'pending' | 'successful' | 'failed' | 'refunded';
   provider: string;
   provider_reference: string | null;
+  stripe_session_id?: string | null;
+  stripe_payment_intent?: string | null;
+  paid_at?: string | null;
+  failure_reason?: string | null;
   refunded_at: string | null;
   created_at: string;
   bookings?: Booking | null;
+  special_requests?: SpecialRequest | null;
 }
 
 export interface Review {
@@ -224,7 +231,20 @@ export interface AdminUser {
   created_at?: string;
 }
 
-export type SpecialRequestStatus = 'pending' | 'quoted' | 'accepted' | 'declined' | 'closed' | 'completed';
+export type SpecialRequestStatus =
+  | 'pending'
+  | 'under_review'
+  | 'quoted'
+  | 'awaiting_payment'
+  | 'accepted'
+  | 'paid'
+  | 'confirmed'
+  | 'in_progress'
+  | 'completed'
+  | 'declined'
+  | 'rejected'
+  | 'closed'
+  | 'cancelled';
 
 export interface SpecialRequest {
   id: string;
@@ -241,8 +261,18 @@ export interface SpecialRequest {
   quoted_price_pence: number | null;
   currency: string;
   admin_note: string | null;
+  rejection_reason?: string | null;
+  review_confirmed?: boolean;
+  reviewed_at?: string | null;
+  reviewed_by?: string | null;
   accepted_at?: string | null;
   completed_at?: string | null;
+  payment_status?: 'unpaid' | 'pending' | 'paid' | 'failed' | 'refunded';
+  payment_id?: string | null;
+  stripe_session_id?: string | null;
+  stripe_payment_intent?: string | null;
+  paid_amount_pence?: number | null;
+  paid_at?: string | null;
   created_at: string;
   updated_at: string;
   customers?: Customer | null;

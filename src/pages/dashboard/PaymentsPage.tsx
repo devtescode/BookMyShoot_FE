@@ -19,8 +19,14 @@ export function PaymentsPage() {
   const [page, setPage] = useState(1);
 
   const all = [...(payments ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const isSpecialRequest = (p: (typeof all)[number]) =>
+    (p.payment_type === 'special_request' || Boolean(p.special_request_id));
   const referenceOf = (p: (typeof all)[number]) =>
-    (p.bookings as { booking_reference?: string } | null)?.booking_reference ?? p.id.slice(0, 8);
+    isSpecialRequest(p)
+      ? ((p.special_requests as { shoot_type?: string } | null)?.shoot_type
+        ? `Special Request · ${(p.special_requests as { shoot_type?: string }).shoot_type}`
+        : `Special Request · ${(p.special_request_id || p.id).slice(0, 8)}`)
+      : (p.bookings as { booking_reference?: string } | null)?.booking_reference ?? p.id.slice(0, 8);
 
   const statuses = Array.from(new Set(all.map((p) => p.payment_status)));
   const q = search.trim().toLowerCase();
@@ -149,6 +155,13 @@ export function PaymentsPage() {
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="break-all font-medium text-charcoal">{referenceOf(p)}</p>
+                        <p className="mt-1 text-xs">
+                          {isSpecialRequest(p) ? (
+                            <span className="rounded-full bg-violet-100 px-2 py-0.5 font-semibold uppercase tracking-wide text-violet-800">Special Request Payment</span>
+                          ) : (
+                            <span className="rounded-full bg-stone-100 px-2 py-0.5 font-semibold uppercase tracking-wide text-stone-700">Package Payment</span>
+                          )}
+                        </p>
                         <p className="text-sm text-muted">{formatDateTime(p.created_at)}</p>
                         {p.method && <p className="text-sm capitalize text-muted">{p.method}</p>}
                         {(p.payment_status === 'successful' || p.payment_status === 'refunded') && (

@@ -1,30 +1,37 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Image as ImageIcon, Maximize2, MessageCircle, Plus } from 'lucide-react';
+import { CreditCard, Image as ImageIcon, MessageCircle, Plus } from 'lucide-react';
 import { Button, ButtonLink, Input, Textarea } from '@/components/ui/Button';
 import { EmptyState, Notice, TableSkeleton } from '@/components/ui/Feedback';
 import { ConfirmDialog, Modal } from '@/components/ui/Modal';
 import { SpecialRequestChat } from '@/components/dashboard/SpecialRequestChat';
-import { Lightbox, useImageViewer } from '@/components/Lightbox';
 import { useAuthStore } from '@/stores/authStore';
 import { api, apiClient } from '@/lib/api';
 import { useMySpecialRequests, useCustomerSpecialRequestMessages, useCustomerMessageUnreadSummary } from '@/lib/dashboardQueries';
 import { formatDate, formatPrice } from '@/lib/format';
+import { getBankInstructions, startSpecialRequestCheckout, verifyBookingPayment } from '@/lib/payments';
 import type { SpecialRequest, SpecialRequestStatus } from '@/lib/types';
 
 const PAGE_SIZE = 4;
 const OTHER = 'Other (describe below)';
 const SHOOT_TYPES = ['Portrait session', 'Couple / engagement', 'Family', 'Birthday / celebration', 'Maternity', 'Brand / content', 'Event coverage', OTHER];
 const STATUS: Record<SpecialRequestStatus, { label: string; classes: string }> = {
+  pending: { label: 'Request Submitted · Awaiting Admin Review', classes: 'bg-blush text-espresso' },
+  under_review: { label: 'Under Admin Review', classes: 'bg-blush-100 text-terracotta-700 ring-1 ring-terracotta/20' },
   quoted: { label: 'Quote ready', classes: 'bg-blush-100 text-terracotta-700 ring-1 ring-terracotta/20' },
-  pending: { label: 'Pending review', classes: 'bg-blush text-espresso' },
-  accepted: { label: 'Accepted', classes: 'bg-success-light text-success-dark' },
+  awaiting_payment: { label: 'Request Accepted · Awaiting Payment', classes: 'bg-success-light text-success-dark ring-1 ring-success/30' },
+  accepted: { label: 'Request Accepted · Awaiting Payment', classes: 'bg-success-light text-success-dark ring-1 ring-success/30' },
+  paid: { label: 'Payment Successful', classes: 'bg-success-light text-success-dark ring-1 ring-success/30' },
+  confirmed: { label: 'Confirmed', classes: 'bg-success-light text-success-dark' },
+  in_progress: { label: 'In progress', classes: 'bg-blush-100 text-charcoal' },
   completed: { label: 'Completed', classes: 'bg-blush-300 text-espresso' },
-  declined: { label: 'Declined', classes: 'bg-error-light text-error-dark' },
+  declined: { label: 'Request Declined', classes: 'bg-error-light text-error-dark' },
+  rejected: { label: 'Request Declined', classes: 'bg-error-light text-error-dark' },
   closed: { label: 'Withdrawn', classes: 'bg-blush-100 text-charcoal-700' },
+  cancelled: { label: 'Cancelled', classes: 'bg-blush-100 text-charcoal-700' },
 };
-const STEPS: SpecialRequestStatus[] = ['pending', 'quoted', 'accepted', 'completed'];
-const STEP_LABELS = ['Sent', 'Quoted', 'Accepted', 'Completed'];
+const STEPS: SpecialRequestStatus[] = ['pending', 'under_review', 'awaiting_payment', 'paid', 'completed'];
+const STEP_LABELS = ['Sent', 'Review', 'Accepted', 'Paid', 'Completed'];
 const control = 'min-h-11 rounded-full border border-line bg-white px-4 text-sm text-espresso transition-colors hover:border-terracotta/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta';
 
 const toForm = (r: SpecialRequest) => {
@@ -36,17 +43,23 @@ const toForm = (r: SpecialRequest) => {
     preferred_time: r.preferred_time ?? '',
     location: r.location ?? '',
     description: r.description,
-    budget_note: r.budget_note ?? '',
     image: null as File | null,
   };
 };
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+function localToday() {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
 
 export function MySpecialRequestsPage() {
   const customer = useAuthStore((s) => s.customer);
   const queryClient = useQueryClient();
   const { data, isLoading, isError } = useMySpecialRequests(customer?.id);
   const { data: unread } = useCustomerMessageUnreadSummary(customer?.id);
-  const { viewerProps, openViewer } = useImageViewer();
 
   const [filter, setFilter] = useState<'all' | SpecialRequestStatus>('all');
   const [page, setPage] = useState(1);
@@ -55,9 +68,11 @@ export function MySpecialRequestsPage() {
   const [revokeTarget, setRevokeTarget] = useState<SpecialRequest | null>(null);
   const [chat, setChat] = useState<SpecialRequest | null>(null);
   const [saving, setSaving] = useState(false);
+  const [payingId, setPayingId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const linkHandled = useRef(false);
+  const paymentReturnHandled = useRef(false);
   const chatQuery = useCustomerSpecialRequestMessages(chat?.id, Boolean(chat?.id));
 
   // Deep link ?request=<id>. Handled once, so a refetch cannot reopen a closed chat.
@@ -71,6 +86,43 @@ export function MySpecialRequestsPage() {
       window.history.replaceState({}, '', window.location.pathname);
     }
   }, [data]);
+
+  // Handle return from Stripe Checkout and refresh without a full site reload.
+  useEffect(() => {
+    if (paymentReturnHandled.current) return;
+    const params = new URLSearchParams(window.location.search);
+    const paymentState = params.get('payment');
+    const sessionId = params.get('session_id');
+    if (!paymentState) return;
+    paymentReturnHandled.current = true;
+    const cleanUrl = () => {
+      const url = new URL(window.location.href);
+      ['payment', 'session_id', 'request_id', 'booking_id'].forEach((k) => url.searchParams.delete(k));
+      window.history.replaceState({}, '', url.toString());
+    };
+    const run = async () => {
+      if (paymentState === 'cancelled') {
+        setNotice('Payment was cancelled. Your request is still awaiting payment.');
+        cleanUrl();
+        return;
+      }
+      if (paymentState === 'success' && sessionId) {
+        try {
+          const result = await verifyBookingPayment(sessionId);
+          if (result.paid) setNotice('Payment successful. Your special request has been confirmed.');
+          else if (result.bank_transfer_pending) setNotice('Bank transfer details created. Your request will update automatically once Stripe confirms the transfer.');
+          else setNotice('Payment is being processed. This page will update automatically.');
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Could not verify payment.');
+        } finally {
+          refresh();
+          cleanUrl();
+        }
+      } else cleanUrl();
+    };
+    void run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Local preview of a newly picked picture, released when it changes.
   const [preview, setPreview] = useState('');
@@ -99,18 +151,11 @@ export function MySpecialRequestsPage() {
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const visible = list.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-  const photoItems = visible
-    .filter((r): r is SpecialRequest & { reference_image_url: string } => Boolean(r.reference_image_url))
-    .map((r) => ({
-      id: r.id,
-      image_url: r.reference_image_url,
-      title: r.shoot_type,
-      caption: r.location || STATUS[r.status].label,
-    }));
 
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ['my-special-requests', customer?.id] });
     queryClient.invalidateQueries({ queryKey: ['customer-notifications', customer?.id] });
+    queryClient.invalidateQueries({ queryKey: ['customer-payments', customer?.id] });
   };
   const goTo = (n: number) => {
     setPage(n);
@@ -127,6 +172,11 @@ export function MySpecialRequestsPage() {
     const shootType = form.shoot_type === OTHER ? form.custom_type.trim() : form.shoot_type;
     if (!shootType) return setError('Please enter a shoot type.');
     if (form.description.trim().length < 10) return setError('Please describe your shoot in at least 10 characters.');
+    if (!form.location.trim()) return setError('Preferred location is required.');
+    if (!form.preferred_date || !DATE_RE.test(form.preferred_date) || form.preferred_date < localToday()) return setError('Enter a preferred date that is not in the past.');
+    if (!form.preferred_time || !TIME_RE.test(form.preferred_time)) return setError('Enter a valid preferred time.');
+    if (form.image && !form.image.type.startsWith('image/')) return setError('Please use an image file.');
+    if (form.image && form.image.size > 10 * 1024 * 1024) return setError('Please choose an image under 10MB.');
     setSaving(true);
     setError('');
     try {
@@ -136,7 +186,6 @@ export function MySpecialRequestsPage() {
       fd.append('preferred_time', form.preferred_time);
       fd.append('location', form.location.trim());
       fd.append('description', form.description.trim());
-      fd.append('budget_note', form.budget_note.trim());
       if (form.image) fd.append('image', form.image);
       await api<SpecialRequest>(`/special-requests/${editing.id}`, { method: 'PATCH', body: fd });
       closeEdit();
@@ -146,6 +195,49 @@ export function MySpecialRequestsPage() {
       setError(err instanceof Error ? err.message : 'Could not update this request.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const payNow = async (r: SpecialRequest) => {
+    if (payingId) return;
+    setError('');
+    setNotice('');
+    setPayingId(r.id);
+    try {
+      const result = await startSpecialRequestCheckout(r.id);
+      if (result.already_paid) {
+        setNotice('This special request has already been paid.');
+        refresh();
+        return;
+      }
+      if (!result.url) throw new Error('Stripe did not return a checkout URL.');
+      window.location.assign(result.url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not start payment.');
+      setPayingId(null);
+    }
+  };
+
+  const showBankInstructions = async (r: SpecialRequest) => {
+    setError('');
+    setNotice('');
+    try {
+      const state = await api<{ payment: { id: string } | null }>(`/payments/special-request/${r.id}`);
+      if (!state.payment?.id) {
+        setNotice('Click Pay now to start checkout and choose UK bank transfer.');
+        return;
+      }
+      const info = await getBankInstructions(state.payment.id);
+      if (!info.available) {
+        setNotice(info.reason || 'Bank transfer details are not available yet. Start checkout first.');
+        return;
+      }
+      const ref = info.instructions?.reference || 'N/A';
+      const hosted = info.instructions?.hosted_instructions_url || info.hosted_url;
+      setNotice(`Bank transfer reference: ${ref}${hosted ? ` — instructions: ${hosted}` : ''}`);
+      if (hosted) window.open(hosted, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load bank transfer details.');
     }
   };
 
@@ -173,8 +265,8 @@ export function MySpecialRequestsPage() {
         <div>
           <h1 className="font-display text-4xl font-light text-charcoal sm:text-5xl">Special requests</h1>
           <p className="mt-2 text-sm text-muted">
-            {count('quoted') > 0
-              ? `${count('quoted')} ${count('quoted') === 1 ? 'quote is' : 'quotes are'} waiting for your reply.`
+            {count('awaiting_payment') > 0
+              ? `${count('awaiting_payment')} ${count('awaiting_payment') === 1 ? 'accepted request is' : 'accepted requests are'} waiting for payment.`
               : 'Follow your custom shoot ideas from request to shoot.'}
           </p>
         </div>
@@ -185,7 +277,7 @@ export function MySpecialRequestsPage() {
       {error && !editing && <Notice tone="error" title="Something went wrong" message={error} onDismiss={() => setError('')} />}
 
       <div className="flex flex-wrap gap-2" aria-label="Filter by status" role="group">
-        {(['all', ...Object.keys(STATUS)] as Array<'all' | SpecialRequestStatus>).map((s) => (
+        {(['all', 'pending', 'under_review', 'awaiting_payment', 'paid', 'completed', 'declined', 'closed'] as Array<'all' | SpecialRequestStatus>).map((s) => (
           <button
             key={s}
             type="button"
@@ -212,26 +304,16 @@ export function MySpecialRequestsPage() {
         <ul className="space-y-1">
           {visible.map((r) => {
             const step = STEPS.indexOf(r.status);
-            const editable = r.status === 'pending' || r.status === 'quoted';
+            const editable = r.status === 'pending' || r.status === 'under_review' || r.status === 'quoted';
+            const awaitingPayment = r.status === 'awaiting_payment' || (r.status === 'accepted' && Boolean(r.review_confirmed));
+            const paid = ['paid', 'confirmed', 'in_progress', 'completed'].includes(r.status);
+            const declined = r.status === 'declined' || r.status === 'rejected';
             const messages = unread?.byRequest?.[r.id] ?? 0;
             return (
-              <li key={r.id} className={`rounded border bg-white p-5 shadow-card sm:p-6 ${r.status === 'quoted' ? 'border-terracotta/40 ring-2 ring-terracotta/15' : 'border-line'}`}>
+              <li key={r.id} className={`rounded border bg-white p-5 shadow-card sm:p-6 ${awaitingPayment ? 'border-terracotta/40 ring-2 ring-terracotta/15' : 'border-line'}`}>
                 <div className="flex gap-4">
                   {r.reference_image_url ? (
-                    <button
-                      type="button"
-                      className="group relative block h-24 w-20 shrink-0 cursor-zoom-in overflow-hidden rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta sm:h-36 sm:w-28"
-                      aria-label={`View reference picture for ${r.shoot_type} full size`}
-                      onClick={() => {
-                        const idx = photoItems.findIndex((item) => item.id === r.id);
-                        openViewer(photoItems, idx >= 0 ? idx : 0);
-                      }}
-                    >
-                      <img src={r.reference_image_url} alt={`Reference for ${r.shoot_type}`} loading="lazy" className="h-full w-full object-cover" />
-                      <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-white/95 text-terracotta">
-                        <Maximize2 className="h-3 w-3" />
-                      </span>
-                    </button>
+                    <img src={r.reference_image_url} alt={`Reference for ${r.shoot_type}`} loading="lazy" className="h-24 w-20 shrink-0 rounded-2xl object-cover sm:h-36 sm:w-28" />
                   ) : (
                     <div className="flex h-24 w-20 shrink-0 items-center justify-center rounded-2xl bg-blush-100 sm:h-36 sm:w-28">
                       <ImageIcon className="h-6 w-6 text-terracotta" aria-hidden="true" />
@@ -249,7 +331,7 @@ export function MySpecialRequestsPage() {
                 </div>
 
                 {step >= 0 && (
-                  <ol aria-label="Progress" className="mt-5 grid grid-cols-4 gap-1">
+                  <ol aria-label="Progress" className="mt-5 grid grid-cols-5 gap-1">
                     {STEP_LABELS.map((label, i) => (
                       <li key={label} aria-current={i === step ? 'step' : undefined} className={`border-t-4 pt-2 text-xs ${i <= step ? 'border-terracotta font-semibold text-charcoal' : 'border-line text-muted'}`}>
                         {label}
@@ -259,11 +341,29 @@ export function MySpecialRequestsPage() {
                 )}
 
                 <p className="mt-4 line-clamp-3 break-words text-sm leading-6 text-charcoal-700">{r.description}</p>
-                {r.admin_note && <p className="mt-3 break-words rounded-2xl bg-blush-100 p-4 text-sm text-espresso">Studio reply: {r.admin_note}</p>}
+                {r.admin_note && <p className="mt-3 break-words rounded-2xl bg-blush-100 p-4 text-sm text-espresso">Studio message: {r.admin_note}</p>}
+
+                {r.status === 'pending' && (
+                  <p className="mt-3 rounded-2xl bg-blush-100 p-3 text-sm text-espresso">Request Submitted · Awaiting Admin Review</p>
+                )}
+                {declined && (
+                  <p className="mt-3 rounded-2xl bg-error-light p-3 text-sm text-error-dark">
+                    Request Declined{r.admin_note ? ` — ${r.admin_note}` : ''}
+                  </p>
+                )}
+                {paid && (
+                  <p className="mt-3 rounded-2xl bg-success-light p-3 text-sm text-success-dark">
+                    Payment Successful — {r.quoted_price_pence != null ? formatPrice(r.quoted_price_pence, r.currency) : 'Paid'}
+                    {r.stripe_payment_intent || r.payment_id ? ` · Reference ${r.stripe_payment_intent || r.payment_id}` : ''}
+                    {r.paid_at ? ` · ${formatDate(r.paid_at.slice(0, 10))}` : ''}
+                  </p>
+                )}
 
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
                   <p className="mr-auto font-display text-2xl text-charcoal">
-                    {r.quoted_price_pence != null ? formatPrice(r.quoted_price_pence, r.currency) : <span className="text-base text-muted">No quote yet</span>}
+                    {awaitingPayment && r.quoted_price_pence != null
+                      ? <><span className="mr-1 font-sans text-xs font-semibold uppercase tracking-wider text-muted">Approved price</span>{formatPrice(r.quoted_price_pence, r.currency)}</>
+                      : r.quoted_price_pence != null ? formatPrice(r.quoted_price_pence, r.currency) : <span className="text-base text-muted">No price set yet</span>}
                   </p>
                   {editable && (
                     <>
@@ -271,9 +371,17 @@ export function MySpecialRequestsPage() {
                       <Button variant="ghost" size="sm" className="text-error" onClick={() => { setError(''); setRevokeTarget(r); }}>Withdraw</Button>
                     </>
                   )}
-                  <Button variant={r.status === 'quoted' ? undefined : 'secondary'} size="sm" onClick={() => setChat(r)}>
+                  {awaitingPayment && (
+                    <>
+                      <Button size="sm" loading={payingId === r.id} disabled={Boolean(payingId)} onClick={() => void payNow(r)}>
+                        <CreditCard className="h-4 w-4" aria-hidden="true" /> Pay now
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={() => void showBankInstructions(r)}>UK bank transfer details</Button>
+                    </>
+                  )}
+                  <Button variant={awaitingPayment ? undefined : 'secondary'} size="sm" onClick={() => setChat(r)}>
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    {r.status === 'quoted' ? 'Reply to quote' : 'Message'}
+                    {awaitingPayment ? 'Message studio' : 'Message'}
                     {messages > 0 && <span className="rounded-full bg-white px-2 text-xs font-semibold text-espresso">{messages} new</span>}
                   </Button>
                 </div>
@@ -297,43 +405,27 @@ export function MySpecialRequestsPage() {
             <div className="grid gap-6 md:grid-cols-[17rem_minmax(0,1fr)]">
               <div>
                 <p className="mb-2 text-sm font-semibold text-charcoal">Reference picture</p>
-                <div className="relative">
-                  <label
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => { e.preventDefault(); pickImage(e.dataTransfer.files[0]); }}
-                    className="relative flex aspect-[4/3] cursor-pointer items-center justify-center overflow-hidden rounded-3xl bg-blush-100 focus-within:outline focus-within:outline-2 focus-within:outline-terracotta md:aspect-[4/5]"
-                  >
-                    <input type="file" accept="image/*" className="sr-only" onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ''; }} />
-                    {shownImage ? (
-                      <>
-                        <img src={shownImage} alt="Reference picture" className="absolute inset-0 h-full w-full object-cover" />
-                        <span className="absolute bottom-2 left-2 rounded bg-white px-3 py-2.5 text-xs font-semibold text-charcoal shadow-card">
-                          Replace picture
-                        </span>
-                      </>
-                    ) : (
-                      <span className="flex flex-col items-center gap-3 p-4 text-center text-sm font-semibold text-charcoal">
-                        <ImageIcon className="h-8 w-8 text-terracotta" strokeWidth={1.25} aria-hidden="true" />
-                        Add a picture
-                        <span className="font-normal text-muted">Click here or drop an image</span>
+                <label
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => { e.preventDefault(); pickImage(e.dataTransfer.files[0]); }}
+                  className="relative flex aspect-[4/3] cursor-pointer items-center justify-center overflow-hidden rounded-3xl bg-blush-100 focus-within:outline focus-within:outline-2 focus-within:outline-terracotta md:aspect-[4/5]"
+                >
+                  <input type="file" accept="image/*" className="sr-only" onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ''; }} />
+                  {shownImage ? (
+                    <>
+                      <img src={shownImage} alt="Reference picture" className="absolute inset-0 h-full w-full object-cover" />
+                      <span className="absolute bottom-2 left-2 rounded bg-white px-3 py-2.5 text-xs font-semibold text-charcoal shadow-card">
+                        Replace picture
                       </span>
-                    )}
-                  </label>
-                  {shownImage && (
-                    <button
-                      type="button"
-                      className="absolute right-2 top-2 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-espresso shadow-card hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-terracotta"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        openViewer([{ id: 'modal-reference', image_url: shownImage, title: 'Reference picture', caption: 'Full size preview' }], 0);
-                      }}
-                    >
-                      <Maximize2 className="h-3.5 w-3.5 text-terracotta" />
-                      View full size
-                    </button>
+                    </>
+                  ) : (
+                    <span className="flex flex-col items-center gap-3 p-4 text-center text-sm font-semibold text-charcoal">
+                      <ImageIcon className="h-8 w-8 text-terracotta" strokeWidth={1.25} aria-hidden="true" />
+                      Add a picture
+                      <span className="font-normal text-muted">Click here or drop an image</span>
+                    </span>
                   )}
-                </div>
+                </label>
                 {form.image && (
                   <div className="mt-3 flex items-center justify-between gap-3 text-sm">
                     <p className="text-muted" role="status">New picture, not saved yet</p>
@@ -368,7 +460,6 @@ export function MySpecialRequestsPage() {
                 </div>
                 <Input label="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
                 <Textarea label="Describe your shoot" rows={5} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-                <Input label="Budget note (optional)" value={form.budget_note} onChange={(e) => setForm({ ...form, budget_note: e.target.value })} />
               </div>
             </div>
 
@@ -411,8 +502,6 @@ export function MySpecialRequestsPage() {
           />
         )}
       </Modal>
-
-      <Lightbox {...viewerProps} />
     </div>
   );
 }

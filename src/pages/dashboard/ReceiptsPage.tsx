@@ -27,8 +27,14 @@ export function ReceiptsPage() {
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
   const found = receipts.find((p) => p.id === selected);
   const receipt = found ?? receipts[0];
+  const isSpecialRequest = (p: (typeof receipts)[number]) =>
+    p.payment_type === 'special_request' || Boolean(p.special_request_id);
   const referenceOf = (p: (typeof receipts)[number]) =>
-    (p.bookings as { booking_reference?: string } | null)?.booking_reference ?? p.id.slice(0, 8);
+    isSpecialRequest(p)
+      ? ((p.special_requests as { shoot_type?: string } | null)?.shoot_type
+        ? `Special Request · ${(p.special_requests as { shoot_type?: string }).shoot_type}`
+        : `Special Request · ${(p.special_request_id || p.id).slice(0, 8)}`)
+      : (p.bookings as { booking_reference?: string } | null)?.booking_reference ?? p.id.slice(0, 8);
 
   const pages = Math.max(1, Math.ceil(receipts.length / PAGE_SIZE));
   // Until the customer changes page, show the page holding the open receipt.
@@ -130,7 +136,7 @@ export function ReceiptsPage() {
 
               <dl className="my-8 space-y-4 border-y-2 border-dashed border-line py-6 text-sm">
                 {[
-                  ['Booking reference', referenceOf(receipt)],
+                  [isSpecialRequest(receipt) ? 'Special request payment' : 'Booking reference', referenceOf(receipt)],
                   ['Billed to', name || 'Not provided'],
                   ['Email', customer?.email ?? 'Not provided'],
                   ['Payment date', formatDateTime(receipt.created_at)],
